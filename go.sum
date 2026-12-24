@@ -103,8 +103,8 @@ github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 h1:C3w9PqII01/Oq
 github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822/go.mod h1:+n7T8mK8HuQTcFwEeznm/DIxMOiR9yIdICNftLE1DvQ=
 github.com/ncw/directio v1.0.5 h1:JSUBhdjEvVaJvOoyPAbcW0fnd0tvRXD76wEfZ1KcQz4=
 github.com/ncw/directio v1.0.5/go.mod h1:rX/pKEYkOXBGOggmcyJeJGloCkleSvphPx2eV3t6ROk=
-github.com/openstor/openstor v0.0.0-20261224122545-63eab5da0863 h1:OHUBLYdRqfDqNKJBLMEiHiInueyZCDHhPFUP+OhqzFw=
-github.com/openstor/openstor v0.0.0-20261224122545-63eab5da0863/go.mod h1:umtGBQaNQ+Pq1v/4LllwmP1yUvIrE9c7uRaT+z8ReC4=
+github.com/openstor/openstor v0.0.0-20261224123206-effd90f29c03 h1:nAiPkbEUxfYcPVLHojM1zJVYt5sBvI8dkPJGfOStde4=
+github.com/openstor/openstor v0.0.0-20261224123206-effd90f29c03/go.mod h1:umtGBQaNQ+Pq1v/4LllwmP1yUvIrE9c7uRaT+z8ReC4=
 github.com/openstor/openstor-kits/crc64nvme v1.1.7 h1:eMTA7hQnWZ85s0bekrAE9Jpc8iu71hGqDm7S5Bl/HNw=
 github.com/openstor/openstor-kits/crc64nvme v1.1.7/go.mod h1:MsWcPYTK8C/PS8xvxPVF0YEFKUemN7CUUG+9idvrPlg=
 github.com/openstor/openstor-kits/md5-simd v1.2.5 h1:5MjxG/VPU0mTD33gQIBnvuaunJ6kSDMV+ewYSgia5UI=

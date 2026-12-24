@@ -12,7 +12,7 @@ require (
 	github.com/mattn/go-ieproxy v0.0.12
 	github.com/mattn/go-isatty v0.0.24
 	github.com/mitchellh/go-homedir v1.1.0
-	github.com/openstor/openstor v0.0.0-20261224122545-63eab5da0863
+	github.com/openstor/openstor v0.0.0-20261224123206-effd90f29c03
 	github.com/openstor/openstor-sdk/v8 v8.0.0
 	github.com/pkg/profile v1.7.0
 	github.com/pkg/xattr v0.4.12
