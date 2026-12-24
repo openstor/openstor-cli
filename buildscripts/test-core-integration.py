@@ -260,7 +260,7 @@ def scenario(oc, openstor, split, tls, public, extended=False, stability=False, 
                         wrong_endpoint += ['--admin-ca', str(config / 'certs' / 'CAs' / 's3.crt')]
                     run(*wrong_endpoint, 'admin', 'info', 'test', failure=True)
 
-                for kind in ('cluster', 'node', 'legacy'):
+                for kind in ('cluster', 'node'):
                     args = ['--json', 'admin', 'prometheus', 'generate', '--metrics-type', kind]
                     if tls:
                         args += ['--metrics-ca', str(s3ca)]
@@ -279,6 +279,8 @@ def scenario(oc, openstor, split, tls, public, extended=False, stability=False, 
                     with local_urlopen(request, context=metrics_context, timeout=10) as response:
                         assert response.status == 200 and response.read(), 'metrics not scrapeable'
                     checks += 1
+                run('--json', 'admin', 'prometheus', 'generate', '--metrics-type', 'legacy', 'test', failure=True)
+                checks += 1
                 if not public:
                     try:
                         with local_urlopen(s3 + '/openstor/v2/metrics/cluster', context=context, timeout=5) as response:
