@@ -1,13 +1,13 @@
-# OC release preparation — 2026-10-10
+# OpenStor CLI release preparation — 2026-10-10
 
 ## Published baseline and source
 
 The latest published stable release is
-[RELEASE.2026-10-09T17-33-03Z](https://github.com/soulteary/oc/releases/tag/RELEASE.2026-10-09T17-33-03Z),
+[RELEASE.2026-10-09T17-33-03Z](https://github.com/openstor/openstor-cli/releases/tag/RELEASE.2026-10-09T17-33-03Z),
 published at `2026-10-09T17:38:24Z` (October 10 in Asia/Shanghai).
 Its peeled source tag is `99c6728ee75d10aaa7b6932a0ec07764258aa4ca`.
 The reviewed main cutoff is `c2e2137dcec9047fa92e93d45b5f51f6150476b4`.
-[Compare sources](https://github.com/soulteary/oc/compare/RELEASE.2026-10-09T17-33-03Z...c2e2137dcec9047fa92e93d45b5f51f6150476b4).
+[Compare sources](https://github.com/openstor/openstor-cli/compare/RELEASE.2026-10-09T17-33-03Z...c2e2137dcec9047fa92e93d45b5f51f6150476b4).
 
 The increment contains object-management/localization/preferences and Docker
 changes (`7fa0b109`), browser-off deployment (`dea77905`), console lint and
@@ -18,9 +18,9 @@ This preparation updates documentation only and reserves no release tag.
 
 ## Distribution and dependency identity
 
-All eleven timestamp archives now contain both OC executables, with `.exe`
+All eleven timestamp archives now contain both OpenStor CLI executables, with `.exe`
 on Windows. Linux amd64/arm64 images include both; the default entrypoint is
-`oc`. The workflow verifies packaged Linux amd64 console version/help and
+`openstor-cli`. The workflow verifies packaged Linux amd64 console version/help and
 image executable bytes. Thirteen uploaded files remain: eleven archives,
 manifest and checksums. Existing published assets remain unchanged.
 
@@ -32,7 +32,7 @@ md5-simd v1.2.0 and urfave/cli v3.14.0. See
 [compatibility.json](../compatibility.json) for their distinct identities.
 
 The browser-off Compose example pins server
-`RELEASE.2026-10-09T15-22-07Z` and uses a local OC image. Build pins are not
+`RELEASE.2026-10-09T15-22-07Z` and uses a local OpenStor CLI image. Build pins are not
 proof of the remote server. Historical console reports retain their original
 source/profile scope; no new server-pair acceptance is claimed here.
 See [migration and rollback gates](../console-release-migration.md).
@@ -43,7 +43,7 @@ Local checks on macOS arm64, Go 1.27.2:
 
 - All 65 release helper tests and release-boundary verification passed.
 - All 73 console web behavior groups passed.
-- `go test -mod=readonly` passed for `cmd/oc-console`, `internal/console`,
+- `go test -mod=readonly` passed for `cmd/openstor-cli-console`, `internal/console`,
   `internal/consoleapi` (no test files) and `internal/storageclient`.
 - `go mod verify` and `git diff --check` passed.
 
@@ -53,9 +53,9 @@ published-image verification, Windows execution, arm64 container runtime
 acceptance or live server upgrade/rollback acceptance.
 
 At preparation review, the cutoff main's
-[Code scanning](https://github.com/soulteary/oc/actions/runs/38043131467) and
-[CLI compatibility](https://github.com/soulteary/oc/actions/runs/38043131471)
-passed. [Go](https://github.com/soulteary/oc/actions/runs/38043131466) was still
+[Code scanning](https://github.com/openstor/openstor-cli/actions/runs/38043131467) and
+[CLI compatibility](https://github.com/openstor/openstor-cli/actions/runs/38043131471)
+passed. [Go](https://github.com/openstor/openstor-cli/actions/runs/38043131466) was still
 running. Recheck all workflows on the final merged preparation source; these
 cutoff results cannot establish that future commit's status.
 

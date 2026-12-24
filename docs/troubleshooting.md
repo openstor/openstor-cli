@@ -14,7 +14,7 @@ openstor-cli --config-dir /path/to/config alias list
 openstor-cli --json doctor store
 ```
 
-Directory selection is `--config-dir`, then `OPENSTOR_CLI_CONFIG_DIR`, then the platform default (`$HOME/.openstor-cli` on Unix, `%USERPROFILE%\openstor-cli` on Windows). `OC_*`, `MC_*`, and configuration import/migration commands do not exist and are not read as fallbacks. Ensure the configuration directory is writable with `0700` directories and `0600` files on POSIX systems.
+Directory selection is `--config-dir`, then `OPENSTOR_CLI_CONFIG_DIR`, then the platform default (`$HOME/.openstor-cli` on Unix, `%USERPROFILE%\openstor-cli` on Windows). `OPENSTOR_CLI_*`, `OPENSTOR_CLI_*`, and configuration import/migration commands do not exist and are not read as fallbacks. Ensure the configuration directory is writable with `0700` directories and `0600` files on POSIX systems.
 
 ## Authentication and TLS
 

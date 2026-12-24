@@ -148,7 +148,7 @@ CheckID。当前接口支持、一次候选程序实测和正式发行门槛是�
     节点通信是保留的服务端能力；本次没有全量认证 metrics 和节点通信路径。
 
 27. **`deployment-topologies` — 支持首批声明范围；其他拓扑未覆盖。**
-    首批为单 OC 实例直接 HTTPS、单节点四存储目录纠删码、单 S3/Admin HTTPS 或
+    首批为单 OpenStor CLI 实例直接 HTTPS、单节点四存储目录纠删码、单 S3/Admin HTTPS 或
     独立双 HTTPS/CA。八项 profile 与升级报告保留精确入口范围；新 Compose
     只经过配置解析，未据此认证容器执行。gateway、代理 TLS 终止、distributed/
     federated、多副本及所有原生平台仍需另验。
@@ -157,6 +157,6 @@ CheckID。当前接口支持、一次候选程序实测和正式发行门槛是�
     八项源码配对和实际旧正式程序到候选程序的升级/回退是分开的入口，不能
     冒充正式附件或镜像验收。入口：[候选指南](console-migration-candidate.md)、
     [升级报告](evidence/console-migration/upgrade-darwin-arm64.json) 和
-    [发行门槛](console-release-migration.md)。新 PR head 的 CI、正式 OC/OtterIO
+    [发行门槛](console-release-migration.md)。新 PR head 的 CI、正式 OpenStor CLI/OpenStor
     程序/镜像配对和公开通知、default-off 过渡及回退窗口仍需完成；公开政策
     可经明确公告修订，不能悄悄撤销或将历史窗口标成通过。

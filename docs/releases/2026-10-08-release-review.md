@@ -1,6 +1,6 @@
-# OC release preparation for 2026-10-08
+# OpenStor CLI release preparation for 2026-10-08
 
-This record prepares the next OC timestamp release. It does not reserve a tag,
+This record prepares the next OpenStor CLI timestamp release. It does not reserve a tag,
 publish artifacts or complete release acceptance. Preserve the
 [2026-10-07 record](2026-10-07-release-review.md) as history; use the current
 [release procedure](../releasing.md) for publication.
@@ -8,36 +8,36 @@ publish artifacts or complete release acceptance. Preserve the
 ## Published baseline and reviewed scope
 
 The GitHub latest-release API returned the published stable
-[`RELEASE.2026-10-07T17-07-26Z`](https://github.com/soulteary/oc/releases/tag/RELEASE.2026-10-07T17-07-26Z),
+[`RELEASE.2026-10-07T17-07-26Z`](https://github.com/openstor/openstor-cli/releases/tag/RELEASE.2026-10-07T17-07-26Z),
 published at `2026-10-07T17:14:26Z`, with thirteen assets. Its source is
 `eeb95dbeeca8d80ae3e86e133228615ba84e02ce`, matching the peeled Git tag.
 The reviewed main cutoff before this preparation is
 `f7b784affbf3e3d4d7c54663932d9d1925dca2b3`.
-[Source comparison](https://github.com/soulteary/oc/compare/eeb95dbeeca8d80ae3e86e133228615ba84e02ce...f7b784affbf3e3d4d7c54663932d9d1925dca2b3).
+[Source comparison](https://github.com/openstor/openstor-cli/compare/eeb95dbeeca8d80ae3e86e133228615ba84e02ce...f7b784affbf3e3d4d7c54663932d9d1925dca2b3).
 The earlier SDK/kits preparation reviewed main through
 `6d6d4483124ecf1065313b640c65eac2a15d1c58`; its local validation is retained
 below with that source identity.
 
-- The optional local `oc-console`, its read-only browsing/download path, opt-in
+- The optional local `openstor-cli-console`, its read-only browsing/download path, opt-in
   upload/deletion/cancellation, permission boundaries and Windows socket fixture
   follow-up landed after the published baseline. It remains source-built and is
   not included in the current CLI release archives or container images.
-- [OC #7](https://github.com/soulteary/oc/pull/7) migrated to native
+- [OpenStor CLI #7](https://github.com/openstor/openstor-cli/pull/7) migrated to native
   urfave/cli v3.14.0, retaining frozen old-binary contracts and separately approved
   health usage-renderer corrections. Public Go consumers must rebuild against
   the v3 types; ordinary CLI command behavior remains covered by the contracts.
-- [OC #8](https://github.com/soulteary/oc/pull/8) adopted the independently
+- [OpenStor CLI #8](https://github.com/openstor/openstor-cli/pull/8) adopted the independently
   released SDK v7.3.1 and published kits, including the fixed server/gateway
   storage-readiness fixture. This preparation records their identities and
   distinguishes the S3 SDK from the server/admin module.
-- [OC #9](https://github.com/soulteary/oc/pull/9) recorded the reviewed SDK
-  identity and the accepted server/admin main pin. [OC #10](https://github.com/soulteary/oc/pull/10)
+- [OpenStor CLI #9](https://github.com/openstor/openstor-cli/pull/9) recorded the reviewed SDK
+  identity and the accepted server/admin main pin. [OpenStor CLI #10](https://github.com/openstor/openstor-cli/pull/10)
   subsequently retired Windows notification handles before closing them, so
   intentional shutdown completions do not report false event loss.
-- [OC #11](https://github.com/soulteary/oc/pull/11) parallelized cross-builds
-  and refreshed Go caches. [OC #12](https://github.com/soulteary/oc/pull/12)
+- [OpenStor CLI #11](https://github.com/openstor/openstor-cli/pull/11) parallelized cross-builds
+  and refreshed Go caches. [OpenStor CLI #12](https://github.com/openstor/openstor-cli/pull/12)
   introduced fixed alternating throughput samples with fresh destinations and
-  hash checks. [OC #14](https://github.com/soulteary/oc/pull/14) combines sampled
+  hash checks. [OpenStor CLI #14](https://github.com/openstor/openstor-cli/pull/14) combines sampled
   RSS with per-process exit peaks, retaining the existing performance/memory
   budgets, and records the two intended ILM help deltas on Unix and Windows.
 - The console now reads complete bucket policy, versioning and lifecycle
@@ -46,9 +46,9 @@ below with that source identity.
   labeled ILM target management, gated by the lifecycle-transition capability.
   These protocols are provided by the optional server patch; the unchanged
   `6f6d083` integration-server pin does not include them. This preparation
-  does not claim that a newly published OtterIO main is the pinned server.
-- [OC #13](https://github.com/soulteary/oc/pull/13) connects onboarding to a
-  real OtterIO server; [OC #15](https://github.com/soulteary/oc/pull/15) updates
+  does not claim that a newly published OpenStor main is the pinned server.
+- [OpenStor CLI #13](https://github.com/openstor/openstor-cli/pull/13) connects onboarding to a
+  real OpenStor server; [OpenStor CLI #15](https://github.com/openstor/openstor-cli/pull/15) updates
   current console/lifecycle guides and known limitations. In particular,
   `admin policy update` can submit an empty policy replacement for duplicate
   or empty input; use the documented complete-list `policy set` workflow.
@@ -58,12 +58,12 @@ the published baseline is not presented as a new change in the next release.
 
 ## Dependency identity
 
-- Go toolchain: `1.27.1`; OC module: `github.com/soulteary/mc`.
-- S3 client: `github.com/soulteary/otterio-sdk/v7 v7.3.1`, published from
+- Go toolchain: `1.27.1`; OpenStor CLI module: `github.com/openstor/openstor-cli`.
+- S3 client: `github.com/openstor/openstor-sdk/v7 v7.3.1`, published from
   `c11549d350d8d1f7474bc26037616e912f344c15`.
-- OC kits: `github.com/soulteary/otterio-kits/crc64nvme v1.1.2` and
-  `github.com/soulteary/otterio-kits/md5-simd v1.1.3`.
-- Server/admin module: `github.com/soulteary/otterio
+- OpenStor CLI kits: `github.com/openstor/openstor-kits/crc64nvme v1.1.2` and
+  `github.com/openstor/openstor-kits/md5-simd v1.1.3`.
+- Server/admin module: `github.com/openstor/openstor
   v0.0.0-20261008035209-6f6d0835ddff`, resolved from the actual remote merged
   commit `6f6d0835ddff68020f1491c403b958fade22841f`, with Go module checksums and
   no local replacement. The exact module source builds the integration server.
@@ -72,10 +72,10 @@ The `fed9cc3f491c9851e2fcb695c5b8455c4cca032e` and `6f6d0835ddff68020f1491c403b9
 server trees are identical. Updating that pin records the accepted main source;
 it does not introduce another runtime or readiness fix.
 
-[compatibility.json](../compatibility.json) retains `otterioSDK` as the legacy
-server/admin version field. The additive `storageSDK` and `otterioKits` fields
+[compatibility.json](../compatibility.json) retains `openstorSDK` as the legacy
+server/admin version field. The additive `storageSDK` and `openstorKits` fields
 record the independent client dependencies. Release manifests preserve the same
-distinction through `otterio_sdk`, `storage_sdk` and `otterio_kits`, without
+distinction through `openstor_sdk`, `storage_sdk` and `openstor_kits`, without
 invalidating earlier manifest readers. SDK extraction and independent publication
 are complete; stream delivery fixes remain deferred.
 
@@ -83,16 +83,16 @@ are complete; stream delivery fixes remain deferred.
 
 The following results belong to the earlier `6d6d448` preparation, not the
 current cutoff or final release commit. Validation ran on macOS arm64 with
-Go 1.27.1. OC and `oc-console` were built with
-`CGO_ENABLED=1`; the clean, exact-source OtterIO server used `CGO_ENABLED=0`.
+Go 1.27.1. OpenStor CLI and `openstor-cli-console` were built with
+`CGO_ENABLED=1`; the clean, exact-source OpenStor server used `CGO_ENABLED=0`.
 The two client binaries describe the reviewed preparation working tree based on
 `6d6d4483124ecf1065313b640c65eac2a15d1c58` (`vcs.modified=true`), not a finalized
 release commit. The server records `6f6d0835ddff68020f1491c403b958fade22841f`
 with `vcs.modified=false`.
 
-- OC and console builds passed, as did full `go test -mod=readonly -race
+- OpenStor CLI and console builds passed, as did full `go test -mod=readonly -race
   --timeout 20m ./...`, `go vet ./...` and golangci-lint v2.14.0 (zero issues).
-- The candidate matched all 339 OC CLI cases against the fixed old binary;
+- The candidate matched all 339 OpenStor CLI cases against the fixed old binary;
   no case catalogs or approved deltas were refreshed.
 - Release-boundary checks and 65 release helper tests passed, including rejected
   SDK/server version confusion, source truncation and tag/source mismatch, kit
@@ -115,9 +115,9 @@ with `vcs.modified=false`.
 The joint reports identify these SHA-256 values:
 
 ```text
-oc          2841e1a8e37025ee509e0c462cba3eab46f737afd98e5b8575ebda184f7da89b
-oc-console  4b3c68904414cef580d92e2364efc8eeda9e78bc00a3becd3b8fcb48443f1cc7
-otterio     75c0810207253585a577235bcbcd3aaf89e47a6a7eae185847cf23d5ef1ec2dd
+openstor-cli          2841e1a8e37025ee509e0c462cba3eab46f737afd98e5b8575ebda184f7da89b
+openstor-cli-console  4b3c68904414cef580d92e2364efc8eeda9e78bc00a3becd3b8fcb48443f1cc7
+openstor     75c0810207253585a577235bcbcd3aaf89e47a6a7eae185847cf23d5ef1ec2dd
 ```
 
 These local results do not complete Linux/Windows runtime checks, both CI cgo
@@ -129,9 +129,9 @@ See [compatibility](../compatibility.md) for the existing limits.
 ## Current source and preparation validation
 
 The exact pre-PR main source `f7b784affbf3e3d4d7c54663932d9d1925dca2b3`
-passed its push runs for [Go](https://github.com/soulteary/oc/actions/runs/37790106980),
-[Code scanning - action](https://github.com/soulteary/oc/actions/runs/37790107130)
-and [CLI compatibility](https://github.com/soulteary/oc/actions/runs/37790106995).
+passed its push runs for [Go](https://github.com/openstor/openstor-cli/actions/runs/37790106980),
+[Code scanning - action](https://github.com/openstor/openstor-cli/actions/runs/37790107130)
+and [CLI compatibility](https://github.com/openstor/openstor-cli/actions/runs/37790106995).
 The latter matched all 339 cases on Linux, macOS and Windows, including the two
 approved ILM help differences. These results establish the reviewed main
 source's CI status; the final merged preparation needs its own exact-source runs.
@@ -194,7 +194,7 @@ S3 客户端固定为 SDK v7.3.1，服务端 / 管理模块固定为已合并的
 新增 ILM 帮助差异已经按 Unix / Windows 的准确前后输出批准，原始基线保持不变。
 准备 PR 前的 `f7b784af` main 已通过 Go、Code scanning 及独立 CLI compatibility，
 三平台各匹配全部 339 项合同；这不能代替合并后最终 main 的检查。P3 设置、自身改密和
-生命周期协议仍需可选服务端补丁，不能把 OtterIO 新 main 发布直接当作当前兼容 pin。
+生命周期协议仍需可选服务端补丁，不能把 OpenStor 新 main 发布直接当作当前兼容 pin。
 `admin policy update` 的重复 / 空策略问题仍未修复，发布说明保留完整策略列表替代操作。
 
 本次 macOS arm64 复查通过完整 Go 竞态测试、vet、全部包构建和模块校验，65 项发布回归、

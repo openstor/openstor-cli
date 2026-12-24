@@ -1,6 +1,6 @@
 # d247968 settings and protocol acceptance
 
-Fixed OC binaries remain source `a7ebefb03f8669cb93eb927a96f320a6e20229d4`. The new Darwin arm64 OtterIO binary is clean source `d2479684b344fb1f2975f546471888749f75d671`, Go 1.27.2, CGO enabled. Exact binary hashes and BuildInfo are archived in [identity evidence](evidence/console-d247968-final-validation-identity.json).
+Fixed OpenStor CLI binaries remain source `a7ebefb03f8669cb93eb927a96f320a6e20229d4`. The new Darwin arm64 OpenStor binary is clean source `d2479684b344fb1f2975f546471888749f75d671`, Go 1.27.2, CGO enabled. Exact binary hashes and BuildInfo are archived in [identity evidence](evidence/console-d247968-final-validation-identity.json).
 
 The first [settings execution](evidence/console-d247968-final-settings.json) passed all four entrances: single-http, dual-http, single-tls and dual-tls, each with 21 acceptance groups. Coverage includes policy/lifecycle/versioning CAS, Unicode document integrity, current group authorization, explicit own-secret deny, real selected STS credentials with own-identity classification and zero secret mutation, and rotation acknowledgement before exit. This settings profile does not perform parent-disable lifecycle revocation; that assertion belongs to the independent relationship-IAM lifecycle fixture.
 

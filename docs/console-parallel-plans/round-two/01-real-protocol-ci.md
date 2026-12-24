@@ -2,7 +2,7 @@
 
 ## 可立即开始
 
-首批真实 Range、诊断脚本没有接入 CI；`TestOtterIOSTSIntegration` 未配置 `OC_OIDC_TEST_SERVER` 时跳过。默认 `go test` 不能代表真实 STS 已运行。
+首批真实 Range、诊断脚本没有接入 CI；`TestOpenStorSTSIntegration` 未配置 `OPENSTOR_CLI_OIDC_TEST_SERVER` 时跳过。默认 `go test` 不能代表真实 STS 已运行。
 
 ## 工作范围
 

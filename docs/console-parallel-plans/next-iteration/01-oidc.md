@@ -8,7 +8,7 @@
 2. 授权跳转及精确 GET callback：随机 HttpOnly binding cookie、Secure/SameSite、state/PKCE/nonce、Host/Origin/CSRF、重复参数拒绝、error/重放/过期负例。未具备安全会话生命周期的阶段不开放可用登录入口。
 3. 构建独立 STS 客户端；以 issuer/sub 和存储目标隔离身份/偏好/任务。会话和操作在硬到期取消，退出清理。
 4. 刷新及客户端替换：并发请求合并、租约、generation/撤销屏障、失败关闭、旧客户端到期和 cleanup。刷新不能扩展固定会话期限。
-5. 登录/刷新/退出 UI、脱敏错误和操作提示；共享 UI 在窗口内接入或交 00。说明 IdP 登出、OC 登出和 STS 到期差异。
+5. 登录/刷新/退出 UI、脱敏错误和操作提示；共享 UI 在窗口内接入或交 00。说明 IdP 登出、OpenStor CLI 登出和 STS 到期差异。
 
 ## 验收
 

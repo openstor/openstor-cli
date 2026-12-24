@@ -22,7 +22,7 @@ The new coupled parent-user lifecycle protocol identified by later review is out
 
 The [first fixture failure](console-relationship-fixture-policy-failed.json) occurs while importing a fixture policy: the policy parser forbids combining admin and S3 actions in one statement. The harness was corrected to use separate statements. This is a harness error, not a production IAM defect.
 
-The [real known-denial failure](console-relationship-known-denial-failed.json) uses clean Console `fcb9a168d0c1ffa0ac7e7a88acfee714eefe7293` and clean OtterIO `ff6e66f3fbd7e57198ef5df016fdd79e5545fc7b`. After successful other-user secret rotation, disabled-account secret rotation and user/group binding checks, a group denial returns Console HTTP 502 `outcome_unknown` instead of 403. Source inspection identifies `XOtterioIAMActionNotAllowed` as the server code for this atomic authorization refusal; the client lacked its precise mapping. The original report retains the observable Console response rather than a raw upstream body. These failures remain separate from later passing evidence, and unexecuted later cases are not counted.
+The [real known-denial failure](console-relationship-known-denial-failed.json) uses clean Console `fcb9a168d0c1ffa0ac7e7a88acfee714eefe7293` and clean OpenStor `ff6e66f3fbd7e57198ef5df016fdd79e5545fc7b`. After successful other-user secret rotation, disabled-account secret rotation and user/group binding checks, a group denial returns Console HTTP 502 `outcome_unknown` instead of 403. Source inspection identifies `XOpenStorIAMActionNotAllowed` as the server code for this atomic authorization refusal; the client lacked its precise mapping. The original report retains the observable Console response rather than a raw upstream body. These failures remain separate from later passing evidence, and unexecuted later cases are not counted.
 
 ## Scope
 
@@ -37,12 +37,12 @@ The [legacy capability results](console-relationship-legacy-results.json) use th
 The integrated wrapper runs single HTTPS and independent S3/Admin CA profiles by default. Pass clean CLI, Console and server binaries explicitly:
 
 ```sh
-python3 buildscripts/test-console-integration.py --relationship-iam --cli /absolute/path/to/oc --console /absolute/path/to/oc-console --server /absolute/path/to/otterio --server-source FULL_SERVER_COMMIT --output /private/tmp/relationship-results.json
+python3 buildscripts/test-console-integration.py --relationship-iam --cli /absolute/path/to/openstor-cli --console /absolute/path/to/openstor-cli-console --server /absolute/path/to/openstor --server-source FULL_SERVER_COMMIT --output /private/tmp/relationship-results.json
 ```
 
 For the negative legacy capability profile, add `--expect-relationship-unsupported` and supply the older server. The report binds program hashes, server build metadata, wrapper/helper digests and the executed architecture. Dedicated helper contract tests: `python3 -m unittest discover -s buildscripts -p test_console_relationship_iam.py` (three tests).
 
-Long-running resource trends, amd64 execution, graphical native UI and published release assets remain outside this fixture. Deleting OtterIO Console or changing deployment defaults requires the broader plan gates.
+Long-running resource trends, amd64 execution, graphical native UI and published release assets remain outside this fixture. Deleting OpenStor Console or changing deployment defaults requires the broader plan gates.
 
 ## Coupled user lifecycle preflight failures
 
@@ -52,7 +52,7 @@ The failed reports record shared process cleanup as passed. Since the helper rai
 
 ## Protected creation and coupled users: a7ebefb0 / f2bdc234
 
-Independent Go build metadata and SHA-256 binding confirm the clean OC CLI and Console pair at a7ebefb03f8669cb93eb927a96f320a6e20229d4, server at f2bdc23403ee0c4b35f9ce4092c68b80074349e1, and legacy server at cbbffbd40531f101cb67c263c69010a0a1b8ed4e. The identity report records each declared revision separately from the revision extracted from the binary.
+Independent Go build metadata and SHA-256 binding confirm the clean OpenStor CLI and Console pair at a7ebefb03f8669cb93eb927a96f320a6e20229d4, server at f2bdc23403ee0c4b35f9ce4092c68b80074349e1, and legacy server at cbbffbd40531f101cb67c263c69010a0a1b8ed4e. The identity report records each declared revision separately from the revision extracted from the binary.
 
 The final legacy run passed 13 acceptance groups in both single and independent dual HTTPS topologies. Protected native service creation rejects missing capability before writing; a management user's before/after service-account lists remain identical. Both shared and helper process cleanup report passed. The first list probe incorrectly used the root account, which is not eligible for this operation; the corrected probe uses a temporary 0600 management alias and restores the original fixture configuration.
 
@@ -62,7 +62,7 @@ The corrected supported run then reached a confirmed parent disable. Real servic
 
 ## Independent rerun after the native STS fix
 
-The clean OC CLI/Console pair remains a7ebefb03f8669cb93eb927a96f320a6e20229d4. The new server is independently bound to d2479684b344fb1f2975f546471888749f75d671, SHA-256 f4691efaa11c790257fb8a5a80f950a3aa6ce1ecb8a3cd25291b3cbecd71b699, with embedded vcs.modified=false. This is a new run, not a relabelled f2bdc234 failure.
+The clean OpenStor CLI/Console pair remains a7ebefb03f8669cb93eb927a96f320a6e20229d4. The new server is independently bound to d2479684b344fb1f2975f546471888749f75d671, SHA-256 f4691efaa11c790257fb8a5a80f950a3aa6ce1ecb8a3cd25291b3cbecd71b699, with embedded vcs.modified=false. This is a new run, not a relabelled f2bdc234 failure.
 
 Supported single and independent dual HTTPS both passed 29 acceptance groups with this pair. Real service and native AssumeRole STS children read before disable, receive 403 after parent disable, and read again after enable. Enabling happens before either captured original browser cookie is queried: both remain 401. Parent deletion cascades real service/STS children and group membership. Recreating the identical parent access/secret does not revive either child credentials or original browser cookies. Self disable/delete acknowledge loginRequired and cannot revive captured cookies after enable/recreation; unrelated users stay available. Existing native access-key collisions of 19 and 22 characters both return Console409 identity_revision_conflict with unchanged before/after management service-account lists and valid original browser sessions. The report proves Console409 and zero writes; it does not independently log the encrypted upstream412 acknowledgement.
 
@@ -71,5 +71,5 @@ Every scenario records shared process cleanup and helper process/resource cleanu
 Reproduce from a checkout containing the recorded harness files:
 
 ```sh
-python3 buildscripts/test-console-integration.py --relationship-iam --cli /private/tmp/oc-cli-protected-pair --console /private/tmp/oc-console-protected-pair --server /private/tmp/otterio-next-protocols-d247968 --server-source d2479684b344fb1f2975f546471888749f75d671 --output /private/tmp/console-relationship-protected-sts-fixed-final.json
+python3 buildscripts/test-console-integration.py --relationship-iam --cli /private/tmp/openstor-cli-protected-pair --console /private/tmp/openstor-cli-console-protected-pair --server /private/tmp/openstor-next-protocols-d247968 --server-source d2479684b344fb1f2975f546471888749f75d671 --output /private/tmp/console-relationship-protected-sts-fixed-final.json
 ```

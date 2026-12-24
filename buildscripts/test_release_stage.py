@@ -147,7 +147,7 @@ class InventoryTests(unittest.TestCase):
             root = Path(temporary)
             write_cli_release(root / 'cli', images=[
                 {'repository': 'ghcr.io/' + CLI, 'digest': DIGEST},
-                {'repository': 'docker-owner/openstor-cli', 'digest': 'sha256:' + 'd' * 64}])
+                {'repository': 'openstor/openstor-cli', 'digest': 'sha256:' + 'd' * 64}])
             with self.assertRaisesRegex(ValueError, 'mirror differs'):
                 stage.inventory(root / 'cli', CLI, TAG_CLI)
 

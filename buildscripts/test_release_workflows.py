@@ -196,7 +196,7 @@ def boundary_errors(workflows):
     if re.search(r'^\s+packages:\s*write$', publish, re.MULTILINE):
         errors.append('publication must not write registry packages')
     for name, text in (('draft', draft), ('publication', publish), ('promotion', promote)):
-        if 'group: oc-stable-promotion' not in text or 'queue: max' not in text:
+        if 'group: openstor-cli-stable-promotion' not in text or 'queue: max' not in text:
             errors.append(name + ' must share the publication and promotion lock')
     verify = 'Verify all immutable version tags before changing any aliases'
     aliases = 'Promote the recorded digests and then the GitHub latest release'
@@ -297,7 +297,7 @@ class ReleaseWorkflowBoundaryTests(unittest.TestCase):
         for name in ('release.yml', 'publish-release.yml', 'promote-release.yml'):
             with self.subTest(name=name):
                 original = self.workflows[name]
-                self.reject_change(name, 'group: oc-stable-promotion', 'group: unrelated', 'share the publication')
+                self.reject_change(name, 'group: openstor-cli-stable-promotion', 'group: unrelated', 'share the publication')
                 self.workflows[name] = original
 
     def test_acceptance_rejects_automatic_triggers_and_non_main_execution(self):

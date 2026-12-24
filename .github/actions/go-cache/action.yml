@@ -24,9 +24,9 @@ runs:
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ steps.paths.outputs.modules }}
-        key: oc-go-modules-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.paths.outputs.version }}-${{ hashFiles(inputs.dependency-files) }}
+        key: openstor-cli-go-modules-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.paths.outputs.version }}-${{ hashFiles(inputs.dependency-files) }}
         restore-keys: |
-          oc-go-modules-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.paths.outputs.version }}-
+          openstor-cli-go-modules-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.paths.outputs.version }}-
     # Only successful main pushes publish compiler snapshots. PRs reuse main
     # snapshots without uploading another large cache for every branch update.
     - name: Restore and update main compiler snapshot
@@ -34,16 +34,16 @@ runs:
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ steps.paths.outputs.build }}
-        key: oc-go-build-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.paths.outputs.version }}-${{ inputs.build-scope }}-${{ hashFiles(inputs.dependency-files) }}-${{ github.sha }}
+        key: openstor-cli-go-build-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.paths.outputs.version }}-${{ inputs.build-scope }}-${{ hashFiles(inputs.dependency-files) }}-${{ github.sha }}
         restore-keys: |
-          oc-go-build-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.paths.outputs.version }}-${{ inputs.build-scope }}-${{ hashFiles(inputs.dependency-files) }}-
-          oc-go-build-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.paths.outputs.version }}-${{ inputs.build-scope }}-
+          openstor-cli-go-build-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.paths.outputs.version }}-${{ inputs.build-scope }}-${{ hashFiles(inputs.dependency-files) }}-
+          openstor-cli-go-build-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.paths.outputs.version }}-${{ inputs.build-scope }}-
     - name: Restore compiler snapshot for checks
       if: github.event_name != 'push' || github.ref != 'refs/heads/main'
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ steps.paths.outputs.build }}
-        key: oc-go-build-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.paths.outputs.version }}-${{ inputs.build-scope }}-${{ hashFiles(inputs.dependency-files) }}-${{ github.sha }}
+        key: openstor-cli-go-build-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.paths.outputs.version }}-${{ inputs.build-scope }}-${{ hashFiles(inputs.dependency-files) }}-${{ github.sha }}
         restore-keys: |
-          oc-go-build-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.paths.outputs.version }}-${{ inputs.build-scope }}-${{ hashFiles(inputs.dependency-files) }}-
-          oc-go-build-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.paths.outputs.version }}-${{ inputs.build-scope }}-
+          openstor-cli-go-build-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.paths.outputs.version }}-${{ inputs.build-scope }}-${{ hashFiles(inputs.dependency-files) }}-
+          openstor-cli-go-build-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.paths.outputs.version }}-${{ inputs.build-scope }}-

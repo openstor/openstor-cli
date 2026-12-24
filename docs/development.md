@@ -52,4 +52,4 @@ python3 buildscripts/test-real-protocol-ci.py \
   --source-kind module-build --source-state clean --output /tmp/protocol.json
 ```
 
-Historical `console-*`, `oc-phase-*`, and `reviews/` records are preserved but are not current setup steps. Current tests never download fixed historical releases or apply server compatibility patches.
+Historical `console-*`, `openstor-cli-phase-*`, and `reviews/` records are preserved but are not current setup steps. Current tests never download fixed historical releases or apply server compatibility patches.

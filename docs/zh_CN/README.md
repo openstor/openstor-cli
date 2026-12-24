@@ -32,4 +32,4 @@
 
 ## 历史记录
 
-`console-*`、`console-parallel-plans/`、`console-features-evidence/`、`reviews/`、`releases/`、`evidence/`、`oc-phase-*`、`lifecycle-transition*`、`console-keycloak-*` 保留原始记录，不作为当前操作指南。
+`console-*`、`console-parallel-plans/`、`console-features-evidence/`、`reviews/`、`releases/`、`evidence/`、`openstor-cli-phase-*`、`lifecycle-transition*`、`console-keycloak-*` 保留原始记录，不作为当前操作指南。

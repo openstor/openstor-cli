@@ -2,7 +2,7 @@
 
 [文档目录](README.md) · [常用操作](usage.md) · [English](../configuration.md)
 
-`openstor-cli` 在配置目录的 `config.json` 中保存别名和凭据。Unix 默认 `$HOME/.openstor-cli`，Windows 默认 `%USERPROFILE%\openstor-cli`。优先级为 `--config-dir`/`-C`、`OPENSTOR_CLI_CONFIG_DIR`、平台默认目录。不存在 `OC_*`/`MC_*` 回退，也不提供配置导入或迁移命令。POSIX 系统创建目录权限 `0700`、文件 `0600`。
+`openstor-cli` 在配置目录的 `config.json` 中保存别名和凭据。Unix 默认 `$HOME/.openstor-cli`，Windows 默认 `%USERPROFILE%\openstor-cli`。优先级为 `--config-dir`/`-C`、`OPENSTOR_CLI_CONFIG_DIR`、平台默认目录。不存在 `OPENSTOR_CLI_*`/`OPENSTOR_CLI_*` 回退，也不提供配置导入或迁移命令。POSIX 系统创建目录权限 `0700`、文件 `0600`。
 
 配置目录还保存 `certs/CAs/`、`session/`、`share/` 及按需生成的 `profile/`。请保护目录；别名输出会隐藏密钥，但地址和 CA 路径仍可能暴露基础设施信息。
 

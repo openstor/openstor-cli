@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="dark light">
     <title>OpenStor · Local console</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20role%3D%22img%22%20aria-label%3D%22OpenStor%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%230b1f33%22%2F%3E%3Cellipse%20cx%3D%2232%22%20cy%3D%2221%22%20rx%3D%2217%22%20ry%3D%227%22%20fill%3D%22%239ce2bf%22%2F%3E%3Cpath%20d%3D%22M15%2021v10c0%203.9%207.6%207%2017%207s17-3.1%2017-7V21%22%20fill%3D%22none%22%20stroke%3D%22%239ce2bf%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M15%2034v9c0%203.9%207.6%207%2017%207s17-3.1%2017-7v-9%22%20fill%3D%22none%22%20stroke%3D%22%235eb7ff%22%20stroke-width%3D%224%22%2F%3E%3C%2Fsvg%3E">
     <link rel="stylesheet" href="/style.css">
     <script src="/i18n.js" defer></script>
     <script src="/app.js" defer></script>
@@ -13,7 +14,7 @@
     <main id="console-shell" class="shell">
       <header class="topbar">
         <button id="toggle-navigation" class="button quiet navigation-toggle" type="button" aria-label="Toggle navigation" aria-expanded="true" hidden>☰</button>
-        <a class="brand" href="/" aria-label="OpenStor local console home"><span class="brand-mark" aria-hidden="true">OS</span><span id="login-brand">Local console</span></a>
+        <a class="brand" href="/" aria-label="OpenStor local console home"><span class="brand-mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="OpenStor"><rect width="64" height="64" rx="16" fill="#0b1f33"/><ellipse cx="32" cy="21" rx="17" ry="7" fill="#9ce2bf"/><path d="M15 21v10c0 3.9 7.6 7 17 7s17-3.1 17-7V21" fill="none" stroke="#9ce2bf" stroke-width="4"/><path d="M15 34v9c0 3.9 7.6 7 17 7s17-3.1 17-7v-9" fill="none" stroke="#5eb7ff" stroke-width="4"/></svg></span><span id="login-brand">Local console</span></a>
         <div class="topbar-right">
           <select id="console-language" aria-label="Language"><option value="zh">中文</option><option value="en">English</option></select>
           <span id="preferences-status" role="status" aria-live="polite"></span>

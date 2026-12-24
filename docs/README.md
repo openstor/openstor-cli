@@ -41,4 +41,4 @@ English is the canonical language for current engineering and user documentation
 
 These files retain their original source ranges, limitations, and results. They are not current installation or operation instructions.
 
-- `console-*`, `console-parallel-plans/`, `console-features-evidence/`, `reviews/`, `releases/`, `evidence/`, `oc-phase-*`, `lifecycle-transition*`, and `console-keycloak-*` records.
+- `console-*`, `console-parallel-plans/`, `console-features-evidence/`, `reviews/`, `releases/`, `evidence/`, `openstor-cli-phase-*`, `lifecycle-transition*`, and `console-keycloak-*` records.

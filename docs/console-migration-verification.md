@@ -15,18 +15,18 @@
 当前主报告 SHA-256 为
 `4d948227dec0576b31af97875e821ddcd650667518ecbf11e510b63af4a03991`。
 
-旧程序是 OC `RELEASE.2026-10-10T11-42-18Z`（源码
-`ee1846d587a6548db4e595d653ca4f54baea2b1a`）和 OtterIO
+旧程序是 OpenStor CLI `RELEASE.2026-10-10T11-42-18Z`（源码
+`ee1846d587a6548db4e595d653ca4f54baea2b1a`）和 OpenStor
 `RELEASE.2026-10-10T16-38-05Z`（源码
-`8cc518b31ac8b69c8f855e19b4bd027f44275c47`）。旧 OC archive、提取的两个
-程序字节和官方 checksum/manifest 绑定，旧 OtterIO 程序绑定官方 checksum
-和 manifest；报告保留旧 OtterIO 实际 `embeddedModified: true`，没有把它
+`8cc518b31ac8b69c8f855e19b4bd027f44275c47`）。旧 OpenStor CLI archive、提取的两个
+程序字节和官方 checksum/manifest 绑定，旧 OpenStor 程序绑定官方 checksum
+和 manifest；报告保留旧 OpenStor 实际 `embeddedModified: true`，没有把它
 改称干净源码构建。
 
-旧 OtterIO 正式 checksum 只包含六个程序，manifest 在其后生成，没有相应
+旧 OpenStor 正式 checksum 只包含六个程序，manifest 在其后生成，没有相应
 checksum 行。为修正 PR #46 的来源绑定建议，当前 runner 要求独立可信的
 `--previous-manifest-sha256`，在解析 manifest 或启动任何 profile 之前校验。
-基线 [官方资产 628471077 metadata](https://api.github.com/repos/soulteary/otterio/releases/assets/628471077)
+基线 [官方资产 628471077 metadata](https://api.github.com/repos/openstor/openstor/releases/assets/628471077)
 的 `release-manifest.json` asset digest 与原报告文件一致，为
 `sha256:2fe6f658e2c0b757ff44962041ff3575adab1620109b40f848654530697f2ba3`。
 该值从独立官方来源取得，不通过本地文件给自己生成期望值。
@@ -39,10 +39,10 @@ checksum 行。为修正 PR #46 的来源绑定建议，当前 runner 要求独�
 原样保留，不补写它从未执行过的校验。三个候选程序字节和源码配对的十九项
 脚本摘要保持不变，已有本地八项配对报告没有因升级脚本变动被重写。
 
-候选程序来自干净源码 OC `26a0fa6c4d2f380ff9eba84c9dcb91a378b73c27` 和
-OtterIO `c3b3665154264993fa06a28e95ab25fdd03d7c0c`；三程序的嵌入 revision、
+候选程序来自干净源码 OpenStor CLI `26a0fa6c4d2f380ff9eba84c9dcb91a378b73c27` 和
+OpenStor `c3b3665154264993fa06a28e95ab25fdd03d7c0c`；三程序的嵌入 revision、
 `embeddedModified: false`、SHA-256 与验收脚本摘要记录在 JSON。当前文档/CI
-准备提交的新 PR head 不是这个已测试的 OC revision，必须重新构建并运行。
+准备提交的新 PR head 不是这个已测试的 OpenStor CLI revision，必须重新构建并运行。
 
 通过范围包括：
 
@@ -98,8 +98,8 @@ Console 参数、独立 CA、文件 secret、默认只读和两个持久工作�
 检查，没有启动配方容器，也没有认证某个镜像 digest。
 
 上述升级未测试 OIDC 旧版到新版、gateway、代理 TLS 终止、distributed/
-federated、多 OC 实例、其他浏览器或所有平台，也不证明任意服务端降级可用。
-`releaseAssetCertification: false` 保持，报告不认证 OC/OtterIO image digest；
+federated、多 OpenStor CLI 实例、其他浏览器或所有平台，也不证明任意服务端降级可用。
+`releaseAssetCertification: false` 保持，报告不认证 OpenStor CLI/OpenStor image digest；
 Keycloak 的镜像身份仅代表 IdP 测试样本。正式附件、
 checksum/manifest 和镜像内容需发行时验证，并对用户实际收到的精确组合复验。
 

@@ -6,11 +6,11 @@
 
 ## 命名和配置迁移
 
-帮助中的产品名称固定为 `oc`，不随二进制文件名变化。默认配置固定为 Unix 用户目录下的 `.oc`，Windows 用户目录下的 `oc`，不会自动加载 `.mc`。补全安装仍按实际可执行文件名生成，因此重命名的可执行文件可正常补全。
+帮助中的产品名称固定为 `openstor-cli`，不随二进制文件名变化。默认配置固定为 Unix 用户目录下的 `.openstor-cli`，Windows 用户目录下的 `openstor-cli`，不会自动加载 `.openstor-cli`。补全安装仍按实际可执行文件名生成，因此重命名的可执行文件可正常补全。
 
 ```sh
-oc config import ~/.mc/config.json
-oc --config-dir /path/to/new-config config import /path/to/old-config.json
+openstor-cli config import ~/.openstor-cli/config.json
+openstor-cli --config-dir /path/to/new-config config import /path/to/old-config.json
 ```
 
 导入只支持版本 10；旧格式先通过原客户端升级。目标配置的别名整体替换，原有配置备份为 `config.json.backup-<UTC时间>`。源配置保持不变，不自动合并冲突别名。解析、版本、别名、S3/管理地址和桶寻址设置检查完成后才写入；S3 地址严格拒绝非法主机、端口、凭据、查询、片段和路径前缀；错误信息不包含源配置正文。
@@ -28,7 +28,7 @@ oc --config-dir /path/to/new-config config import /path/to/old-config.json
 - 健康检查参数：`OPENSTOR_CLI_HEALTH_TEST` / `OPENSTOR_CLI_OBD_TEST` 和 `OPENSTOR_CLI_HEALTH_DEADLINE` / `OPENSTOR_CLI_OBD_DEADLINE` 优先于旧前缀，显式参数仍优先。
 - 管理地址与 CA：沿用阶段二的显式参数、别名环境变量、全局环境变量、文件配置顺序。
 
-对于直接读取的环境变量，显式空 `OPENSTOR_CLI_*` 值也优先，防止静默回退到旧凭据或密钥。`OPENSTOR_CLI_*` 在 OC 0.x 系列内继续支持，移除前至少提前一个次版本公告。旧 `OPENSTOR_CLI_HOSTS_*` 仍按原有弃用规则处理，新增前缀不使其成为推荐接口。
+对于直接读取的环境变量，显式空 `OPENSTOR_CLI_*` 值也优先，防止静默回退到旧凭据或密钥。`OPENSTOR_CLI_*` 在 OpenStor CLI 0.x 系列内继续支持，移除前至少提前一个次版本公告。旧 `OPENSTOR_CLI_HOSTS_*` 仍按原有弃用规则处理，新增前缀不使其成为推荐接口。
 
 ## 管理权限与输出
 
@@ -36,7 +36,7 @@ oc --config-dir /path/to/new-config config import /path/to/old-config.json
 
 服务账号创建时显式 access/secret 必须同时提供，长度分别为 3–20 和 8–40 字节；省略两者时由服务端生成。编辑时非空 secret 至少 8 字节。创建的长度边界来自当前 OpenStor 凭据生成实现，不能套用普通用户凭据的规则。非法创建参数在发请求前拒绝，避免服务端把校验失败映射成 500 后反复重试。密钥轮换、禁用、启用和删除均有真实权限验证。
 
-当前服务端拒绝 root 执行部分服务账号管理操作。测试采用持有管理权限的普通用户；客户端不绕过服务端权限。`admin console --type openstor` 使用 `OPENSTOR` 日志类型，旧 `--type minio` 映射到同一类型。
+当前服务端拒绝 root 执行部分服务账号管理操作。测试采用持有管理权限的普通用户；客户端不绕过服务端权限。`admin console --type openstor` 使用 `OPENSTOR` 日志类型，旧 `--type openstor` 映射到同一类型。
 
 统一错误诊断输出保留 `status`、`error.message`、`error.cause` 等字段，新增 `error.code` 和 `error.category`。分类包括 authentication、permission、unsupported、not_found、endpoint、canceled、timeout、network、other；保留 SDK 错误码，未知错误不推断成权限失败。诊断对象单行输出，便于 JSONL 处理。
 
@@ -59,10 +59,10 @@ oc --config-dir /path/to/new-config config import /path/to/old-config.json
 - 对象锁桶、版本列举、桶及对象标签、法律保留、governance 保留期和带 bypass 的版本清理。
 - 生命周期规则创建、查询与删除；CSV Select 的返回内容。
 - SSE-C 上传、下载内容校验、无密钥及错误密钥拒绝；通过 `OPENSTOR_CLI_ENCRYPT_KEY` 传入客户密钥。
-- 实际对象事件监听、`admin console` 的 openstor/minio 类型真实日志、`admin trace` 的对象请求事件；profile ZIP 完整性及 goroutine 内容、健康 gzip/JSON 内容和服务器信息、后台 heal 状态；临时实例重启后的对象内容与配置保留及服务停止。
+- 实际对象事件监听、`admin console` 的 openstor/openstor 类型真实日志、`admin trace` 的对象请求事件；profile ZIP 完整性及 goroutine 内容、健康 gzip/JSON 内容和服务器信息、后台 heal 状态；临时实例重启后的对象内容与配置保留及服务停止。
 - `OPENSTOR_CLI_HOST` 覆盖旧 `OPENSTOR_CLI_HOST` 时保留独立管理配置。
 
-本地最终结果见 [oc-phase-three-results.json](oc-phase-three-results.json)：Linux arm64 的 CGO=0 完整矩阵已通过；Darwin arm64 同时复验 CGO=0 和 CGO=1。每套包含迁移 22、核心 253、高级至少 180 项检查。全部采用默认异步抢占配置，不设置 `GODEBUG=asyncpreemptoff=1`。OC 的完整竞态测试、go vet、golangci-lint 及发行边界检查通过；OpenStor HTTP 包竞态测试和 Darwin 监督进程的重复重启、稳定公开 PID、停止信号转发及监督进程被强制终止后的工作进程退出测试通过。
+本地最终结果见 [openstor-cli-phase-three-results.json](openstor-cli-phase-three-results.json)：Linux arm64 的 CGO=0 完整矩阵已通过；Darwin arm64 同时复验 CGO=0 和 CGO=1。每套包含迁移 22、核心 253、高级至少 180 项检查。全部采用默认异步抢占配置，不设置 `GODEBUG=asyncpreemptoff=1`。OpenStor CLI 的完整竞态测试、go vet、golangci-lint 及发行边界检查通过；OpenStor HTTP 包竞态测试和 Darwin 监督进程的重复重启、稳定公开 PID、停止信号转发及监督进程被强制终止后的工作进程退出测试通过。
 
 此前 macOS 的完整场景重启停在 `runtime_BeforeExec`。线程固定和临时收敛调度器都未能稳定解决，最终实现已移除这些尝试。Darwin 现在由轻量监督进程维持公开 PID，工作进程关闭 HTTP 和存储后以专用退出码请求替换；监督进程保持参数、环境、工作目录和标准输入输出，解析原始二进制路径以支持更新，并转发 INT/TERM/QUIT。工作进程通过继承的存活管道监测监督进程，后者被强制终止时也会请求自身停止，避免遗留孤儿服务。工作进程实际 PID 会改变，进程监控应跟踪公开的监督 PID；不会形成嵌套监督进程。其他平台继续使用原有 exec 路径。
 
@@ -76,8 +76,8 @@ go vet ./...
 golangci-lint run --timeout=5m --max-same-issues=100000
 python3 buildscripts/verify-release-boundaries.py
 python3 buildscripts/test-core-integration.py \
-  --oc /path/to/oc --openstor /path/to/openstor --extended \
-  --report /tmp/oc-phase-three-results.json
+  --openstor-cli /path/to/openstor-cli --openstor /path/to/openstor --extended \
+  --report /tmp/openstor-cli-phase-three-results.json
 ```
 
 `--extended-only` 运行迁移与高级场景。报告记录平台及是否关闭异步抢占；最终通过结果均为默认抢占配置。日志测试用临时签名的非法加密请求触发确定的服务端错误，不依赖平台启动日志恰好有某条消息。测试使用随机端口、临时凭据和目录，不读取用户别名，不连接用户部署。超时诊断会脱敏后写入临时目录；失败结果仍保存已完成场景和失败类型。

@@ -27,7 +27,7 @@ At most 1024 pending states are retained, with expired entries reclaimed on Begi
 `Complete(ctx, binding, state, code)` consumes the matching state before any
 exchange. A failed, canceled or uncertain exchange cannot be retried with it.
 
-Only signed RS256 ID tokens are accepted. OC verifies signature, exact issuer,
+Only signed RS256 ID tokens are accepted. OpenStor CLI verifies signature, exact issuer,
 nonempty subject, audience, `azp` for multiple audiences, nonce, expiry, `iat` and
 `nbf`. Future `iat`/`nbf` allow at most 30 seconds; expiry has no grace period.
 JWKS accepts RSA signing keys of 2048–8192 bits, caches for five minutes and
@@ -42,7 +42,7 @@ The unsigned `AssumeRoleWithWebIdentity` STS POST sends only the verified ID tok
 fixed session policy and API version. It does not send root credentials or request
 a longer `DurationSeconds`. The response must contain the same subject, access
 key, secret, session token and future expiration. Optional issuer/audience response
-fields must match when present. Pinned OtterIO omits these optional fields and
+fields must match when present. Pinned OpenStor omits these optional fields and
 native `ParentUser`; verified `(issuer, subject)` is an OIDC principal, **not** a
 native IAM parent access key. Group and native user management must not guess a
 mapping from subject/email.
@@ -92,19 +92,19 @@ bodies, endpoint URLs, codes or credentials.
 
 ## Actual server constraints and evidence
 
-OtterIO's `cmd/sts-handlers.go` requires a configured JWT validator and a valid
+OpenStor's `cmd/sts-handlers.go` requires a configured JWT validator and a valid
 policy claim (default `policy`) or configured OPA authorization. Its current
 OpenID JWT validator verifies signature/time but does not explicitly verify
-issuer or audience; OC therefore performs those checks before STS. Session policy
+issuer or audience; OpenStor CLI therefore performs those checks before STS. Session policy
 is an authorization intersection, not permission expansion. Server health may
 be ready before asynchronous STS initialization; the integration test separately
 waits for STS with an intentionally invalid, credential-free token.
 
-On 2026-10-11, this worktree built unmodified OtterIO source
+On 2026-10-11, this worktree built unmodified OpenStor source
 `8cc518b31ac8b69c8f855e19b4bd027f44275c47` with Go 1.27.2. Binary SHA256:
 `b3afa6c80b854023b038310aaa7353fe9921f68a4f8ad6ecb2f541953840224a`.
-A second run used the verified published OtterIO artifact from
-[RELEASE.2026-10-10T16-38-05Z](https://github.com/soulteary/otterio/releases/tag/RELEASE.2026-10-10T16-38-05Z),
+A second run used the verified published OpenStor artifact from
+[RELEASE.2026-10-10T16-38-05Z](https://github.com/openstor/openstor/releases/tag/RELEASE.2026-10-10T16-38-05Z),
 whose build metadata reports the same base revision with `vcs.modified=true`;
 that revision does not establish an exact clean-source build. Its measured binary
 SHA256
@@ -128,9 +128,9 @@ acceptance, build a chosen clean server and explicitly supply its binary and
 source metadata:
 
 ```sh
-OC_OIDC_TEST_SERVER=/absolute/path/to/otterio \
-OC_OIDC_TEST_SERVER_SOURCE=<40-character-source-commit> \
-go test -race -v ./internal/oidc -run TestOtterIOSTSIntegration -count=1
+OPENSTOR_CLI_OIDC_TEST_SERVER=/absolute/path/to/openstor \
+OPENSTOR_CLI_OIDC_TEST_SERVER_SOURCE=<40-character-source-commit> \
+go test -race -v ./internal/oidc -run TestOpenStorSTSIntegration -count=1
 ```
 
 The source label is operator supplied; the test records the binary hash as well.
@@ -138,4 +138,4 @@ All accounts, certificates, objects, policies and processes are disposable. No
 production identity provider credentials are needed. Test logs record only STS
 status/XML structure, never raw token or credential payloads. Production protocol
 basis: [OpenID Connect Core](https://openid.net/specs/openid-connect-core-1_0.html)
-and the inspected OtterIO source above.
+and the inspected OpenStor source above.

@@ -1,6 +1,6 @@
 # 第二轮第一批执行记录
 
-基线为 OC main `7d4fb7fb922a9599f8d9805651693c7c20d0a2f1`。三个开发任务在独立 worktree 进行，协调者保留第四个并发名额。
+基线为 OpenStor CLI main `7d4fb7fb922a9599f8d9805651693c7c20d0a2f1`。三个开发任务在独立 worktree 进行，协调者保留第四个并发名额。
 
 ## 已认领范围
 
@@ -14,10 +14,10 @@
 
 第一批实现已交付，四个 PR 独立审查：
 
-- [#39 第二轮计划与执行记录](https://github.com/soulteary/oc/pull/39)。
-- [#40 原生身份修改执行器](https://github.com/soulteary/oc/pull/40)，提交 `084432b8`、`ef3fefe1`；包含影响范围复制与回归。
-- [#41 诊断页面](https://github.com/soulteary/oc/pull/41)，提交 `b8c9bc86`；包含权限错误、页面切换取消和会话清理。
-- [#42 真实协议 CI](https://github.com/soulteary/oc/pull/42)，提交 `51757f0e`；复用固定服务器构建，拒绝 skip 冒充执行成功。
+- [#39 第二轮计划与执行记录](https://github.com/openstor/openstor-cli/pull/39)。
+- [#40 原生身份修改执行器](https://github.com/openstor/openstor-cli/pull/40)，提交 `084432b8`、`ef3fefe1`；包含影响范围复制与回归。
+- [#41 诊断页面](https://github.com/openstor/openstor-cli/pull/41)，提交 `b8c9bc86`；包含权限错误、页面切换取消和会话清理。
+- [#42 真实协议 CI](https://github.com/openstor/openstor-cli/pull/42)，提交 `51757f0e`；复用固定服务器构建，拒绝 skip 冒充执行成功。
 
 组合版本的 console、storageclient、consoleapi、oidc race 回归通过，lint 为 0 issues，页面测试 86/86，wrapper 单元测试 5/5。组合 CLI/console 配合未修改的固定 module 服务 `bcc238bc4c2cc3a21aae05b23321bfdb1b4aad05`，真实 Range 三种拓扑、诊断权限和 OIDC STS 均通过，见 [脱敏报告](real-protocol-results.json)。报告分别记录调用者声明的源码和实际二进制摘要；它是源码组合验收，不是正式发行版认证。诊断浏览器预览使用合成快照，不代替真实服务器浏览器验收。
 

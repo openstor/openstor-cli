@@ -4,13 +4,13 @@
 
 ## 已发布 PR
 
-- [#34 并行计划及正式发行基线](https://github.com/soulteary/oc/pull/34)：00 契约、09 个开发计划与 08 的现有正式发行验收。132 组写入/设置、76 组存储/版本检查通过；新身份功能仍需新发行配对认证。
-- [#35 当前会话身份的服务诊断 API](https://github.com/soulteary/oc/pull/35)：07 白名单管理快照及取消/权限保护。真实正式服务管理员成功，普通 IAM 用户 403。UI、旧普通用户平台/运行时和集群容量等价缺口尚未完成。
-- [#36 Range 与条件下载](https://github.com/soulteary/oc/pull/36)：06 后端和已认证下载路由。正式服务单 HTTP、双 HTTP、独立 CA 双 TLS 共 45 项真实检查通过，包括 null/历史版本、空对象和受限账号拒绝；浏览器原生登录/TLS 未包含在这次矩阵。
+- [#34 并行计划及正式发行基线](https://github.com/openstor/openstor-cli/pull/34)：00 契约、09 个开发计划与 08 的现有正式发行验收。132 组写入/设置、76 组存储/版本检查通过；新身份功能仍需新发行配对认证。
+- [#35 当前会话身份的服务诊断 API](https://github.com/openstor/openstor-cli/pull/35)：07 白名单管理快照及取消/权限保护。真实正式服务管理员成功，普通 IAM 用户 403。UI、旧普通用户平台/运行时和集群容量等价缺口尚未完成。
+- [#36 Range 与条件下载](https://github.com/openstor/openstor-cli/pull/36)：06 后端和已认证下载路由。正式服务单 HTTP、双 HTTP、独立 CA 双 TLS 共 45 项真实检查通过，包括 null/历史版本、空对象和受限账号拒绝；浏览器原生登录/TLS 未包含在这次矩阵。
 
-- [#37 身份撤销基础](https://github.com/soulteary/oc/pull/37)：01 原生主体/IAM 用户强类型作用域与登录撤销 ledger。全量 console race、lint 和确定性隔离/回收测试通过；权威父映射及临时客户端替换仍待后续。
+- [#37 身份撤销基础](https://github.com/openstor/openstor-cli/pull/37)：01 原生主体/IAM 用户强类型作用域与登录撤销 ledger。全量 console race、lint 和确定性隔离/回收测试通过；权威父映射及临时客户端替换仍待后续。
 
-- [#38 OIDC/STS 协议基础](https://github.com/soulteary/oc/pull/38)：03 授权码/PKCE、严格 JWT 校验、临时 STS 凭据与可取消刷新。正式服务与临时 TLS IdP 验收通过；尚未接入控制台路由/UI，第三方 IdP 兼容仍待验证。
+- [#38 OIDC/STS 协议基础](https://github.com/openstor/openstor-cli/pull/38)：03 授权码/PKCE、严格 JWT 校验、临时 STS 凭据与可取消刷新。正式服务与临时 TLS IdP 验收通过；尚未接入控制台路由/UI，第三方 IdP 兼容仍待验证。
 
 ## 组合验收
 

@@ -1,20 +1,20 @@
-# OC release preparation for 2026 10 07
+# OpenStor CLI release preparation for 2026 10 07
 
-> Historical release preparation record. Source cutoffs and acceptance items below describe preparation, not a claim that every later release completed every check. The archive-only `RELEASE.2026-10-07T14-10-00Z` release records source `29bb213e69b57e369d7d96e115c5463df8ef53ac` and has no image entries; subsequent container-enabled releases must record their own digest identities. For the current procedure see [releasing OC](../releasing.md).
+> Historical release preparation record. Source cutoffs and acceptance items below describe preparation, not a claim that every later release completed every check. The archive-only `RELEASE.2026-10-07T14-10-00Z` release records source `29bb213e69b57e369d7d96e115c5463df8ef53ac` and has no image entries; subsequent container-enabled releases must record their own digest identities. For the current procedure see [releasing OpenStor CLI](../releasing.md).
 
 Prepare a fresh timestamp release after this PR merges and its resulting main
 commit passes Go and Code scanning. This preparation does not reserve a tag or
-publish artifacts. Its archive and container workflow follows OtterIO's tag
+publish artifacts. Its archive and container workflow follows OpenStor's tag
 convention.
 
 ## Source range
 
 Git baseline: `RELEASE.2026-10-07T04-39-33Z`, commit
 `074c7782812b29ebbeff61202c2eb8c842d9f556`.
-No published OC GitHub release was returned by the release API during preparation;
+No published OpenStor CLI GitHub release was returned by the release API during preparation;
 this tag is a source baseline, not proof of an earlier artifact publication.
 Reviewed implementation cutoff: `63d7d2ad53eeb4c14f5c2e168282340ff93ea842`.
-[Source comparison](https://github.com/soulteary/oc/compare/074c7782812b29ebbeff61202c2eb8c842d9f556...63d7d2ad53eeb4c14f5c2e168282340ff93ea842).
+[Source comparison](https://github.com/openstor/openstor-cli/compare/074c7782812b29ebbeff61202c2eb8c842d9f556...63d7d2ad53eeb4c14f5c2e168282340ff93ea842).
 
 - #1 and its follow-up fixes: Windows notification decoding, cancellation and
   lifetime handling, filename limits, filesystem attributes, mirror recovery,
@@ -29,8 +29,8 @@ Reviewed implementation cutoff: `63d7d2ad53eeb4c14f5c2e168282340ff93ea842`.
   digests and separate stable-release `latest` promotion.
 
 The SDK pin stays at the October 4 server commit with three fixture patches.
-The companion OtterIO preparation includes those server-side fixes but does not
-silently change OC's dependency or broaden compatibility claims.
+The companion OpenStor preparation includes those server-side fixes but does not
+silently change OpenStor CLI's dependency or broaden compatibility claims.
 
 ## Acceptance
 

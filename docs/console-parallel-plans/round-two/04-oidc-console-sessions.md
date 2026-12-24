@@ -10,13 +10,13 @@
 - HttpOnly 随机 binding cookie、Secure/SameSite、Host/Origin/CSRF、参数重复拒绝、OAuth error、回调重放与过期登录拒绝。
 - 每个用户使用独立 STS token/存储客户端/偏好/任务；不借启动 alias 的身份，不输出任何 secret/session/refresh token。
 - 按 token/STS/固定期限建立会话硬到期；单次并发刷新、安全替换客户端，保留旧客户端在途租约，过期/退出/撤销不能提交迟到结果。
-- 刷新失败关闭会话并清理客户端/任务；明确 OC 登出、IdP 登出、STS 到期的不同语义。
+- 刷新失败关闭会话并清理客户端/任务；明确 OpenStor CLI 登出、IdP 登出、STS 到期的不同语义。
 - 使用经过验证的 issuer/sub 独立身份键；未知原生父映射时保留相关 IAM 修改禁用，不猜测父身份。
 - 登录与状态 UI 补丁交 00；OIDC token 校验语义不自行放宽。第三方 IdP 不符合当前 RS256/HTTPS 同源发现时先明确支持范围及必要独立协议变更。
 
 ## 文件归属
 
-独占 `server.go`、`session_clients.go`、新增 OIDC handler/refresh/tests 与 `cmd/oc-console` 启动配置。03/05/06 通过 00 交接入补丁，不并行修改这些文件。
+独占 `server.go`、`session_clients.go`、新增 OIDC handler/refresh/tests 与 `cmd/openstor-cli-console` 启动配置。03/05/06 通过 00 交接入补丁，不并行修改这些文件。
 
 ## 验收与 PR
 

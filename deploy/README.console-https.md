@@ -1,7 +1,7 @@
 # Independent-user Console over direct HTTPS
 
 Use either [native IAM](compose.console.native.yaml) or
-[OIDC](compose.console.oidc.yaml) with one OC instance and an existing compatible
+[OIDC](compose.console.oidc.yaml) with one OpenStor CLI instance and an existing compatible
 OpenStor deployment. These recipes start only `openstor-console`; they do not initialize
 an administrator alias, change backend credentials, replace server data or select
 a new OpenStor image. The old [local bridge recipe](compose.console.yaml) retains
@@ -14,11 +14,11 @@ Set `OPENSTOR_CLI_CANDIDATE_IMAGE` to an image reference including its `@sha256:
 verified against the candidate or final release manifest. Confirm both executable
 hashes, source revision, version and architecture; a digest pins bytes but does
 not establish compatibility. If the candidate report names only test-built
-programs and has no OC/OpenStor image identity, build and verify a matching image separately
+programs and has no OpenStor CLI/OpenStor image identity, build and verify a matching image separately
 before using this recipe. No new published image or digest is asserted here.
 
 The recipes are templates, not a recorded container or platform acceptance run.
-First-rollout scope is a single instance with TLS handled directly by OC.
+First-rollout scope is a single instance with TLS handled directly by OpenStor CLI.
 Proxy TLS termination, forwarded-header trust, multiple replicas, alternate
 browser engines and native execution on every archive platform need separate
 verification before being promised.
@@ -29,7 +29,7 @@ Use the deployment's actual HTTPS S3 and Admin root URLs. OpenStor's legacy
 `--console-address` selects the Admin listener, not a browser page;
 `--console-certs-dir` selects that listener's certificate directory. Do not
 replace existing server ports or proxy mappings with the example browser port.
-OC's `9090` listener is independent. If S3 and Admin share one HTTPS endpoint,
+OpenStor CLI's `9090` listener is independent. If S3 and Admin share one HTTPS endpoint,
 set both URL variables to that same root URL. With different CAs, keep the two
 PEM trust files separate. These files add private trust to system roots; they do
 not disable certificate verification. URLs must be reachable from the container
@@ -74,14 +74,14 @@ For the OIDC recipe, add these non-secret values and file paths:
 OPENSTOR_CLI_OIDC_ISSUER=https://idp.example.com/realms/storage
 OPENSTOR_CLI_OIDC_CLIENT_ID=openstor-console
 OPENSTOR_CLI_OIDC_CA_FILE=/absolute/path/idp-ca.pem
-OPENSTOR_CLI_OIDC_CLIENT_SECRET_FILE=/absolute/path/oc-client.secret
+OPENSTOR_CLI_OIDC_CLIENT_SECRET_FILE=/absolute/path/openstor-client.secret
 OPENSTOR_CLI_SESSION_TTL=30m
 ```
 
 Register exactly `OPENSTOR_CLI_PUBLIC_URL/api/oidc/callback`. Configure the compatible
 server's OpenID/STS policy mapping and the IdP's supported Authorization Code,
 S256 PKCE, RS256 and `client_secret_basic` profile. The IdP must have a different
-HTTPS origin from both S3 and Admin. OC requests `openid offline_access`; verify
+HTTPS origin from both S3 and Admin. OpenStor CLI requests `openid offline_access`; verify
 refresh permission and synchronized clocks. See [OIDC configuration](../docs/console-oidc-login.md).
 Each browser gets its own STS credentials and server permissions; OIDC IAM
 mutations and Console secret rotation remain disabled.
@@ -89,7 +89,7 @@ mutations and Console secret rotation remain disabled.
 Use a private regular secret file containing one nonempty line, no more than
 4096 bytes. Set its host permissions to `0600` or `0400`, along with the browser
 private key. File-backed Compose secrets can retain host permissions instead of
-applying the requested `mode`; verify the mounted file is private. OC rejects
+applying the requested `mode`; verify the mounted file is private. OpenStor CLI rejects
 an OIDC client secret accessible to group/others. Do not paste secrets into
 Compose, command arguments or environment variables. The confidential-client
 permission check requires POSIX semantics; this recipe does not certify Windows
@@ -121,7 +121,7 @@ leave `0600` files requiring controlled cleanup. Keep both volumes private and
 do not use `down -v` when retaining preferences. Existing backend data and
 configuration stay in their existing deployment.
 
-Retain the previous OC image, Compose configuration and backend configuration.
+Retain the previous OpenStor CLI image, Compose configuration and backend configuration.
 Returning to an earlier Console cannot undo object writes, IAM changes or
 lifecycle transitions. A server without embedded Web cannot restore it by setting
 `OPENSTOR_BROWSER=on`: that setting fails startup. Restoring an older server needs
@@ -132,14 +132,14 @@ notification/fallback policy is still a release gate, not completed by this reci
 
 选择 native 或 OIDC 的单实例配方，连接现有 HTTPS S3/Admin，不创建管理员
 alias、不更改服务端数据或凭据。镜像必须使用候选或正式 manifest 中核验过的
-摘要；仅有开发程序验收、没有 OC/OpenStor 镜像身份时，还需单独构建和核验对应镜像。
+摘要；仅有开发程序验收、没有 OpenStor CLI/OpenStor 镜像身份时，还需单独构建和核验对应镜像。
 这里不预设新的已发布版本，也不把配方解析当成容器运行通过。
 
 保留现有实际端点、端口、代理映射及独立 S3/Admin CA。`--console-address`
-是服务端 Admin 入口，网页 HTTPS 由 OC 单独监听；两个接口共用同一 HTTPS
+是服务端 Admin 入口，网页 HTTPS 由 OpenStor CLI 单独监听；两个接口共用同一 HTTPS
 端点时，将两个 URL 设置成同一根地址。浏览器地址、证书主机名和端口必须对应，
 所有用户使用同一个精确的 `OPENSTOR_CLI_PUBLIC_URL`。默认宿主机仅绑定回环地址，远程
-用户需要显式选择可达监听地址。首批范围为 OC 直接处理 TLS 的单实例，不承诺
+用户需要显式选择可达监听地址。首批范围为 OpenStor CLI 直接处理 TLS 的单实例，不承诺
 代理 TLS 终止、多副本或所有平台原生运行。
 
 native 用户在网页提交自己的 IAM 凭据，不共享管理员 alias。OIDC 用户通过

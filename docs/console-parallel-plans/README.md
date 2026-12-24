@@ -1,4 +1,4 @@
-# OC 旧 Web 替代并行开发计划
+# OpenStor CLI 旧 Web 替代并行开发计划
 
 本计划将剩余迁移拆为九个开发工作包和一个集成协调计划，供不同 agent 在独立分支/worktree 认领。目标基线为保留必要原生 IAM 与 OIDC/STS 能力的单实例集中控制台，再经正式发行、真实部署验收与弃用/回退窗口移除旧 Web。
 
@@ -66,6 +66,6 @@ flowchart LR
 
 ## 可复制的 agent 任务
 
-> 认领 OC 迁移计划中的一个工作包。先阅读 docs/console-parallel-plans/README.md、00-contracts-and-integration.md 和目标任务文件，确认依赖与文件拥有者，在独立 worktree 开发。按任务验收交付小 PR，记录真实版本/权限/失败证据。共享文件改动交指定拥有者集成，不改其他 agent 分支，不扩大支持范围或提前关闭/删除旧 Web。报告 PR、验证结果、未解决项和接入要求。
+> 认领 OpenStor CLI 迁移计划中的一个工作包。先阅读 docs/console-parallel-plans/README.md、00-contracts-and-integration.md 和目标任务文件，确认依赖与文件拥有者，在独立 worktree 开发。按任务验收交付小 PR，记录真实版本/权限/失败证据。共享文件改动交指定拥有者集成，不改其他 agent 分支，不扩大支持范围或提前关闭/删除旧 Web。报告 PR、验证结果、未解决项和接入要求。
 
 使用时附上具体任务文件，例如 `03-oidc-sts-protocol.md`。没有指定任务的 agent 先认领，不自行把九个包全部启动。计划文件本身不表示实现或发行已经完成；实际执行结果以独立 PR 与验收报告为准。

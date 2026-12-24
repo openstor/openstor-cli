@@ -30,14 +30,14 @@ version protection, suffix and overflow, conditional statuses, HEAD and
 truncated output. Route integration is included and tested through the existing authenticated
 endpoint. `buildscripts/test-console-range.py` is a dedicated real-service
 probe for integration: caller supplies a disposable native account via
-OC_RANGE_ACCESS_KEY/OC_RANGE_SECRET_KEY, exact object fixture and browser TLS CA.
+OPENSTOR_CLI_RANGE_ACCESS_KEY/OPENSTOR_CLI_RANGE_SECRET_KEY, exact object fixture and browser TLS CA.
 Run separately for each real server/HTTP/TLS/CA/version fixture. Empty objects,
 historical/null versions and denied historical versions require additional
 integration fixtures; local protocol tests alone do not certify those pairs.
 
 ## Formal-server evidence
 
-The disposable matrix passed against the published OtterIO
+The disposable matrix passed against the published OpenStor
 `RELEASE.2026-10-10T16-38-05Z` binary (SHA256
 `48b673ad0e03723eeeedb2ab5773569093b426d8fa04e132d17183ac7afb6f9c`).
 Its embedded base revision is `8cc518b31ac8b69c8f855e19b4bd027f44275c47`,

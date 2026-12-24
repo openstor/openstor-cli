@@ -9,7 +9,7 @@
 ## 开发内容
 
 - 新增隔离的 OIDC 协议模块：服务端固定 issuer/client ID/回调，发现与密钥缓存、state/nonce 生命周期、授权码交换和适用的 PKCE。
-- 依据实际 IdP 和 OtterIO STS 支持确定 token 类型、issuer/audience/expiry 等校验责任，并用实际配置验证，不能仅依据浏览器传来的用户信息建立存储身份。
+- 依据实际 IdP 和 OpenStor STS 支持确定 token 类型、issuer/audience/expiry 等校验责任，并用实际配置验证，不能仅依据浏览器传来的用户信息建立存储身份。
 - 通过 STS 换取当前用户临时 S3 凭据，保留 session token 和到期时间；验证会话策略与上游授权交集。
 - 明确刷新能力：IdP 不支持刷新、refresh token 轮换或 STS 过期时均需可预测地重新登录，禁止静默换成进程管理员身份。
 - 网络、发现、JWKS/令牌交换与 STS 调用有取消/时间界限；重定向、未知 issuer、恶意发现地址、凭据/令牌日志输出受约束。
@@ -26,7 +26,7 @@
 - callback 注入、state/nonce 错误、code 重放、issuer/受众不符、过期与密钥轮换均有拒绝测试。
 - 真实临时凭据可读获准对象，不能越权，session policy 不能扩大权限。
 - 刷新成功/不支持/失败、令牌轮换、取消和失联行为可验证，输出不含 token/secret。
-- 真实 IdP + OtterIO STS 集成结果保留版本和配置边界。
+- 真实 IdP + OpenStor STS 集成结果保留版本和配置边界。
 
 ## PR 和合并顺序
 

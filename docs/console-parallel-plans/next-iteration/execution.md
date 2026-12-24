@@ -1,13 +1,13 @@
 # 本轮执行记录
 
-执行日期：2026-10-12（Asia/Shanghai）。从同步后的 OC origin/main `1c5c3edc` 和 OtterIO `8cc518b` 启动，原 checkout 保留。四个并发名额：root协调/集成，identity身份与服务端协议，parity能力矩阵后接 OIDC，deployment部署后接临时 Keycloak。独立 worktree 和分支；当前认领见 registry.json。
+执行日期：2026-10-12（Asia/Shanghai）。从同步后的 OpenStor CLI origin/main `1c5c3edc` 和 OpenStor `8cc518b` 启动，原 checkout 保留。四个并发名额：root协调/集成，identity身份与服务端协议，parity能力矩阵后接 OIDC，deployment部署后接临时 Keycloak。独立 worktree 和分支；当前认领见 registry.json。
 
 ## 首批集成
 
-- OC主体键及严格关系快照：原提交 `0f7adee5`，集成 `157fac2e`。快照验证不是权威关系查询，生产关系协议仍在开发。
+- OpenStor CLI主体键及严格关系快照：原提交 `0f7adee5`，集成 `157fac2e`。快照验证不是权威关系查询，生产关系协议仍在开发。
 - 28项功能矩阵与删除门禁：原提交 `5b5426f1`，集成 `5b32e51a`；协调者追加 `4c4767f1`，绑定选定CLI/Console程序摘要并拒绝错误profile形状。矩阵尚未认证完整替代。
 - Compose持久化/回退及报告清理：原提交 `72d5e464`，集成 `c10b4948`。真实发布对arm64/local/HTTP的8项检查通过；5项单测通过。未改发行pin。
-- OtterIO三项条件IAM协议与持久化锁内重新授权：`cbbffbd40531f101cb67c263c69010a0a1b8ed4e`。专属race/真实路由检查通过；源自既有导出补丁并补授权竞争保护。正式发行仍未包含本轮代码。
+- OpenStor三项条件IAM协议与持久化锁内重新授权：`cbbffbd40531f101cb67c263c69010a0a1b8ed4e`。专属race/真实路由检查通过；源自既有导出补丁并补授权竞争保护。正式发行仍未包含本轮代码。
 
 ## 集成检查
 
@@ -40,7 +40,7 @@ parity获得认证核心/启动/UI独占窗口，实现OIDC安全会话、临时
 
 ## 条件 IAM 与真实浏览器收尾
 
-截至服务端 `ff6e66f3`，用户改密/绑定、组成员与状态/空组删除、服务账号状态/改密/策略/删除均已具备锁内重新授权和全关系条件写协议。OC 已接入一次性计划、权威影响范围、单次派发和会话撤销；旧服务端缺少耦合协议时保持拒绝。服务账号策略只允许 root 或权威 native parent 本人修改；委托管理员不能编辑其他人的子账号策略。OIDC 会话仍禁止 IAM 写操作。
+截至服务端 `ff6e66f3`，用户改密/绑定、组成员与状态/空组删除、服务账号状态/改密/策略/删除均已具备锁内重新授权和全关系条件写协议。OpenStor CLI 已接入一次性计划、权威影响范围、单次派发和会话撤销；旧服务端缺少耦合协议时保持拒绝。服务账号策略只允许 root 或权威 native parent 本人修改；委托管理员不能编辑其他人的子账号策略。OIDC 会话仍禁止 IAM 写操作。
 
 真实 IAM 验收发现服务端明确权限拒绝曾被客户端视为未知结果；`52310833` 补齐精确错误码分类，保留未知错误的保守处理。该构建与最终服务端的单、双 TLS 各22组通过；同构建与旧服务端各12组通过。[原始验收与失败记录](../../console-relationship-iam-acceptance.md)保留资产及脚本绑定，未将后续源码变更冒称为已验收。
 
@@ -52,7 +52,7 @@ parity获得认证核心/启动/UI独占窗口，实现OIDC安全会话、临时
 
 ## 受保护创建与最终固定开发配对
 
-OC `a7ebefb03f8669cb93eb927a96f320a6e20229d4` 与 OtterIO `f2bdc23403ee0c4b35f9ce4092c68b80074349e1` 已固定为同来源、clean BuildInfo 的开发程序。上述历史记录不覆盖这组程序；新的报告逐项独立绑定。
+OpenStor CLI `a7ebefb03f8669cb93eb927a96f320a6e20229d4` 与 OpenStor `f2bdc23403ee0c4b35f9ce4092c68b80074349e1` 已固定为同来源、clean BuildInfo 的开发程序。上述历史记录不覆盖这组程序；新的报告逐项独立绑定。
 
 本轮补齐用户 enable/disable/delete 的全关系条件协议；服务账号创建使用服务端锁内重新授权、父身份状态/生命周期检查与签名关系前提，防止旧请求在父用户删除重建后创建孤儿身份。旧服务端缺少新能力时拒绝，不能退回无条件创建。组和用户一次性计划同时绑定 backend、存储命名空间、actor 和 session lifetime。
 
@@ -72,17 +72,17 @@ OC `a7ebefb03f8669cb93eb927a96f320a6e20229d4` 与 OtterIO `f2bdc23403ee0c4b35f9c
 
 - root 复验身份/创建/关系协议 race 通过；新增 STS parent race 通过。
 - [修复后的真实 IAM](../../console-relationship-protected-sts-fixed-results.json)：单、双 HTTPS 各29项首次通过，两层清理通过；service/STS disable403、enable200、delete及同名同secret重建后拒绝，原cookie不复活，19/22字符collision409零写。
-- [旧服务端能力拒绝](../../console-relationship-protected-legacy-results.json)：同OC a7ebefb0、legacy cbbffbd，单、双TLS各13项通过，缺新cap不写入。
+- [旧服务端能力拒绝](../../console-relationship-protected-legacy-results.json)：同OpenStor CLI a7ebefb0、legacy cbbffbd，单、双TLS各13项通过，缺新cap不写入。
 - [修复后的设置与协议](../../console-d247968-final-settings-protocols.md)：设置四入口各21项首次通过，range/diagnostics/真实OIDC STS均通过、无skip或PermissionError。
 
 CLI/Console程序仍是同一clean source a7ebefb0；新Darwin/Linux服务端精确source均d2479684、vcs.modified=false，摘要随报告保存。f2的既有写入/版本/功能/OIDC报告保持其真实来源，不改成d247验收。d247真实Keycloak浏览器single/dual复验中。
 
 ## 本轮开发收尾
 
-最终 OC a7ebefb0 + OtterIO d2479684 的真实 Keycloak 浏览器顺序复验全部首次通过：single TLS 13项协议+11项 Chromium，dual 独立CA TLS 14项协议+11项 Chromium；两套清理通过。刷新事件均2次，固定150秒到期401，双CA错误AdminCA拒绝，外部WebIdentity空native parent兼容保持。[原始报告说明](../../console-oidc-browser-acceptance.md)保存实际来源/程序摘要/夹具与临时浏览器证书处理边界。
+最终 OpenStor CLI a7ebefb0 + OpenStor d2479684 的真实 Keycloak 浏览器顺序复验全部首次通过：single TLS 13项协议+11项 Chromium，dual 独立CA TLS 14项协议+11项 Chromium；两套清理通过。刷新事件均2次，固定150秒到期401，双CA错误AdminCA拒绝，外部WebIdentity空native parent兼容保持。[原始报告说明](../../console-oidc-browser-acceptance.md)保存实际来源/程序摘要/夹具与临时浏览器证书处理边界。
 
 任务01/02/03状态 verified 仅指开发验收；28项正式发行替代矩阵仍未认证。任务04/05/06进入后续审查，不假称已发布或删除。完整后续分工、证据和迁移门禁见[交接文件](handoff.md)。原checkout、生产部署、旧Web默认与资源均保持；所有本轮提交均在隔离分支，未推送。
 
 ## PR 准备
 
-合入最新 origin/main eac4e204（STS 等待 IAM policies、Range 登录参数修正），无冲突。合并后的测试夹具再次运行 Range、diagnostics、真实 OIDC STS，全部通过。固定运行程序仍 OC a7ebefb0 与 server d2479684；[新增报告](../../evidence/console-pr-protocols-after-main-merge.json)记录实际 harness 与程序身份，不冒称重新构建运行程序。后续按用户要求推送两个开发分支并创建配套 PR。
+合入最新 origin/main eac4e204（STS 等待 IAM policies、Range 登录参数修正），无冲突。合并后的测试夹具再次运行 Range、diagnostics、真实 OIDC STS，全部通过。固定运行程序仍 OpenStor CLI a7ebefb0 与 server d2479684；[新增报告](../../evidence/console-pr-protocols-after-main-merge.json)记录实际 harness 与程序身份，不冒称重新构建运行程序。后续按用户要求推送两个开发分支并创建配套 PR。

@@ -17,7 +17,7 @@ Selection order is:
 2. `OPENSTOR_CLI_CONFIG_DIR`
 3. Platform default
 
-There are no legacy `OC_*` or `MC_*` environment fallbacks and no configuration migration or import command. Normal execution creates or updates the selected directory with `0700` and configuration files with `0600` on POSIX systems.
+There are no legacy `OPENSTOR_CLI_*` or `OPENSTOR_CLI_*` environment fallbacks and no configuration migration or import command. Normal execution creates or updates the selected directory with `0700` and configuration files with `0600` on POSIX systems.
 
 The directory also stores `certs/CAs/`, copy sessions under `session/`, saved shares under `share/`, and profiling output under `profile/` when requested. Keep the directory private. Alias list/status output redacts keys, but endpoint names and CA paths may still identify infrastructure.
 

@@ -1,6 +1,6 @@
 # 首批并行开发契约
 
-冻结日期 2026-10-11，首批基线为 OC main `0a162c82`，包含 PR #33 审查修正。冻结时 PR #32 为独立未合并依赖；本批新包不复制其删除实现。执行期间 #32 已于 2026-10-11T10:18:26Z 合并，后续身份基础以 `e57c0fcf` 为基线。
+冻结日期 2026-10-11，首批基线为 OpenStor CLI main `0a162c82`，包含 PR #33 审查修正。冻结时 PR #32 为独立未合并依赖；本批新包不复制其删除实现。执行期间 #32 已于 2026-10-11T10:18:26Z 合并，后续身份基础以 `e57c0fcf` 为基线。
 
 ## 当前文件拥有者
 
@@ -10,7 +10,7 @@ OIDC 协议 agent 拥有新增 `internal/oidc` 及专属 STS 适配、测试、�
 
 ## OIDC 协议边界
 
-客户端固定 issuer、client ID、callback 和 STS 目标；`Begin` 绑定随机浏览器标识并返回一次 state/nonce 和 PKCE 授权请求，`Complete` 只消费匹配事务。OC 对用于建立身份的 JWT 严格核验 issuer、受众、签名、时间和 nonce，不把上游 STS 缺少的校验视为已完成。
+客户端固定 issuer、client ID、callback 和 STS 目标；`Begin` 绑定随机浏览器标识并返回一次 state/nonce 和 PKCE 授权请求，`Complete` 只消费匹配事务。OpenStor CLI 对用于建立身份的 JWT 严格核验 issuer、受众、签名、时间和 nonce，不把上游 STS 缺少的校验视为已完成。
 
 可信 OIDC 身份键为已核验 issuer/subject；它不是原生 IAM access key、父用户或邮箱。服务端未返回权威父身份时保留未知，不自行推导。临时凭据仅供进程内客户端，不向浏览器 JSON 导出。期限受 ID token、STS 凭据和配置上限共同限制；不支持刷新时必须重新登录。并发刷新、轮换与取消语义须清楚；不宣称 Go 字符串赋空即可安全擦除内存。
 

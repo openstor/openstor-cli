@@ -1,6 +1,6 @@
 <div align="center">
 
-[![OpenStor CLI — OpenStor 与 S3 命令行客户端](./.github/openstor-cli-banner.png)](https://github.com/openstor/openstor-cli)
+[![OpenStor CLI — OpenStor 与 S3 命令行客户端](./.github/openstor-cli-banner.svg)](https://github.com/openstor/openstor-cli)
 
 # OpenStor CLI
 
@@ -20,7 +20,7 @@
 OpenStor CLI 是用于 OpenStor、标准 S3 对象存储和本地文件系统的命令行客户端，提供 `openstor-cli` 命令和本机浏览器控制台 `openstor-console`。
 
 > [!IMPORTANT]
-> OpenStor CLI 是继承 MinIO Client Apache-2.0 代码的独立项目，与 MinIO, Inc. **没有隶属或背书关系**。项目保留原始版权与归属说明，详见[许可证与归属](#许可证与归属)。
+> OpenStor CLI 是继承上游命令行项目 Apache-2.0 代码的独立项目，与任何上游项目均**没有隶属或背书关系**。项目保留原始版权与归属说明，详见[许可证与归属](#许可证与归属)。
 
 ## 安装
 
@@ -66,7 +66,7 @@ Unix 默认 `$HOME/.openstor-cli/config.json`，Windows 默认 `%USERPROFILE%\op
 
 ## 文档与源码构建
 
-当前文档入口见[文档目录](docs/zh_CN/README.md)：安装、容器、快速开始、配置、常用操作、命令、管理、兼容范围、排错、控制台、开发和发布流程。历史 `console-*`、`oc-phase-*`、`reviews/`、`releases/` 记录仅作历史材料保留。
+当前文档入口见[文档目录](docs/zh_CN/README.md)：安装、容器、快速开始、配置、常用操作、命令、管理、兼容范围、排错、控制台、开发和发布流程。历史 `console-*`、`openstor-cli-phase-*`、`reviews/`、`releases/` 记录仅作历史材料保留。
 
 使用 Go `1.27.5`、Git 和 Make 构建：
 

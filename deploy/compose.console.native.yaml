@@ -1,8 +1,8 @@
 # Single-instance, direct-HTTPS candidate deployment. See README.console-https.md.
 # OPENSTOR_CLI_CANDIDATE_IMAGE must match the verified candidate/release manifest; no latest tag.
 services:
-  oc:
-    image: '${OPENSTOR_CLI_CANDIDATE_IMAGE:?Set the verified OC image reference including sha256 digest}'
+  openstor-console:
+    image: '${OPENSTOR_CLI_CANDIDATE_IMAGE:?Set the verified OpenStor CLI image reference including sha256 digest}'
     restart: unless-stopped
     entrypoint: [openstor-console]
     command:

@@ -1,16 +1,16 @@
-# OC Console release and migration gates
+# OpenStor Console release and migration gates
 
 This is current release preparation guidance. It does not publish artifacts,
 change a backend deployment, or declare the notification/fallback window complete.
-The next release notes use OC `RELEASE.2026-10-10T11-42-18Z` (source
+The next release notes use OpenStor CLI `RELEASE.2026-10-10T11-42-18Z` (source
 `ee1846d587a6548db4e595d653ca4f54baea2b1a`) as the stable baseline.
 
 ## Distribution contract
 
-Timestamp releases package `oc` and `oc-console` in the eleven archives listed
+Timestamp releases package `openstor-cli` and `openstor-cli-console` in the eleven archives listed
 in `compatibility.json`, with `.exe` names on Windows. License/checksum layout
 remains; both programs identify the release. Linux amd64/arm64 images contain
-both verified programs and default to `oc`; select `--entrypoint oc-console`.
+both verified programs and default to `openstor-cli`; select `--entrypoint openstor-cli-console`.
 The release workflow checks packaged Linux amd64 version/help and image bytes
 against archives. Cross-compilation is not proof of native target execution.
 Verify the thirteen published assets and manifest/image identities before rollout.
@@ -63,8 +63,8 @@ server identities. Protected settings, historical version authorization and IAM
 must be verified against the actual paired server. Published/third-party/older
 backends need their own scope, including negative permission cases.
 
-The existing [local bridge recipe](../deploy/compose.console.yaml) retains OC
-`RELEASE.2026-10-10T11-42-18Z` and OtterIO `RELEASE.2026-10-09T15-22-07Z`
+The existing [local bridge recipe](../deploy/compose.console.yaml) retains OpenStor CLI
+`RELEASE.2026-10-10T11-42-18Z` and OpenStor `RELEASE.2026-10-09T15-22-07Z`
 with recorded image digests. It provides local HTTP and one alias, not new
 native/OIDC deployment. Its [published-pair evidence](console-released-pair.md)
 and [arm64 deployment evidence](console-next-deployment-release.md) keep their
@@ -73,7 +73,7 @@ do not reinterpret them as proof for the new pair.
 
 ## Migration notice and fallback policy
 
-The publicly documented OtterIO policy requires at least two notified release
+The publicly documented OpenStor policy requires at least two notified release
 cycles, a separately announced default-off transition and a bounded fallback
 window before deleting old Web code. The recorded first notice does not complete
 those gates. The source removal has merged; merging code is not fulfillment of
@@ -81,9 +81,9 @@ published notification promises. The authorized accelerated decision replaces
 that sequence with explicit notice and verified older-server/snapshot rollback,
 effective at the first approved public Web-free release containing the notice.
 Do not silently remove the policy or describe unfinished windows as completed.
-See the [server migration record](https://github.com/soulteary/otterio/blob/main/docs/web-console-deprecation.md).
+See the [server migration record](https://github.com/openstor/openstor/blob/main/docs/web-console-deprecation.md).
 
-The [English announcement](https://github.com/soulteary/otterio/blob/main/docs/releases/console-migration-announcement.en.md)
+The [English announcement](https://github.com/openstor/openstor/blob/main/docs/releases/console-migration-announcement.en.md)
 records the selected early Web-free release policy using exact packaged acceptance,
 limited support and a retained-prior-program/snapshot restore boundary instead of
 waiting for the original sequence. The notice remains unissued and the revision
@@ -91,16 +91,16 @@ is not effective until that approved release is actually published. Preparation
 and successful acceptance do not enact the policy revision or claim old windows
 complete.
 
-On an older server that still includes the UI, `OTTERIO_BROWSER=off` may opt out
+On an older server that still includes the UI, `OPENSTOR_BROWSER=off` may opt out
 while preserving S3/Admin/STS; same-image restoration uses that version's
-supported configuration. On the removal source, `OTTERIO_BROWSER=on` rejects
+supported configuration. On the removal source, `OPENSTOR_BROWSER=on` rejects
 startup. The legacy `--console-address` and `--console-certs-dir` names configure
-the Admin listener/certificates; they are not the OC browser listener.
+the Admin listener/certificates; they are not the OpenStor CLI browser listener.
 
 Retain the previous exact images/programs, deployment configuration and backup.
 Verify at least one declared supported old-release-to-new-pair upgrade and an
 actual rollback, preserving object bytes and configuration. Restarting the same
-version is not a cross-version upgrade. OC local preferences may migrate in
+version is not a cross-version upgrade. OpenStor CLI local preferences may migrate in
 local mode; independent native/OIDC users must not inherit shared alias data.
 Returning to old UI/programs does not undo writes, IAM changes, secret rotation
 or lifecycle transitions. Never assume a server downgrade understands new data
@@ -119,7 +119,7 @@ or references without explicit compatibility validation.
    review its attestation hash; source/local reports do not authorize publication.
 5. Review the selected public notification/transition/fallback policy
    and supported restore boundary, without marking the old sequence complete.
-6. Manually publish the unchanged accepted OC release, then OtterIO using the
+6. Manually publish the unchanged accepted OpenStor CLI release, then OpenStor using the
    same official run/hash. Check that both public releases match accepted bytes.
 7. If requested, separately promote the newest published stable digests to latest.
 
@@ -135,13 +135,13 @@ the current English procedure separates draft, publication and promotion.
 
 ## 中文要点
 
-以 OC 2026-10-10 稳定版为基线准备新发行，不预设新镜像或宣布迁移窗口完成。
-新的单实例配方由 OC 直接处理 HTTPS，native/OIDC 分别使用每个真实用户的
+以 OpenStor CLI 2026-10-10 稳定版为基线准备新发行，不预设新镜像或宣布迁移窗口完成。
+新的单实例配方由 OpenStor CLI 直接处理 HTTPS，native/OIDC 分别使用每个真实用户的
 IAM/STS 权限，保留固定后端、独立 CA、身份偏好及重启后重新登录的规则。
 local alias 配方和历史报告保留各自的旧版本范围，不能当作新组合认证。
 
 候选源码配对与跨版本升级需要记录实际程序、源码和校验值；正式附件及镜像还
 需发行时核验。新提交必须重新检查，不能沿用旧 CI。公开的两次通知、默认关闭
-过渡和回退窗口仍需完成或明确公告修订；删除版设置 `OTTERIO_BROWSER=on`
+过渡和回退窗口仍需完成或明确公告修订；删除版设置 `OPENSTOR_BROWSER=on`
 会失败，回退旧服务端需要实际数据/配置兼容验证。现有 Release 流程发布 stable，
 关闭 latest promotion 也不是 RC。

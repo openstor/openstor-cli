@@ -10,7 +10,7 @@ openstor-cli --config-dir /path/to/config alias list
 openstor-cli --json doctor store
 ```
 
-配置目录优先级为 `--config-dir`、`OPENSTOR_CLI_CONFIG_DIR`、平台默认目录（Unix `$HOME/.openstor-cli`，Windows `%USERPROFILE%\openstor-cli`）。不存在 `OC_*`/`MC_*` 回退或配置导入命令。POSIX 目录权限应为 `0700`，文件为 `0600`。
+配置目录优先级为 `--config-dir`、`OPENSTOR_CLI_CONFIG_DIR`、平台默认目录（Unix `$HOME/.openstor-cli`，Windows `%USERPROFILE%\openstor-cli`）。不存在 `OPENSTOR_CLI_*`/`OPENSTOR_CLI_*` 回退或配置导入命令。POSIX 目录权限应为 `0700`，文件为 `0600`。
 
 401/403 不会降级到 SigV2 或匿名重试；检查凭据、会话、IAM 策略和时钟。仅使用 SigV4。私有 S3 CA 放在配置目录 `certs/CAs/`；管理 CA 独立配置。`--insecure` 不应用于长期使用。
 

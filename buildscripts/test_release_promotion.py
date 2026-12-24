@@ -67,7 +67,7 @@ class ManifestTests(unittest.TestCase):
                 manifest = self.build(dockerhub_published="true", dockerhub_user=user)
                 self.assertEqual(manifest["images"], [
                     {"repository": "ghcr.io/openstor/openstor-cli", "digest": DIGEST},
-                    {"repository": user + "/openstor-cli", "digest": DIGEST},
+                    {"repository": "openstor/openstor-cli", "digest": DIGEST},
                 ])
 
     def test_unselected_dockerhub_is_omitted(self):
@@ -229,7 +229,7 @@ class PromotionTests(unittest.TestCase):
             self.plan()
 
     def test_dockerhub_requires_configured_identity_and_ghcr_remains_primary(self):
-        self.manifest["images"].append({"repository": "docker-owner/openstor-cli", "digest": DIGEST})
+        self.manifest["images"].append({"repository": "openstor/openstor-cli", "digest": DIGEST})
         with self.assertRaises(ValueError):
             self.plan()
         self.assertTrue(self.plan(dockerhub_user="docker-owner")["has_dockerhub"])

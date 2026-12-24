@@ -25,7 +25,7 @@ jobs:
     # Draft preparation, publication and promotion share this lock. This job
     # pushes immutable version images and leaves the verified release a draft.
     concurrency:
-      group: oc-stable-promotion
+      group: openstor-cli-stable-promotion
       cancel-in-progress: false
       queue: max
     permissions:
@@ -123,7 +123,7 @@ jobs:
           echo "ghcr_repository=$GHCR_REPO" >> "$GITHUB_OUTPUT"
           dockerhub_published=false
           if [ -n "$DOCKERHUB_USERNAME" ] && [ -n "$DOCKERHUB_TOKEN" ]; then
-            TAGS="${TAGS},${DOCKERHUB_USERNAME}/openstor-cli:${RELEASE_TAG}"
+            TAGS="${TAGS},openstor/openstor-cli:${RELEASE_TAG}"
             dockerhub_published=true
           fi
           IFS=',' read -ra references <<< "$TAGS"

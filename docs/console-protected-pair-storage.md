@@ -4,12 +4,12 @@
 
 ## 程序与来源
 
-- OC CLI / Console source：`a7ebefb03f8669cb93eb927a96f320a6e20229d4`。
-- OtterIO source：`f2bdc23403ee0c4b35f9ce4092c68b80074349e1`，tree `302d29de473df997a704c0e58ab3e26419d44251`。
-- 验收脚本来自独立 worktree `next-storage-validation` 的 OC `a7ebefb0`；本分支仅增加报告和说明。
-- `/private/tmp/oc-cli-protected-pair`：SHA256 `202d29371a0d4bc3dfc84594225ff81b5dcaddff1096dee9fc405d34a7b6af89`。
-- `/private/tmp/oc-console-protected-pair`：SHA256 `635b4b0703129fdb2d923e8e3fcd3d65cf34a703df5b26d5e42a5de2f9b9c400`。
-- `/private/tmp/otterio-next-protocols-f2bdc23`：SHA256 `5937d44f4f54a7ae4c789c62e42e84e45012da1cfaed67b296af0be9ecc9eb6d`。
+- OpenStor CLI / Console source：`a7ebefb03f8669cb93eb927a96f320a6e20229d4`。
+- OpenStor source：`f2bdc23403ee0c4b35f9ce4092c68b80074349e1`，tree `302d29de473df997a704c0e58ab3e26419d44251`。
+- 验收脚本来自独立 worktree `next-storage-validation` 的 OpenStor CLI `a7ebefb0`；本分支仅增加报告和说明。
+- `/private/tmp/openstor-cli-protected-pair`：SHA256 `202d29371a0d4bc3dfc84594225ff81b5dcaddff1096dee9fc405d34a7b6af89`。
+- `/private/tmp/openstor-cli-console-protected-pair`：SHA256 `635b4b0703129fdb2d923e8e3fcd3d65cf34a703df5b26d5e42a5de2f9b9c400`。
+- `/private/tmp/openstor-next-protocols-f2bdc23`：SHA256 `5937d44f4f54a7ae4c789c62e42e84e45012da1cfaed67b296af0be9ecc9eb6d`。
 
 报告保存完整 Go BuildInfo；另逐份检查 CLI/Console revision 均为 `a7ebefb0`、server revision 均为 `f2bdc234`，全部 `vcs.modified=false`。harness 通过构建元数据校验 SDK pin 与 server revision。三份报告的程序 SHA256 相同，均对应固定开发配对，而不是较早的 `cd770aa` / `4b2ac9c` 资产。
 
@@ -33,9 +33,9 @@
 
 ```text
 python3 buildscripts/test-console-integration.py
-  --cli /private/tmp/oc-cli-protected-pair
-  --console /private/tmp/oc-console-protected-pair
-  --server /private/tmp/otterio-next-protocols-f2bdc23
+  --cli /private/tmp/openstor-cli-protected-pair
+  --console /private/tmp/openstor-cli-console-protected-pair
+  --server /private/tmp/openstor-next-protocols-f2bdc23
   --server-source f2bdc23403ee0c4b35f9ce4092c68b80074349e1
   --scenarios single-http,dual-http,single-tls,dual-tls
   <一次选择 --writes / --settings / --version-copy>

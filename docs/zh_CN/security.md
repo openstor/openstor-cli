@@ -1,10 +1,10 @@
 # 安全说明
 
-[文档目录](README.md) · [English](../SECURITY.md)
+[文档目录](README.md) · [English](../../SECURITY.md)
 
 请通过 `openstor/openstor-cli` 的 GitHub Security Advisories 私下报告漏洞，提供版本或提交、平台、使用模拟数据的复现和影响；不要包含生产凭据或客户数据。
 
-`openstor-cli` 将别名与凭据保存于 `$HOME/.openstor-cli/config.json`（Unix）或 `%USERPROFILE%\openstor-cli\config.json`（Windows）；POSIX 目录权限 `0700`、文件 `0600`。该文件不是加密凭据库。`--config-dir` 或 `OPENSTOR_CLI_CONFIG_DIR` 可指定独立目录；不读取 `OC_*`/`MC_*` 回退。
+`openstor-cli` 将别名与凭据保存于 `$HOME/.openstor-cli/config.json`（Unix）或 `%USERPROFILE%\openstor-cli\config.json`（Windows）；POSIX 目录权限 `0700`、文件 `0600`。该文件不是加密凭据库。`--config-dir` 或 `OPENSTOR_CLI_CONFIG_DIR` 可指定独立目录；不读取 `OPENSTOR_CLI_*`/`OPENSTOR_CLI_*` 回退。
 
 仅支持 SigV4，401/403 不会降级协议或匿名重试；不完整凭据显式失败。`doctor` 不输出凭据。HTTPS 默认校验证书，对象与管理传输要求 TLS 1.2+；`--insecure` 仅限测试。私有 S3 CA 放在 `certs/CAs/`，管理 CA 可独立配置。
 

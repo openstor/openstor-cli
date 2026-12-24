@@ -1,23 +1,23 @@
-# OC 阶段一构建与发布基线
+# OpenStor CLI 阶段一构建与发布基线
 
 > 阶段实现与验证记录：本文保留编写时的源码背景、验证结果和限制。当前安装、容器与操作步骤见[文档目录](zh_CN/README.md)，支持范围见[兼容指南](zh_CN/compatibility.md)。早期阶段的待办状态不代表当前项目状态。
 
-阶段一对应 P0-01、P0-05、P0-06：固定可获取的 OpenStor SDK 版本，统一构建工具链，隔离继承自 MinIO 的更新、上传和发行渠道。完整 S3 与管理功能兼容属于阶段二及后续工作。
+阶段一对应 P0-01、P0-05、P0-06：固定可获取的 OpenStor SDK 版本，统一构建工具链，隔离继承自 OpenStor 的更新、上传和发行渠道。完整 S3 与管理功能兼容属于阶段二及后续工作。
 
 ## 固定版本
 
 - OpenStor 提交：`be8596f0d69d530586f35366fb2d5c79bdc54399`。
 - Go module 版本：`v0.0.0-20261004215341-be8596f0d69d`。
 - Go 工具链：`1.27.1`；构建、容器与 CI 禁止隐式下载其他工具链。
-- OC 的 Go module 路径暂时保留 `github.com/openstor/openstor-cli`，配置迁移和 module 改名另行实施。
+- OpenStor CLI 的 Go module 路径暂时保留 `github.com/openstor/openstor-cli`，配置迁移和 module 改名另行实施。
 - `go.mod`、`go.sum` 固定共同依赖，不包含本地 replace。
-- 构建产物名称为 `oc`；Windows 为 `oc.exe`。
+- 构建产物名称为 `openstor-cli`；Windows 为 `openstor-cli.exe`。
 
-SDK 是通过远程仓库获取并校验的固定版本，不依赖相邻的 OpenStor 目录。OC 对 SDK 的调用经过编译校验，管理契约测试验证真实客户端的 SigV4 请求、`/openstor/admin/v3/info` 路径以及响应结构解析。该测试使用本地模拟服务，不代表完整 OpenStor 联调通过。
+SDK 是通过远程仓库获取并校验的固定版本，不依赖相邻的 OpenStor 目录。OpenStor CLI 对 SDK 的调用经过编译校验，管理契约测试验证真实客户端的 SigV4 请求、`/openstor/admin/v3/info` 路径以及响应结构解析。该测试使用本地模拟服务，不代表完整 OpenStor 联调通过。
 
 ## 构建与检查
 
-在 OC 目录执行：
+在 OpenStor CLI 目录执行：
 
 ```sh
 go mod download
@@ -34,25 +34,25 @@ CI 覆盖 Linux、macOS 和 Windows。测试配置使用临时目录；HTTP 契�
 
 ## 更新与健康报告
 
-`oc update` 返回退出码 1 和明确禁用信息，不检查远程版本、不下载二进制、不替换当前程序。启动时不再自动检查 MinIO 更新。独立 OC 更新渠道完成校验、平台匹配和失败恢复设计后才能重新启用。
+`openstor-cli update` 返回退出码 1 和明确禁用信息，不检查远程版本、不下载二进制、不替换当前程序。启动时不再自动检查 OpenStor 更新。独立 OpenStor CLI 更新渠道完成校验、平台匹配和失败恢复设计后才能重新启用。
 
-`oc admin report ALIAS` 保留本地报告功能；历史命令名暂时兼容。显式传入 `--license` 或 `--dev`（包括空 license 和 `--dev=false`）会在连接服务端之前报错。SUBNET 上传实现已经移除。
+`openstor-cli admin report ALIAS` 保留本地报告功能；历史命令名暂时兼容。显式传入 `--license` 或 `--dev`（包括空 license 和 `--dev=false`）会在连接服务端之前报错。SUBNET 上传实现已经移除。
 
 普通别名显示和 JSON 状态输出隐藏访问密钥与私钥。调试请求隐藏认证头、会话令牌、Cookie、SSE-C 密钥、签名查询参数及 URL 内嵌凭据，并使用请求副本，不修改实际发送的内容。调试响应隐藏敏感头和重定向 URL，不再打印可能回显凭据的响应正文。明确请求生成的分享链接、配置导出和本地健康报告仍可能包含敏感数据。
 
-新配置不再自动添加 MinIO 公共演示别名；已有配置和历史迁移数据保留。
+新配置不再自动添加 OpenStor 公共演示别名；已有配置和历史迁移数据保留。
 
 ## 发行边界
 
-- GoReleaser 项目、二进制及 deb/rpm 包使用 OC 名称；自动发布保持关闭。
-- Dockerfile 从当前工作区源码构建，不克隆另一份仓库，也不下载官方 mc。
-- Dockerfile.dev 与 Dockerfile.release 使用本地 `oc` 产物。
-- 容器入口为 `oc`；许可证、NOTICE 和归属说明保留。
+- GoReleaser 项目、二进制及 deb/rpm 包使用 OpenStor CLI 名称；自动发布保持关闭。
+- Dockerfile 从当前工作区源码构建，不克隆另一份仓库，也不下载官方 openstor-cli。
+- Dockerfile.dev 与 Dockerfile.release 使用本地 `openstor-cli` 产物。
+- 容器入口为 `openstor-cli`；许可证、NOTICE 和归属说明保留。
 - `docker-buildx.sh` 默认仅构建；发布必须显式传入 `--push`。
 - 默认镜像命名为 `openstor/openstor-cli`，支持 `OPENSTOR_CLI_IMAGE`、`OPENSTOR_CLI_TAG`、`OPENSTOR_CLI_PLATFORMS` 覆盖；命名配置不表示镜像已经发布。
-- `functional-tests.sh` 默认调用当前目录的 `oc`，可通过 `OPENSTOR_CLI_BINARY` 指定程序。
+- `functional-tests.sh` 默认调用当前目录的 `openstor-cli`，可通过 `OPENSTOR_CLI_BINARY` 指定程序。
 
-发布边界检查已纳入 CI，防止更新、上传、容器及发行入口再次引用继承的 MinIO 渠道。历史配置、许可证和文档归属引用不属于自动外部访问。
+发布边界检查已纳入 CI，防止更新、上传、容器及发行入口再次引用继承的 OpenStor 渠道。历史配置、许可证和文档归属引用不属于自动外部访问。
 
 ## 本次验证与后续边界
 
@@ -62,4 +62,4 @@ CI 覆盖 Linux、macOS 和 Windows。测试配置使用临时目录；HTTP 契�
 
 阶段二继续实施独立管理地址、Prometheus 路径修复和核心端到端联调。阶段一不改变服务端代码，也不宣称完整协议兼容。
 
-阶段二实现与真实联调结果见 [核心接入说明](oc-phase-two.md)，其中明确列出了配套服务端修复和验证范围。
+阶段二实现与真实联调结果见 [核心接入说明](openstor-cli-phase-two.md)，其中明确列出了配套服务端修复和验证范围。

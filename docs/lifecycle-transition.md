@@ -4,25 +4,25 @@
 
 ## 接入方式
 
-OC 继续使用固定的独立 SDK 和服务端依赖，没有修改 `go.mod`、`go.sum` 或模块缓存。固定服务端 `6f6d0835ddff68020f1491c403b958fade22841f` 尚不包含新运行时；可使用已包含 P3 的 OpenStor 当前源码 HEAD，或在固定版本的独立源码副本先应用
-[基础协议](../buildscripts/console-server-base.patch)，再应用
-[生命周期存储](../buildscripts/lifecycle-storage.patch)，再应用必带的
-[生命周期存储加固](../buildscripts/lifecycle-storage-hardening.patch)。基础协议独立提供设置比较交换和自身改密；
+OpenStor CLI 继续使用固定的独立 SDK 和服务端依赖，没有修改 `go.mod`、`go.sum` 或模块缓存。固定服务端 `6f6d0835ddff68020f1491c403b958fade22841f` 尚不包含新运行时；可使用已包含 P3 的 OpenStor 当前源码 HEAD，或在固定版本的独立源码副本先应用
+基础协议，再应用
+生命周期存储，再应用必带的
+生命周期存储加固。基础协议独立提供设置比较交换和自身改密；
 存储core补丁追加转换、恢复、目标索引和删除保护；hardening保留HEAD80已合入的
 12个storage-class snapshot、覆盖quorum和tier元数据保护源码/测试文件。
 它让配置更新与Snapshot读取共享锁；普通旧元数据不足读quorum时仍可按写quorum覆盖，
 但任何可读的partial tier引用都会阻止覆盖。RenameData按版本保留目标引用和删除intent，
 允许同源恢复与pending→complete，并修复取消磁盘monitor和测试配置恢复。
 旧 `console-server-p3.patch` 冻结为历史快照，
-不再是当前部署入口。补丁可应用不代表协议已发布或已更新 OC 的服务端 pin。
+不再是当前部署入口。补丁可应用不代表协议已发布或已更新 OpenStor CLI 的服务端 pin。
 
-在 CLI 注册有 label 的 ILM 目标，再在 OC 生命周期编辑器保存完整 XML。当前和非当前版本可以使用不同目标；同一桶内 label 不区分大小写且唯一。
+在 CLI 注册有 label 的 ILM 目标，再在 OpenStor CLI 生命周期编辑器保存完整 XML。当前和非当前版本可以使用不同目标；同一桶内 label 不区分大小写且唯一。
 
 ```sh
-oc admin bucket remote add store/source \
+openstor-cli admin bucket remote add store/source \
   'https://ACCESSKEY:SECRETKEY@tier.example/archive' \
   --service ilm --label ARCHIVE --path on
-oc admin bucket remote ls store/source --service ilm
+openstor-cli admin bucket remote ls store/source --service ilm
 ```
 
 CLI 的 ILM 添加、编辑、移除会先发送签名的只读管理请求，要求服务端明确返回 `X-OpenStor-Lifecycle-Transition: v1`，再执行修改；缺失、未知、重复标识、重定向和不完整回复均拒绝。此检查需要 `admin:GetBucketTarget` 权限，修改仍需原管理权限。默认配置 CA 与已有管理客户端一致，显式管理 CA 独立覆盖。复制目标管理保留原流程；固定的旧服务端没有原生目标列举路由，不能把旧服务端列举失败当作无目标的证明。
@@ -43,7 +43,7 @@ CLI 的 ILM 添加、编辑、移除会先发送签名的只读管理请求，�
 
 条件写入支持 `NoncurrentDays`、`StorageClass`，仍拒绝 `NewerNoncurrentVersions` 和未知扩展。两种已支持的生命周期 XML 根都可完整读取；错误体、多根、DTD、尾随文字及截断不能成为可信的配置或提交确认。
 
-恢复通过原生 S3 `POST ?restore&versionId=...` 发起；普通请求使用 S3 namespace 的 `RestoreRequest` 与正整数 `Days`。首次返回 202，已完成且未到期的副本可延长期限并返回 200，重复进行中的请求返回冲突。OC 此前尚未交付历史版本浏览与恢复按钮，这里交付的是存储执行能力。
+恢复通过原生 S3 `POST ?restore&versionId=...` 发起；普通请求使用 S3 namespace 的 `RestoreRequest` 与正整数 `Days`。首次返回 202，已完成且未到期的副本可延长期限并返回 200，重复进行中的请求返回冲突。OpenStor CLI 此前尚未交付历史版本浏览与恢复按钮，这里交付的是存储执行能力。
 
 ## 执行与安全语义
 
@@ -67,7 +67,7 @@ CLI 的 ILM 添加、编辑、移除会先发送签名的只读管理请求，�
 
 历史转换记录缺少持久化目标时，只允许从仍存在且无歧义的规则推导；旧目标没有索引时保守固定，不能自动证明历史引用已清空。原配置已漂移的历史数据需要人工核对。非版本对象和 null 版本转换后，覆盖会明确拒绝；需先显式删除再上传，以免丢失旧远端引用。
 
-代价包括每版本引用及桶索引、转换期间同 key 写入等待、配置修改与到期任务短时互斥，以及目标不可达时删除失败。实际磁盘格式的既有 FileInfo tuple 未变，但旧服务端不理解新的远端位置：存在新转换引用时不能直接降级服务端。停止 OC 或退回原 UI 可继续使用当前服务端；软件回退不会撤销已保存规则或转换数据。
+代价包括每版本引用及桶索引、转换期间同 key 写入等待、配置修改与到期任务短时互斥，以及目标不可达时删除失败。实际磁盘格式的既有 FileInfo tuple 未变，但旧服务端不理解新的远端位置：存在新转换引用时不能直接降级服务端。停止 OpenStor CLI 或退回原 UI 可继续使用当前服务端；软件回退不会撤销已保存规则或转换数据。
 
 ## 验证与重现
 
@@ -75,7 +75,7 @@ CLI 的 ILM 添加、编辑、移除会先发送签名的只读管理请求，�
 
 ```sh
 python3 buildscripts/test-lifecycle-transition-integration.py \
-  --cli /path/to/oc --console /path/to/openstor-console \
+  --cli /path/to/openstor-cli --console /path/to/openstor-console \
   --server /path/to/openstor-with-lifecycle-storage \
   --server-source 6f6d0835ddff68020f1491c403b958fade22841f \
   --server-patch buildscripts/console-server-base.patch \

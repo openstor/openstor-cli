@@ -20,7 +20,7 @@
 
 拥有：`internal/storageclient/iam.go`、新增 IAM 后端辅助文件/测试、`internal/console/iam.go` 和任务专属 HTTP 测试。公共类型由 00 合并；会话执行器由 01 拥有。
 
-真实验收新增 `buildscripts/console_iam_management_acceptance.py`，不并行改共享 native 验收入口。需要 OtterIO 改动时另开服务端分支/PR并声明最低版本，不以 OC 补丁冒充已发布能力。
+真实验收新增 `buildscripts/console_iam_management_acceptance.py`，不并行改共享 native 验收入口。需要 OpenStor 改动时另开服务端分支/PR并声明最低版本，不以 OpenStor CLI 补丁冒充已发布能力。
 
 ## 验收条件
 

@@ -10,7 +10,7 @@ Use `openstor-cli --help` and `openstor-cli COMMAND --help` for the exact flags 
 - `mb`, `rb`, `anonymous` for bucket operations and policies.
 - `version`, `tag`, `retention`, `legalhold`, `ilm`, `replicate`, `event`, `encrypt` for retained object and bucket features.
 
-SQL/S3 Select (`sql`), SigV2 selection (`--api s3v2`), and `mc`-style configuration migration commands are not available.
+SQL/S3 Select (`sql`), SigV2 selection (`--api s3v2`), and `openstor-cli`-style configuration migration commands are not available.
 
 ## Alias and diagnostics
 

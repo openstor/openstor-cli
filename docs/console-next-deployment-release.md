@@ -4,14 +4,14 @@ This run validates the existing pinned published pair, not the new OIDC source o
 
 ## Verified scope
 
-- OC `RELEASE.2026-10-10T11-42-18Z` and OtterIO `RELEASE.2026-10-09T15-22-07Z`, immutable image digests recorded in [raw evidence](console-next-deployment-compose-results.json).
+- OpenStor CLI `RELEASE.2026-10-10T11-42-18Z` and OpenStor `RELEASE.2026-10-09T15-22-07Z`, immutable image digests recorded in [raw evidence](console-next-deployment-compose-results.json).
 - Both running images are `linux/arm64`; actual image architecture is inspected rather than inferred from the host or manifest tag.
 - Single instance, local alias login over host loopback HTTP, private Compose bridge for storage/Admin. This is one shared startup identity, not independent users.
 - Real object bytes survive storage container recreation with the same image and data volume, embedded UI restoration, and return to browser-off. Console preferences survive its own restart.
 - Embedded page, RPC, upload, download and ZIP routes fail with storage-protocol rejections; S3 and Console access remain available. The Admin listener is private.
 - Temporary project cleanup passed. Evidence includes recipe and harness SHA-256, exact immutable references, and no credentials/login codes/object secrets.
 
-Reproduce: `python3 buildscripts/console_released_compose_acceptance.py --output /tmp/oc-compose-results.json`. Requires Docker Compose and the pinned published images. Five focused harness unit tests pass: `python3 -m unittest discover -s buildscripts -p test_console_released_compose.py`.
+Reproduce: `python3 buildscripts/console_released_compose_acceptance.py --output /tmp/openstor-cli-compose-results.json`. Requires Docker Compose and the pinned published images. Five focused harness unit tests pass: `python3 -m unittest discover -s buildscripts -p test_console_released_compose.py`.
 
 ## Decision gates
 

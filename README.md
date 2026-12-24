@@ -1,6 +1,6 @@
 <div align="center">
 
-[![OpenStor CLI — OpenStor & S3 Command-Line Client](./.github/openstor-cli-banner.png)](https://github.com/openstor/openstor-cli)
+[![OpenStor CLI — OpenStor & S3 Command-Line Client](./.github/openstor-cli-banner.svg)](https://github.com/openstor/openstor-cli)
 
 # OpenStor CLI
 
@@ -20,7 +20,7 @@ English · [简体中文](./README_zh_CN.md)
 OpenStor CLI is the command-line client for OpenStor, standard S3 storage and local filesystems. It provides the `openstor-cli` executable and the `openstor-console` local browser console.
 
 > [!IMPORTANT]
-> OpenStor CLI is an independent Apache-2.0 project derived from the MinIO Client codebase. It is **not** affiliated with or endorsed by MinIO, Inc. Original copyright and attribution notices are retained; see [License and attribution](#license-and-attribution).
+> OpenStor CLI is an independent Apache-2.0 project derived from the upstream command-line codebase. It is **not** affiliated with or endorsed by any upstream project. Original copyright and attribution notices are retained; see [License and attribution](#license-and-attribution).
 
 ## Install
 

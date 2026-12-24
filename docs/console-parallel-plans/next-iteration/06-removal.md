@@ -1,6 +1,6 @@
-# 06 OtterIO 默认关闭与 Web 删除
+# 06 OpenStor 默认关闭与 Web 删除
 
-现在可调查引用、准备删除清单和测试。**执行删除依赖 OIDC 等价、真实发行配对及迁移窗口完成**，不能把用户要求“补齐后删除”解释成允许现在删除。参考 [OtterIO 弃用公告](https://github.com/soulteary/otterio/blob/main/docs/web-console-deprecation.md)；执行时核对实际服务端提交中的该文件。
+现在可调查引用、准备删除清单和测试。**执行删除依赖 OIDC 等价、真实发行配对及迁移窗口完成**，不能把用户要求“补齐后删除”解释成允许现在删除。参考 [OpenStor 弃用公告](https://github.com/openstor/openstor/blob/main/docs/web-console-deprecation.md)；执行时核对实际服务端提交中的该文件。
 
 ## 两个独立交付
 
@@ -19,4 +19,4 @@
 
 旧 Web 路径无处理器/资源，相关前端依赖/CI/资产无残留；核心认证、S3、Admin、STS、health/metrics、节点通信、CLI 和日志正常；单双入口、TLS/独立 CA、server/gateway 及错误请求回归通过。构建和 SBOM 变化记录实际结果，不把代码行数等同漏洞减少。
 
-OtterIO 独立 worktree/PR，不与 02 的服务端协议共享编辑窗口。最终交付删除范围、保留理由、真实回归、准确升级/回退路径、发行组合及未完成项。
+OpenStor 独立 worktree/PR，不与 02 的服务端协议共享编辑窗口。最终交付删除范围、保留理由、真实回归、准确升级/回退路径、发行组合及未完成项。

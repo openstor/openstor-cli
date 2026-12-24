@@ -2,7 +2,7 @@
 
 [中文使用指南](zh_CN/console.md) · [English usage](console.md) · [迁移计划](console-migration.md)
 
-本次实现位于独立的 `oc-console`，保留启动时选定的一个存储身份、本机回环监听、
+本次实现位于独立的 `openstor-cli-console`，保留启动时选定的一个存储身份、本机回环监听、
 本机会话和显式写开关。运行无需 Node 或新的前端依赖；默认 CLI 构建与既有 GHCR
 镜像内容不变。
 
@@ -24,19 +24,19 @@ SDK 调用集中在 `internal/storageclient`，HTTP 与任务生命周期位于
 按顺序应用下列补丁，再构建五功能服务端。基础协议与生命周期存储实现分开，
 五功能优先验证 `base + versions + IAM`，无需叠加 `lifecycle-storage.patch`。
 随后在另一份源码与程序上验证 `base + storage + hardening + versions + IAM` 组合。
-OC 不会修改相邻的 OtterIO 工作区。
+OpenStor CLI 不会修改相邻的 OpenStor 工作区。
 
 ```sh
-git apply /path/to/oc/buildscripts/console-server-base.patch
-git apply /path/to/oc/buildscripts/console-features-server.patch
-git apply /path/to/oc/buildscripts/console-iam-bindings.patch
-go build -mod=readonly -trimpath -o /path/to/otterio-console-features .
+git apply /path/to/openstor-cli/buildscripts/console-server-base.patch
+git apply /path/to/openstor-cli/buildscripts/console-features-server.patch
+git apply /path/to/openstor-cli/buildscripts/console-iam-bindings.patch
+go build -mod=readonly -trimpath -o /path/to/openstor-console-features .
 ```
 
 版本补丁分开授权当前与历史对象，GET、HEAD 与复制源使用规范化后的实际
 `versionId`，并让 `s3:VersionId` 条件使用这个值。空值与纯空白仍表示当前对象；
 显式 `null` 是历史版本值，不能隐式回退。
-`X-Otterio-Version-Authorization: v1` 表示服务端具备此行为；缺少能力时控制台拒绝
+`X-OpenStor-Version-Authorization: v1` 表示服务端具备此行为；缺少能力时控制台拒绝
 历史读取和分享。版本列表、读取、公开签名链接均使用所选账号，不能代借 root 权限。
 
 版本/对象标签条件已修正：`s3:ExistingObjectTag/<key>` 只取实际存储的所选对象/版本
@@ -46,24 +46,24 @@ GET/HEAD 和复制源在读取实际元数据后复核授权，先于条件响�
 PUT/DELETE 在对象写锁内再次按实际标签授权，覆盖并发标签修改。
 这些修正属于版本/对象授权补丁，基础 P3 base 的范围不变。
 
-修正前的 OtterIO `docs/console-version-copy-proof.json` 记录 554 个原生 HTTP 场景，
+修正前的 OpenStor `docs/console-version-copy-proof.json` 记录 554 个原生 HTTP 场景，
 对应旧版本补丁和程序身份，仅作为历史证据。它不能证明本轮 XML/COPY 请求标签、
 缓存、Range/tier 错误顺序和能力门控修正。最新范围与报告入口见[本轮授权复核](#本轮授权复核)。
 目的 `versionId` 不能授权复制源读取；源权限拒绝或已有目的参数解析拒绝均不得产生
 目标对象或分片。
 
-IAM 绑定补丁提供签名的 `/otterio/admin/v3/iam-policy-bindings` GET/PUT，
+IAM 绑定补丁提供签名的 `/openstor/admin/v3/iam-policy-bindings` GET/PUT，
 在 IAM 存储锁内验证目标、策略存在性和 revision，再执行整体替换。
 revision 包含使用进程随机密钥生成的身份与成员关系指纹，密钥、状态或成员发生变化
 后需重新读取；重启服务端也会使旧 revision 失效。secret 不作为公开口令校验值返回。
 原生 SDK 的无条件 `SetPolicy` 不用于此界面。旧协议不开放绑定修改。
 
-同一补丁的 `/otterio/admin/v3/iam-create` 提供条件新建用户/组，
-`X-Otterio-IAM-Create: v1` 宣告锁内重名检查。并发创建只允许一个请求成功，
+同一补丁的 `/openstor/admin/v3/iam-create` 提供条件新建用户/组，
+`X-OpenStor-IAM-Create: v1` 宣告锁内重名检查。并发创建只允许一个请求成功，
 冲突不修改已有 secret、组成员或策略；旧协议不将创建静默替换成改密或成员编辑。
 
-`/otterio/admin/v3/iam-user-secret` 是独立的用户密钥轮换协议，
-`X-Otterio-IAM-User-Secret: v1` 宣告锁内仅更新已有原生用户的 secret。
+`/openstor/admin/v3/iam-user-secret` 是独立的用户密钥轮换协议，
+`X-OpenStor-IAM-User-Secret: v1` 宣告锁内仅更新已有原生用户的 secret。
 它保留实时状态、策略与组关系，拒绝不存在、root、STS 和服务账号目标，
 避免无条件用户 upsert 重新启用或重建账号。旧服务端拒绝此管理改密操作。
 
@@ -71,13 +71,13 @@ revision 包含使用进程随机密钥生成的身份与成员关系指纹，�
 
 ```sh
 make build-console
-./oc-console --alias store --address 127.0.0.1:9090 \
+./openstor-cli-console --alias store --address 127.0.0.1:9090 \
   --allow-writes --allow-sharing --share-url http://127.0.0.1:9000
 ```
 
-`store` 需先通过 `oc alias set` 配置；管理 API 有独立地址时另设 `--admin-url`。
+`store` 需先通过 `openstor-cli alias set` 配置；管理 API 有独立地址时另设 `--admin-url`。
 上述分享地址用于同一台机器，跨机器分享应填写接收者能访问的真实 S3 根地址。
-macOS/Podman 下可以在 macOS 原生运行 `oc-console`，连接已映射到宿主机的 S3/Admin
+macOS/Podman 下可以在 macOS 原生运行 `openstor-cli-console`，连接已映射到宿主机的 S3/Admin
 端口。上述控制台使用 9090，避免占用原有 Admin 的 9001 映射。已有 CLI 镜像不包含本程序，新增功能不会自动出现在旧镜像中。
 
 ZIP 默认最多 1000 个对象、5 GiB 源内容与一个活动/待下载任务；
@@ -96,7 +96,7 @@ ZIP 默认最多 1000 个对象、5 GiB 源内容与一个活动/待下载任务
 [修正前补丁](console-features-evidence/console-features-server-before-review.patch)。
 
 
-本次测试辅助函数 lint 跟进只调整 context 参数顺序及未使用的 bucket 参数，完整 lint 为 0 issues，受影响的 198 个 HTTP/race 用例通过，见 OtterIO [lint 跟进记录](https://github.com/soulteary/otterio/blob/main/docs/console-authorization-lint-results.json)。下列完整运行报告仍对应修正前 `259313` 补丁及原程序；该补丁原样保存在[lint 前补丁](console-features-evidence/console-features-server-before-lint.patch)。当前补丁应用顺序及源码等价另有 OtterIO [静态记录](https://github.com/soulteary/otterio/blob/main/docs/console-authorization-lint-static-results.json)。
+本次测试辅助函数 lint 跟进只调整 context 参数顺序及未使用的 bucket 参数，完整 lint 为 0 issues，受影响的 198 个 HTTP/race 用例通过，见 OpenStor [lint 跟进记录](https://github.com/openstor/openstor/blob/main/docs/console-authorization-lint-results.json)。下列完整运行报告仍对应修正前 `259313` 补丁及原程序；该补丁原样保存在[lint 前补丁](console-features-evidence/console-features-server-before-lint.patch)。当前补丁应用顺序及源码等价另有 OpenStor [静态记录](https://github.com/openstor/openstor/blob/main/docs/console-authorization-lint-static-results.json)。
 
 本轮按实际读写的数据重新绑定标签条件：
 
@@ -127,7 +127,7 @@ HEAD/版本/分片/Range 绕过缓存属于本次修正的代价。
 - [实际 current 版本/复制](console-review-current-version-results.json)：三个场景各 12 组通过，每个场景含版本复制 124 例；实际 current 未安装独立 IAM 扩展。
 - [完整五层设置/对象](console-review-combined-settings-object-results.json)：三个场景各 32 组通过。
 - [完整五层生命周期](console-review-combined-lifecycle-results.json)：单 HTTP、双 TLS 各 9 组通过。
-- OtterIO [本轮完整汇总](https://github.com/soulteary/otterio/blob/main/docs/console-authorization-review-results.json)与[最新验收入口](https://github.com/soulteary/otterio/blob/main/docs/console-server-acceptance-results.json)。
+- OpenStor [本轮完整汇总](https://github.com/openstor/openstor/blob/main/docs/console-authorization-review-results.json)与[最新验收入口](https://github.com/openstor/openstor/blob/main/docs/console-server-acceptance-results.json)。
 
 静态导出已核对 `base + storage + hardening + versions + IAM` 与
 `base + versions + IAM + storage + hardening` 两种顺序，并与独立 current + IAM
@@ -141,12 +141,12 @@ Mint module 的既有差异也不属于这个 Go/根 module 等价范围。
 ```sh
 make test-console
 go test -mod=readonly -race ./internal/clienttransport ./internal/storageclient \
-  ./internal/console/... ./cmd/oc-console
+  ./internal/console/... ./cmd/openstor-cli-console
 go vet -mod=readonly ./internal/clienttransport ./internal/storageclient \
-  ./internal/console/... ./cmd/oc-console
+  ./internal/console/... ./cmd/openstor-cli-console
 python3 buildscripts/test-console-integration.py \
-  --cli /path/to/oc --console /path/to/oc-console \
-  --server /path/to/otterio-console-features \
+  --cli /path/to/openstor-cli --console /path/to/openstor-cli-console \
+  --server /path/to/openstor-console-features \
   --server-source 6f6d0835ddff68020f1491c403b958fade22841f \
   --server-patch buildscripts/console-server-base.patch \
   --server-patch buildscripts/console-features-server.patch \
@@ -167,10 +167,10 @@ python3 buildscripts/test-console-integration.py \
 
 - [配套服务端验收](console-features-results.json)：单端口 HTTP、双端口 HTTP、双端口 TLS，每个场景 15 组通过。
 - [旧协议兼容验收](console-features-legacy-results.json)：相同三个场景，每个场景 14 组通过；历史版本与受保护 IAM 操作拒绝缺少协议的服务端。
-- OC 控制台相关 Go 并发测试、静态检查及 60 组模拟 DOM/fetch 行为测试通过；临时服务端的版本授权与原生 IAM 协议并发测试通过。
+- OpenStor CLI 控制台相关 Go 并发测试、静态检查及 60 组模拟 DOM/fetch 行为测试通过；临时服务端的版本授权与原生 IAM 协议并发测试通过。
 - 该历史运行对应源码完成 Linux arm64 与 Windows amd64 编译检查；实际运行使用 macOS arm64，不能据此声明新程序完成跨平台验证。
 
-两份报告使用同一份 CGO 关闭的 `oc-console`，其 SHA-256 为
+两份报告使用同一份 CGO 关闭的 `openstor-cli-console`，其 SHA-256 为
 `cff76bbedb99c38f2a7175f642506c67eddb646e1adf77073957e96f1b5489c5`。报告同时记录 SDK pin、补丁及验收脚本摘要；
 服务端来自声明的固定模块源码副本，没有可从程序中验证的 Git revision，报告明确保留此区别。
 报告保留原名与原内容。当前 CI 已切换到拆分补丁和独立构建；上述通过结论只属于历史运行。
@@ -190,30 +190,30 @@ base条件生命周期仅接受前缀到期和非当前到期，拒绝标签过�
 - base + versions + IAM：[五功能与复制报告](console-base-features-results.json)三个场景各18组通过，独立于生命周期存储。
 - base + storage + hardening：[生命周期报告](lifecycle-storage-integration-results.json)的HTTP/TLS各9组通过，使用独立四盘源端与归档端。
 - 五层完整组合：[五功能与复制报告](console-combined-features-results.json)三个场景各18组通过；[设置/对象报告](console-combined-settings-object-results.json)各32组通过，包含既有性能门槛。[完整组合生命周期报告](console-combined-lifecycle-results.json)的HTTP/TLS各9组通过。
-- 实际OtterIO HEAD80 modified：[版本复制报告](console-version-copy-results.json)三个场景各12组通过；它未应用独立IAM补丁，报告没有重复声明补丁应用。
+- 实际OpenStor HEAD80 modified：[版本复制报告](console-version-copy-results.json)三个场景各12组通过；它未应用独立IAM补丁，报告没有重复声明补丁应用。
 
 三份真实复制报告在每个场景各发出124次CopyObject/UploadPartCopy请求：50次确认准确
 复制字节，74次拒绝且不生成目标对象/分片。真实进程采用SigV4和匿名桶策略；
-当时的 V2、V4 预签名和已有标签写锁回归由 OtterIO 的修正前 554 场景 native/race 记录覆盖，不能据此宣称本轮新增分支通过。
+当时的 V2、V4 预签名和已有标签写锁回归由 OpenStor 的修正前 554 场景 native/race 记录覆盖，不能据此宣称本轮新增分支通过。
 [验收器清理证明](console-harness-cleanup-results.json)验证缺少程序会替换旧passed报告，
-并在观察到OC console及独立服务启动后发送SIGTERM；所有观察到的子进程退出，临时
+并在观察到OpenStor CLI console及独立服务启动后发送SIGTERM；所有观察到的子进程退出，临时
 目录移除，未强制清理。早期仅观察server reexec的证明保留为superseded。
 
-OtterIO `docs/console-server-split-results.json` 证明固定pin的base + storage core
+OpenStor `docs/console-server-split-results.json` 证明固定pin的base + storage core
 与冻结P3逐字等价、module不变及base对象路径边界；旧[core-only runtime](lifecycle-storage-core-results.json)
 按原二进制身份保留。`docs/console-server-hardening-results.json` 则独立构建必带hardening
 的lifecycle，并通过cmd、完整lifecycle与storageclass包的native race。
 
 该历史完整组合真实构建顺序为base、storage、versions、IAM、hardening，报告的 `serverPatches`
-保留该实际顺序；CI先应用hardening再追加versions/IAM。OtterIO
+保留该实际顺序；CI先应用hardening再追加versions/IAM。OpenStor
 `docs/console-version-copy-proof.json` 证明两种顺序内容相同，
 `docs/console-hardening-equivalence.json` 证明当时组合与独立“current + IAM”projection
 的1028个Go/根module路径逐字一致。实际current仍缺独立IAM，嵌套Mint的两个module
 文件仍不同，不能宣称整个current checkout与完整组合全等。
 
 模块副本构建的服务端仍是声明来源而非可从程序验证的 Git revision；历史 actual current
-报告验证 HEAD80 基线并明确 `vcs.modified=true`。原汇总已保存在 OtterIO
-[修正前验收汇总](https://github.com/soulteary/otterio/blob/main/docs/console-server-acceptance-before-review-results.json)。
+报告验证 HEAD80 基线并明确 `vcs.modified=true`。原汇总已保存在 OpenStor
+[修正前验收汇总](https://github.com/openstor/openstor/blob/main/docs/console-server-acceptance-before-review-results.json)。
 旧 JSON 保留原摘要、身份和范围。完整复现见[开发指南](development.md#reproduce-the-optional-console-protocol-fixture)。
 
 ## 前轮界面遗漏复查（历史）
@@ -231,7 +231,7 @@ OtterIO `docs/console-server-split-results.json` 证明固定pin的base + storag
 记录明确区分浏览器表单检查与后台实际写入验收；该历史浏览器运行未检查保存文件的字节或剪贴板权限，也没有验证本轮新删除界面。
 
 原始 **GHCR 镜像 + macOS Podman Compose 控制台部署尚未交付**：发布镜像仍仅包含 CLI，
-没有独立控制台镜像或 Compose 控制台示例。原 Compose 的 `OC_HOST_<alias>` 不能替代
+没有独立控制台镜像或 Compose 控制台示例。原 Compose 的 `OPENSTOR_CLI_HOST_<alias>` 不能替代
 控制台配置文件，且只监听回环地址的程序不能通过普通容器端口映射访问。
 当前可用部署方式是本指南的 macOS 原生程序；镜像与 Compose 需要单独补齐。
 

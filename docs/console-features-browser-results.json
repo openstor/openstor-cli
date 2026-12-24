@@ -1289,11 +1289,11 @@
   "javascriptErrors": [],
   "screenshots": [
     {
-      "path": "console-features-evidence/iam.jpg",
+      "path": "removed-console-feature-image",
       "sha256": "ae40a9df7e83654ea9bdeafb8f328d775bf9a950102baa5adbaca0d13aefba24"
     },
     {
-      "path": "console-features-evidence/zip.jpg",
+      "path": "removed-console-feature-image",
       "sha256": "d5ff19826eea867998e5b1f25d3a9fde57f9d4000ec2859cfcd001e61abae47d"
     }
   ],

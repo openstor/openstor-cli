@@ -11,13 +11,13 @@
 - 接入独立认证模式、登录跳转/回调与错误状态，保持本机和原生 IAM 的行为及默认值。
 - 每个用户保有独立 STS 凭据、客户端、身份与偏好作用域；禁止 OIDC 会话借用启动 alias。
 - 定义浏览器会话期限与 STS/IdP 到期关系；并发刷新只执行一次，安全替换客户端并保留在途租约，失败不延长旧凭据权威。
-- 登出撤销 OC 会话、取消拥有任务、清除敏感表单；明确浏览器登出、IdP 登出与上游 STS 失效的不同语义。
+- 登出撤销 OpenStor CLI 会话、取消拥有任务、清除敏感表单；明确浏览器登出、IdP 登出与上游 STS 失效的不同语义。
 - 刷新、登出、到期、权限变化与回调并发时，过期登录/旧 refresh 结果不能重新提交或复活会话。
 - UI 接入由 00 合并；无需向浏览器暴露 S3 secret/session token/refresh token。
 
 ## 文件和职责边界
 
-拥有：新增 OIDC HTTP 处理文件/测试、会话刷新实现、`cmd/oc-console` 的 OIDC 配置文件。核心 `server.go` 与 `session_clients.go` 在接入窗口临时转交本任务。
+拥有：新增 OIDC HTTP 处理文件/测试、会话刷新实现、`cmd/openstor-cli-console` 的 OIDC 配置文件。核心 `server.go` 与 `session_clients.go` 在接入窗口临时转交本任务。
 
 不修改 03 的 token 校验规则，不自行改变 01 的撤销映射，不编辑发布工作流。
 

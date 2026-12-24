@@ -4,8 +4,12 @@ const fs = require('node:fs');
 let stage = 'launch';
 const diagnostics = {};
 async function run(config) {
-  const pw = require(config.playwrightModule || '/Users/soulteary/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
-  const browser = await pw.chromium.launch({headless:true, executablePath:config.browserExecutable || '/Users/soulteary/Library/Caches/ms-playwright/chromium_headless_shell-1194/chrome-mac/headless_shell'});
+  const playwrightModule = config.playwrightModule || process.env.OPENSTOR_CLI_BROWSER_PLAYWRIGHT_MODULE || 'playwright';
+  const pw = require(playwrightModule);
+  const launchOptions = {headless: true};
+  const executablePath = config.browserExecutable || process.env.OPENSTOR_CLI_BROWSER_EXECUTABLE;
+  if (executablePath) launchOptions.executablePath = executablePath;
+  const browser = await pw.chromium.launch(launchOptions);
   const checks = [];
   const check = (name, value) => { stage = name; if (!value) throw new Error(name); checks.push({name,status:'passed'}); };
   try {

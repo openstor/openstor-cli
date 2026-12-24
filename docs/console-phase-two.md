@@ -4,31 +4,31 @@
 
 日期：2026-10-08（本地时区）；结果文件使用 UTC。本文记录 P2 的对象写操作、权限一致性和任务生命周期。**P2 本机实现与验收已完成**：同一最终构建在当前服务端及固定五补丁基线上，各通过单 HTTP、双 HTTP、独立 CA 双 TLS 三场景，每场景 21 组验收，共 126 组。最终报告与实际控制台二进制、服务端补丁及验收脚本摘要一致。
 
-现有 OtterIO Web 控制台继续保留，browser 默认值未改。本文记录 P2 完成时的范围；后续 P3 进展见[第三阶段记录](console-phase-three.md)，旧 UI 的完整替代版仍未交付。
+现有 OpenStor Web 控制台继续保留，browser 默认值未改。本文记录 P2 完成时的范围；后续 P3 进展见[第三阶段记录](console-phase-three.md)，旧 UI 的完整替代版仍未交付。
 
 ## 实现范围与默认边界
 
-P2 沿用 P1 的独立 `oc-console` 程序、本机回环监听、单操作员及启动时固定的一个 S3 别名。默认仍为只读；只有进程显式带 `--allow-writes` 才开放写接口，浏览器不能自行切换模式。默认每个文件上限 1 GiB，`--max-upload-size` 接受 1 字节至 5 GiB。
+P2 沿用 P1 的独立 `openstor-cli-console` 程序、本机回环监听、单操作员及启动时固定的一个 S3 别名。默认仍为只读；只有进程显式带 `--allow-writes` 才开放写接口，浏览器不能自行切换模式。默认每个文件上限 1 GiB，`--max-upload-size` 接受 1 字节至 5 GiB。
 
 - [`internal/consoleapi`](../internal/consoleapi/types.go) 增加独立的 `MutationBackend`、上传结果和无凭据的任务 DTO；读取接口仍单独保留。
 - [`internal/storageclient`](../internal/storageclient/mutations.go) 使用启动身份执行上传、扫描和删除，复用实例连接池，不导入 CLI 命令或替换为管理员身份。
 - [`internal/console`](../internal/console/jobs.go) 管理任务归属、状态、单次确认、限额、取消和逐对象结果。
 - [`internal/console/web`](../internal/console/web/app.js) 增加文件上传、覆盖确认、准确 key/已选对象/前缀删除、任务恢复和失败提示；HTML/CSS/JavaScript 直接嵌入 Go，无新增 Node/npm 构建依赖。
-- [`cmd/oc-console`](../cmd/oc-console/main.go) 增加显式写模式和上传限额，关闭时先取消会话，再等待 HTTP 与后台清理。
+- [`cmd/openstor-cli-console`](../cmd/openstor-cli-console/main.go) 增加显式写模式和上传限额，关闭时先取消会话，再等待 HTTP 与后台清理。
 
-存储密钥和临时 session token 只进入 OC 的协议客户端。浏览器使用 HttpOnly、SameSite=Strict 会话 cookie 和独立 CSRF token；不提供存储凭据输入、别名编辑或本地文件浏览，不在 localStorage 保存登录码、凭据、文件或删除确认。
+存储密钥和临时 session token 只进入 OpenStor CLI 的协议客户端。浏览器使用 HttpOnly、SameSite=Strict 会话 cookie 和独立 CSRF token；不提供存储凭据输入、别名编辑或本地文件浏览，不在 localStorage 保存登录码、凭据、文件或删除确认。
 
 ## 上传：新 key、覆盖与提交结果
 
 上传先用 `POST /api/uploads` 登记准确的桶、完整 key、文件长度和是否允许覆盖，再用 `PUT /api/uploads/{id}` 发送原始文件。PUT 固定为 `application/octet-stream`，实际长度必须与登记长度一致。空文件有效，未知长度和超限输入被拒绝。
 
-创建新 key 是默认行为。单次 HEAD 存在性预检无法防止并发覆盖，因此 OC 还要求该 HEAD 响应宣告 `X-Otterio-Conditional-Writes: v1`，并对普通 PUT 和 multipart 完成发送 `If-None-Match: *`。缺少能力声明、无 HEAD 权限或检查失败时，默认上传明确拒绝，不降级为无条件写入。
+创建新 key 是默认行为。单次 HEAD 存在性预检无法防止并发覆盖，因此 OpenStor CLI 还要求该 HEAD 响应宣告 `X-OpenStor-Conditional-Writes: v1`，并对普通 PUT 和 multipart 完成发送 `If-None-Match: *`。缺少能力声明、无 HEAD 权限或检查失败时，默认上传明确拒绝，不降级为无条件写入。
 
-新增的 [OtterIO 条件写兼容补丁](../buildscripts/otterio-conditional-writes-compat.patch) 在目标 namespace 写锁内检查当前对象，再提交普通 PUT 或完成 multipart，并将冲突映射为 HTTP 412。能力仅用于 FS 和单 pool erasure；gateway、多 pool、未初始化存储及写回缓存不宣告该保证。写回缓存中的尚未落盘对象及后来无条件回写会破坏原子检查，不能仅绕过当前请求的缓存就声称安全。条件写路径在支持的缓存配置下直接使用底层存储。
+新增的 [OpenStor 条件写兼容补丁](../buildscripts/openstor-conditional-writes-compat.patch) 在目标 namespace 写锁内检查当前对象，再提交普通 PUT 或完成 multipart，并将冲突映射为 HTTP 412。能力仅用于 FS 和单 pool erasure；gateway、多 pool、未初始化存储及写回缓存不宣告该保证。写回缓存中的尚未落盘对象及后来无条件回写会破坏原子检查，不能仅绕过当前请求的缓存就声称安全。条件写路径在支持的缓存配置下直接使用底层存储。
 
 选择允许替换后，页面另外确认准确的桶和完整 key。这允许替换执行时的当前对象，或在版本桶新增版本；没有 ETag 比较交换，也不承诺保留计划前的当前内容。只写用户可以手填目标并明确允许替换，避免被列桶或 HEAD 权限挡住有权执行的 PutObject。
 
-浏览器经 OC 转发文件，不获取 S3 密钥或预签名地址。浏览器进度到 100% 只表示发送结束；只有任务收到完整的服务端提交确认并进入 `succeeded` 才表示成功。OC 最多并发两项写操作，每个 multipart 使用两个固定 16 MiB 缓冲区，将下一段的读取、校验与上一段发送重叠。上游最多一段同时发送，逐段确认后才复用对应缓冲；大文件缓冲固定为 32 MiB，不随文件长度增长。
+浏览器经 OpenStor CLI 转发文件，不获取 S3 密钥或预签名地址。浏览器进度到 100% 只表示发送结束；只有任务收到完整的服务端提交确认并进入 `succeeded` 才表示成功。OpenStor CLI 最多并发两项写操作，每个 multipart 使用两个固定 16 MiB 缓冲区，将下一段的读取、校验与上一段发送重叠。上游最多一段同时发送，逐段确认后才复用对应缓冲；大文件缓冲固定为 32 MiB，不随文件长度增长。
 
 最终提交和删除不自动重放，S3 客户端设置一次请求尝试。丢失提交响应、缺少有效确认或取消后的结果无法确认时，页面要求检查存储后再决定是否重试，不显示“已回滚”。清理只针对本次创建的 upload ID；失败会提示同时检查最终对象与未完成上传。
 
@@ -82,7 +82,7 @@ P2 沿用 P1 的独立 `oc-console` 程序、本机回环监听、单操作员�
 
 报告记录的功能覆盖包括默认只读、匿名/Origin/CSRF 拒绝、限额和任务归属、空文件/特殊 key/multipart 内容一致、显式覆盖、条件 PUT 冲突保留当前内容、固定前缀名单、新 key 保留、确认不泄露及重放拒绝、部分失败、STS 会话策略交集及无效 token、组策略继承/撤销、只写身份直接操作、版本 marker 与旧内容保留、对象锁桶的当前 key 删除、慢 multipart 取消与 foreign upload 保留，以及活动写入时停止进程的清理。
 
-连续双斜杠 key 的客户端/HTTP/UI 保真由模拟合同覆盖；当前 OtterIO 对此对象名的限制不因 UI 原样编码而消失。65 MiB 内容一致和两个并发上传是短时单机回归，不能推断长期吞吐或所有 key 兼容。
+连续双斜杠 key 的客户端/HTTP/UI 保真由模拟合同覆盖；当前 OpenStor 对此对象名的限制不因 UI 原样编码而消失。65 MiB 内容一致和两个并发上传是短时单机回归，不能推断长期吞吐或所有 key 兼容。
 
 ### 最终性能证据与取舍
 
@@ -101,7 +101,7 @@ P2 沿用 P1 的独立 `oc-console` 程序、本机回环监听、单操作员�
 
 [最终检查汇总](console-phase-two-verification.json)记录本轮通过项、最终二进制摘要及未运行范围。
 
-OC 全量普通回归、新增传输/存储/HTTP/启动入口的 race、vet、golangci-lint、维护测试、格式/发布边界及工作流 YAML 检查完成。Linux amd64 与 Windows amd64 最终交叉构建完成；没有原生执行这两个平台。OtterIO 的条件写、AccountInfo、普通 PUT/multipart 完成和缓存相关定向回归通过，固定补丁应用及新增服务端测试通过；没有宣称整套 OtterIO 测试或远程 CI 已运行。
+OpenStor CLI 全量普通回归、新增传输/存储/HTTP/启动入口的 race、vet、golangci-lint、维护测试、格式/发布边界及工作流 YAML 检查完成。Linux amd64 与 Windows amd64 最终交叉构建完成；没有原生执行这两个平台。OpenStor 的条件写、AccountInfo、普通 PUT/multipart 完成和缓存相关定向回归通过，固定补丁应用及新增服务端测试通过；没有宣称整套 OpenStor 测试或远程 CI 已运行。
 
 前端语法、静态资源嵌入和 DOM/XHR 模拟覆盖只写入口、原始 File、发送进度、覆盖确认、空计划、明确 busy、未知结果不重试、pagehide、任务 404/回收、并发新任务及晚响应保护。
 
@@ -115,11 +115,11 @@ OC 全量普通回归、新增传输/存储/HTTP/启动入口的 race、vet、go
 
 ```sh
 python3 buildscripts/test-console-integration.py \
-  --cli /path/to/oc --console /path/to/oc-console \
-  --server /path/to/otterio \
+  --cli /path/to/openstor-cli --console /path/to/openstor-cli-console \
+  --server /path/to/openstor \
   --server-source VERIFIED_SOURCE_REVISION \
-  --server-patch buildscripts/otterio-account-info-compat.patch \
-  --server-patch buildscripts/otterio-conditional-writes-compat.patch \
+  --server-patch buildscripts/openstor-account-info-compat.patch \
+  --server-patch buildscripts/openstor-conditional-writes-compat.patch \
   --writes --output /path/to/console-phase-two-results.json
 ```
 
@@ -131,4 +131,4 @@ python3 buildscripts/test-console-integration.py \
 
 本阶段也不提供版本选择 UI、Range、ZIP、预签名共享或跨 alias 切换。对象锁和版本行为的针对性回归不等于已具备完整的保留期、历史版本管理能力；单机通过不等于第三方 S3、多 pool、gateway、生产代理或长期并发验收。
 
-遇到问题可以关闭 `oc-console`，继续使用原 OtterIO Web 或 CLI。程序回退不会恢复已覆盖的数据或已删除对象；操作恢复取决于存储的版本和保留设置，应与软件回退分开处理。P2 通过后仍须按后续阶段门槛推进，不能据此删除旧控制台。
+遇到问题可以关闭 `openstor-cli-console`，继续使用原 OpenStor Web 或 CLI。程序回退不会恢复已覆盖的数据或已删除对象；操作恢复取决于存储的版本和保留设置，应与软件回退分开处理。P2 通过后仍须按后续阶段门槛推进，不能据此删除旧控制台。

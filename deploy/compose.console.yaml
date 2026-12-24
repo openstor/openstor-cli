@@ -14,10 +14,10 @@ services:
       - ./openstor-data:/data
     networks: [openstor-network]
 
-  oc-init:
+  openstor-cli-init:
     image: ghcr.io/openstor/openstor-cli:RELEASE.2026-10-10T11-42-18Z@sha256:f4a042ae7b9a2fb3b32c8984d36a53aea77cb69bd8469002f3cfb11d1b246dd6
     restart: 'no'
-    entrypoint: [oc]
+    entrypoint: [openstor-cli]
     command:
       - --config-dir
       - /config
@@ -31,10 +31,10 @@ services:
       openstor:
         condition: service_started
     volumes:
-      - ./oc-config:/config
+      - ./openstor-cli-config:/config
     networks: [openstor-network]
 
-  oc:
+  openstor-console:
     image: ghcr.io/openstor/openstor-cli:RELEASE.2026-10-10T11-42-18Z@sha256:f4a042ae7b9a2fb3b32c8984d36a53aea77cb69bd8469002f3cfb11d1b246dd6
     restart: unless-stopped
     entrypoint: [openstor-console]
@@ -56,10 +56,10 @@ services:
     ports:
       - '127.0.0.1:9090:9090'
     depends_on:
-      oc-init:
+      openstor-cli-init:
         condition: service_completed_successfully
     volumes:
-      - ./oc-config:/config:ro
+      - ./openstor-cli-config:/config:ro
       - ./openstor-console-data:/app-data
     networks: [openstor-network]
 

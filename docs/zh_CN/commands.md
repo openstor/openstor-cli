@@ -9,4 +9,4 @@
 - 别名与诊断：`alias set|list|remove`、`doctor`、`doctor --online`、`admin trace|console|profile`。
 - 管理：`admin service|info|user|group|policy|config|profile|top|trace|console|prometheus|bucket`。`admin bucket remote` 管理 Replication/ILM 远端目标，`admin bucket quota` 管理桶配额。
 
-已移除且不可用：`sql`、`update`、`config` 导入/迁移组、`admin kms`、`admin subnet`、`admin health`、`admin report`、`admin heal`、`alias add`、`mirror --force`、`admin prometheus generate --metrics-type legacy`、`admin console --type minio`。Replication/ILM 通过 CLI 与 Server Admin API 管理，控制台不提供对应页面。
+已移除且不可用：`sql`、`update`、`config` 导入/迁移组、`admin kms`、`admin subnet`、`admin health`、`admin report`、`admin heal`、`alias add`、`mirror --force`、`admin prometheus generate --metrics-type legacy`、`admin console --type openstor`。Replication/ILM 通过 CLI 与 Server Admin API 管理，控制台不提供对应页面。

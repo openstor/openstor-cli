@@ -15,7 +15,7 @@ permissions:
   contents: write
   packages: write
 concurrency:
-  group: oc-stable-promotion
+  group: openstor-cli-stable-promotion
   cancel-in-progress: false
   queue: max
 jobs:

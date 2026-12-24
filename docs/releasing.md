@@ -10,7 +10,7 @@ Releases use immutable UTC timestamp tags: `RELEASE.YYYY-MM-DDTHH-MM-SSZ`.
 - `.github/workflows/release.yml` builds launch-target archives with `build-release.py`, verifies checksums and licenses, prepares an image context with `release-images.py`, builds and verifies fixed-version OCI images for `linux/amd64` and `linux/arm64`, and uploads a stable draft release.
 - `.github/workflows/publish-release.yml` requires a successful manual `console-release-acceptance.yml` run and independently reviewed acceptance attestation SHA-256; `release-stage.py publish` validates and publishes the unchanged draft without rebuilding.
 - `.github/workflows/promote-release.yml` verifies immutable version image digests before updating `latest` aliases and the GitHub latest release.
-- No workflow may silently rebuild, edit assets, or publish without the explicit acceptance inputs. Draft, publish, and promotion share the `oc-stable-promotion` lock; publication requires main and repository permissions.
+- No workflow may silently rebuild, edit assets, or publish without the explicit acceptance inputs. Draft, publish, and promotion share the `openstor-cli-stable-promotion` lock; publication requires main and repository permissions.
 
 ## Artifacts
 
