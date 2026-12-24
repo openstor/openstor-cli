@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	minio "github.com/soulteary/otterio-sdk/v7"
-	"github.com/soulteary/otterio-sdk/v7/pkg/credentials"
+	minio "github.com/openstor/openstor-sdk/v8"
+	"github.com/openstor/openstor-sdk/v8/pkg/credentials"
 )
 
 func TestCanceledMultipartAbortsOwnedSession(t *testing.T) {

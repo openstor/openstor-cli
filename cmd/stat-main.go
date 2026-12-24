@@ -22,7 +22,7 @@ import (
 	"time"
 
 	"github.com/fatih/color"
-	"github.com/soulteary/otterio/pkg/console"
+	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -66,7 +66,7 @@ FLAGS:
   {{range .VisibleFlags}}{{.}}
   {{end}}
 ENVIRONMENT VARIABLES:
-  OC_ENCRYPT_KEY (MC_ENCRYPT_KEY):  list of comma delimited prefix=secret values
+  OPENSTOR_CLI_ENCRYPT_KEY (OPENSTOR_CLI_ENCRYPT_KEY):  list of comma delimited prefix=secret values
 
 EXAMPLES:
   1. Stat all contents of mybucket on Amazon S3 cloud storage.

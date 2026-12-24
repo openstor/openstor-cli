@@ -29,9 +29,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/soulteary/mc/internal/consoleapi"
-	minio "github.com/soulteary/otterio-sdk/v7"
-	"github.com/soulteary/otterio-sdk/v7/pkg/credentials"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
+	minio "github.com/openstor/openstor-sdk/v8"
+	"github.com/openstor/openstor-sdk/v8/pkg/credentials"
 )
 
 type liveConditionalFixture struct {
@@ -48,9 +48,9 @@ func (f liveConditionalFixture) safeError(err error) string {
 
 func startLiveConditionalFixture(t *testing.T, backend string) liveConditionalFixture {
 	t.Helper()
-	binary := os.Getenv("OC_CONDITIONAL_SERVER_BINARY")
+	binary := os.Getenv("OPENSTOR_CLI_CONDITIONAL_SERVER_BINARY")
 	if binary == "" {
-		t.Fatal("OC_CONDITIONAL_SERVER_BINARY must name the disposable integration server binary")
+		t.Fatal("OPENSTOR_CLI_CONDITIONAL_SERVER_BINARY must name the disposable integration server binary")
 	}
 	root := t.TempDir()
 	if err := os.Mkdir(filepath.Join(root, "certs"), 0700); err != nil {
@@ -82,12 +82,12 @@ func startLiveConditionalFixture(t *testing.T, backend string) liveConditionalFi
 	cmd.Dir = root
 	for _, item := range os.Environ() {
 		key, _, _ := strings.Cut(item, "=")
-		if strings.HasPrefix(key, "OTTERIO_") || strings.HasPrefix(key, "MINIO_") || strings.HasPrefix(key, "OC_") || strings.HasPrefix(key, "MC_") || key == "GOMAXPROCS" || strings.EqualFold(key, "NO_PROXY") {
+		if strings.HasPrefix(key, "OPENSTOR_") || strings.HasPrefix(key, "MINIO_") || strings.HasPrefix(key, "OPENSTOR_CLI_") || strings.HasPrefix(key, "OPENSTOR_CLI_") || key == "GOMAXPROCS" || strings.EqualFold(key, "NO_PROXY") {
 			continue
 		}
 		cmd.Env = append(cmd.Env, item)
 	}
-	cmd.Env = append(cmd.Env, "OTTERIO_ROOT_USER="+access, "OTTERIO_ROOT_PASSWORD="+secret, "OTTERIO_BROWSER=off", "NO_PROXY=*", "no_proxy=*", "GOMAXPROCS=2")
+	cmd.Env = append(cmd.Env, "OPENSTOR_ROOT_USER="+access, "OPENSTOR_ROOT_PASSWORD="+secret, "OPENSTOR_BROWSER=off", "NO_PROXY=*", "no_proxy=*", "GOMAXPROCS=2")
 	logPath := filepath.Join(root, "server.log")
 	log, err := os.Create(logPath)
 	if err != nil {
@@ -129,7 +129,7 @@ func startLiveConditionalFixture(t *testing.T, backend string) liveConditionalFi
 	health := &http.Client{Transport: transport, Timeout: time.Second}
 	deadline := time.Now().Add(90 * time.Second)
 	for {
-		resp, healthErr := health.Get(endpoint + "/otterio/health/ready")
+		resp, healthErr := health.Get(endpoint + "/openstor/health/ready")
 		if healthErr == nil {
 			_, _ = io.Copy(io.Discard, resp.Body)
 			_ = resp.Body.Close()

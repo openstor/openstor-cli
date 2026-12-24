@@ -8,15 +8,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/soulteary/mc/internal/consoleapi"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
 )
 
 func TestIAMRelationshipsKnownEmptyAndMalformed(t *testing.T) {
 	now := time.Now().UTC()
 	revision := strings.Repeat("a", 64)
 	header := http.Header{}
-	header.Set("X-Otterio-IAM-Relationships", "v1")
-	header.Set("X-Otterio-IAM-Impact-Revision", revision)
+	header.Set("X-OpenStor-IAM-Relationships", "v1")
+	header.Set("X-OpenStor-IAM-Impact-Revision", revision)
 	result := consoleapi.IAMRelationships{Kind: "group", Target: "empty-group", State: "known", Revision: revision, ExpiresAt: now.Add(30 * time.Second), AffectedAccessKeys: []string{}}
 	encode := func(value any) []byte {
 		data, err := json.Marshal(value)
@@ -48,7 +48,7 @@ func TestIAMRelationshipsKnownEmptyAndMalformed(t *testing.T) {
 	if _, err := decodeIAMRelationships(duplicate, header, "group", "empty-group", now); err == nil {
 		t.Fatal("duplicate JSON field accepted")
 	}
-	header.Add("X-Otterio-IAM-Impact-Revision", revision)
+	header.Add("X-OpenStor-IAM-Impact-Revision", revision)
 	if _, err := decodeIAMRelationships(encode(result), header, "group", "empty-group", now); err == nil {
 		t.Fatal("ambiguous revision header accepted")
 	}
@@ -56,7 +56,9 @@ func TestIAMRelationshipsKnownEmptyAndMalformed(t *testing.T) {
 
 func TestIAMRelationshipCapabilitiesRequireExplicitBooleans(t *testing.T) {
 	revision := strings.Repeat("a", 64)
-	header := http.Header{"X-Otterio-Iam-Relationships": []string{"v1"}, "X-Otterio-Iam-Impact-Revision": []string{revision}}
+	header := http.Header{}
+	header.Set("X-OpenStor-IAM-Relationships", "v1")
+	header.Set("X-OpenStor-IAM-Impact-Revision", revision)
 	base := map[string]any{"kind": "group", "target": "empty-group", "state": "known", "revision": revision, "expiresAt": time.Now().UTC().Add(30 * time.Second), "affectedAccessKeys": []string{}}
 	for _, name := range []string{"coupledBindings", "coupledUserSecret", "coupledGroups", "coupledServiceAccounts"} {
 		for _, value := range []any{nil, "true", 1, []bool{true}} {

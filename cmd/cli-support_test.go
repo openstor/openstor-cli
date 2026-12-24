@@ -87,13 +87,17 @@ func TestCLIListParsingAndRunIsolation(t *testing.T) {
 }
 
 func TestCLIEnvironmentEmptyPrecedence(t *testing.T) {
-	t.Setenv("OC_TEST_CONFIG", "")
-	t.Setenv("MC_TEST_CONFIG", "legacy")
 	for _, test := range []struct {
+		env       string
 		arguments []string
 		expected  string
-	}{{nil, ""}, {[]string{"--config-dir", "cli"}, "cli"}} {
-		prototype := &cli.Command{Name: "oc", Flags: []cli.Flag{&cli.StringFlag{Name: "config-dir", Value: "default", Sources: cli.EnvVars("OC_TEST_CONFIG", "MC_TEST_CONFIG")}},
+	}{
+		{"", nil, ""},
+		{"environment", nil, "environment"},
+		{"environment", []string{"--config-dir", "cli"}, "cli"},
+	} {
+		t.Setenv("OPENSTOR_CLI_TEST_CONFIG", test.env)
+		prototype := &cli.Command{Name: "openstor-cli", Flags: []cli.Flag{&cli.StringFlag{Name: "config-dir", Value: "default", Sources: cli.EnvVars("OPENSTOR_CLI_TEST_CONFIG")}},
 			Action: commandAction(func(command *cli.Command) error {
 				if !command.IsSet("config-dir") || command.String("config-dir") != test.expected {
 					t.Fatalf("expected explicitly-set %q, got %q set=%v", test.expected, command.String("config-dir"), command.IsSet("config-dir"))
@@ -103,40 +107,6 @@ func TestCLIEnvironmentEmptyPrecedence(t *testing.T) {
 		if err := runCLIForTest(prototype, test.arguments...); err != nil {
 			t.Fatal(err)
 		}
-	}
-}
-
-func TestCLIHealthSourcesAndRepetition(t *testing.T) {
-	t.Setenv("OC_TEST_HEALTH", "syscpu,sysmem")
-	t.Setenv("MC_TEST_HEALTH", "sysnet")
-	var actual []string
-	prototype := &cli.Command{Name: "health", Flags: []cli.Flag{&cli.GenericFlag{Name: "test", Value: &HealthDataTypeSlice{}, Sources: cli.EnvVars("OC_TEST_HEALTH", "MC_TEST_HEALTH"), Hidden: true}},
-		Action: commandAction(func(command *cli.Command) error {
-			selection := GetHealthDataTypeSlice(command, "test")
-			if selection == nil {
-				t.Fatal("health selection absent")
-			}
-			actual = nil
-			for _, entry := range selection.Value() {
-				actual = append(actual, string(entry))
-			}
-			return nil
-		})}
-	if err := runCLIForTest(prototype, "--test", "sysnet", "--test", "sysosinfo,syscpu"); err != nil {
-		t.Fatal(err)
-	}
-	if !reflect.DeepEqual(actual, []string{"syscpu", "sysmem", "sysnet", "sysosinfo", "syscpu"}) {
-		t.Fatalf("health values %v", actual)
-	}
-	if err := runCLIForTest(prototype); err != nil {
-		t.Fatal(err)
-	}
-	if !reflect.DeepEqual(actual, []string{"syscpu", "sysmem"}) {
-		t.Fatalf("next run leaked values: %v", actual)
-	}
-	t.Setenv("OC_TEST_HEALTH", "")
-	if err := runCLIForTest(prototype); err == nil || !strings.Contains(err.Error(), "health datatype") {
-		t.Fatalf("empty primary source must fail, got %v", err)
 	}
 }
 
@@ -185,7 +155,7 @@ func TestCLIVersionBooleanAndEarlyExit(t *testing.T) {
 		var output bytes.Buffer
 		called := false
 		root := cloneCommand(&cli.Command{Name: "oc", Version: "test", HideVersion: true, HideHelpCommand: true,
-			Flags:    []cli.Flag{&cli.StringFlag{Name: "config-dir", Sources: cli.EnvVars("OC_TEST_UNUSED")}, &cli.BoolFlag{Name: "version", Aliases: []string{"v"}}},
+			Flags:    []cli.Flag{&cli.StringFlag{Name: "config-dir", Sources: cli.EnvVars("OPENSTOR_CLI_TEST_UNUSED")}, &cli.BoolFlag{Name: "version", Aliases: []string{"v"}}},
 			Commands: []*cli.Command{{Name: "leaf", Action: commandAction(func(*cli.Command) error { called = true; return nil })}}, ExitErrHandler: ignoreCLIExit, Writer: &output})
 		err := runCLICommand(context.Background(), root, append([]string{"oc"}, test.arguments...))
 		if test.prints {
@@ -202,12 +172,7 @@ func TestCLIVersionBooleanAndEarlyExit(t *testing.T) {
 	}
 }
 
-func TestCLIHealthErrorMetadata(t *testing.T) {
-	flag := &cli.GenericFlag{Name: "test", Value: &HealthDataTypeSlice{}, Usage: "choose health tests", Hidden: true}
-	name, usage := commandFlagHelp(flag)
-	if !strings.Contains(name, "--test") || usage != "choose health tests" {
-		t.Fatalf("name=%q usage=%q", name, usage)
-	}
+func TestCommandUsageErrorNormalization(t *testing.T) {
 	if actual := legacyCommandUsageError(&cli.Command{Flags: []cli.Flag{&cli.DurationFlag{Name: "deadline", Value: time.Hour}}}, cli.Exit("invalid value \"wrong\" for flag -deadline: time: invalid duration \"wrong\"", 1)).Error(); actual != "invalid value \"wrong\" for flag -deadline: parse error" {
 		t.Fatal(actual)
 	}

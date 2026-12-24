@@ -16,9 +16,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/soulteary/mc/internal/consoleapi"
-	minio "github.com/soulteary/otterio-sdk/v7"
-	"github.com/soulteary/otterio-sdk/v7/pkg/s3utils"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
+	minio "github.com/openstor/openstor-sdk/v8"
+	"github.com/openstor/openstor-sdk/v8/pkg/s3utils"
 )
 
 const (
@@ -45,7 +45,7 @@ func (t capabilityTransport) RoundTrip(req *http.Request) (*http.Response, error
 	resp, err := t.base.RoundTrip(req)
 	if req.Method == http.MethodHead && resp != nil {
 		if observation, ok := req.Context().Value(capabilityContextKey{}).(*conditionalCapability); ok {
-			observation.supported.Store(resp.Header.Get("X-Otterio-Conditional-Writes") == "v1")
+			observation.supported.Store(resp.Header.Get("X-OpenStor-Conditional-Writes") == "v1")
 			observation.copySupported.Store(singleProtocolHeader(resp.Header, conditionalCopyHeader) == "v1")
 			observation.deleteSupported.Store(singleProtocolHeader(resp.Header, conditionalDeleteHeader) == "v1")
 		}

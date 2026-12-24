@@ -8,30 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/soulteary/otterio/pkg/madmin"
-	"github.com/urfave/cli/v3"
+	"github.com/openstor/openstor/pkg/madmin"
 )
-
-func TestDisabledSelfUpdate(t *testing.T) {
-	ctx := &cli.Command{}
-	err := mainUpdate(ctx)
-	code, ok := err.(cli.ExitCoder)
-	if !ok || code.ExitCode() != 1 || !strings.Contains(err.Error(), "disabled") {
-		t.Fatalf("expected explicit disabled error, got %v", err)
-	}
-}
-
-func TestHealthUploadFlagsRejected(t *testing.T) {
-	for _, args := range [][]string{nil, {"--license=test"}, {"--license="}, {"--dev"}, {"--dev=false"}} {
-		command := &cli.Command{Name: "health", Flags: []cli.Flag{
-			&cli.StringFlag{Name: "license"}, &cli.BoolFlag{Name: "dev"},
-		}, Action: commandAction(rejectHealthUpload), ExitErrHandler: ignoreCLIExit}
-		err := runCLICommand(context.Background(), command, append([]string{"health"}, args...))
-		if (err != nil) != (len(args) > 0) {
-			t.Fatalf("args=%v error=%v", args, err)
-		}
-	}
-}
 
 func TestTraceRedactionDoesNotMutateRequest(t *testing.T) {
 	req, err := http.NewRequest(http.MethodGet, "https://user:password@example.com/object?X-Amz-Signature=signature-secret&X-Amz-Credential=credential-secret&token=token-secret&prefix=kept", nil)
@@ -85,10 +63,10 @@ func TestAliasOutputRedaction(t *testing.T) {
 }
 
 // Verify the pinned SDK's actual request prefix and DTO decoding against the
-// OtterIO wire contract; no production server or credentials are used.
-func TestPinnedOtterioAdminContract(t *testing.T) {
+// OpenStor wire contract; no production server or credentials are used.
+func TestPinnedOpenStorAdminContract(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodGet || r.URL.Path != "/otterio/admin/v3/info" {
+		if r.Method != http.MethodGet || r.URL.Path != "/openstor/admin/v3/info" {
 			t.Errorf("unexpected admin request: %s %s", r.Method, r.URL.Path)
 			http.Error(w, "wrong path", http.StatusNotFound)
 			return

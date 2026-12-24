@@ -1,82 +1,95 @@
 #!/usr/bin/env python3
-"""Prevent an OC release from inheriting MinIO's update/upload/publish channels."""
+"""Verify the OpenStor CLI release identity, dependencies and launch targets."""
+import json
 from pathlib import Path
 import re
-import json
 import sys
+
 from check_budgets import budgets
 
-# Published tag sources are fixed independently of the compatibility manifest.
 REVIEWED_STORAGE_SDK_SOURCES = {
-    'v7.3.1': 'c11549d350d8d1f7474bc26037616e912f344c15',
-    'v7.3.2': 'afb5be789cad5dda6c5daeffb227e5ea1724888c',
-    'v7.3.3': '70b819202824a55ca4bf8a3e0652f2e5f648ef73',
-    'v7.3.4': 'd3b12ac844759f41f5dc091dfdb141c3ce9f297e',
+    'v8.0.0': '6c4bdf59c57bf48d2d9fc8e16040e07e147f542b',
 }
+FORBIDDEN_IDENTITIES = (
+    r'OTTERIO_', r'/otterio/', r'X-Otterio', r'ar[n]?:otterio:', r'\.otterio\.sys',
+    r'"OC_[A-Z0-9_]+"', r'"MC_[A-Z0-9_]+"', r'github\.com/soulteary/',
+)
 
 root = Path(__file__).resolve().parents[1]
-files = [root / p for p in (
-    'cmd/update-main.go', 'cmd/main.go', 'cmd/admin-subnet-health.go',
-    '.goreleaser.yml', 'Makefile', 'Dockerfile', 'Dockerfile.dev',
-    'Dockerfile.release', 'docker-buildx.sh',
-)]
+files = [
+    root / path for path in (
+        'cmd/main.go', 'Makefile', 'Dockerfile', 'Dockerfile.dev',
+        'Dockerfile.release', 'docker-buildx.sh', 'buildscripts/cross-compile.sh',
+    ) if (root / path).is_file()
+]
 failures = []
 for path in files:
-    text = path.read_text()
+    text = path.read_text(encoding='utf-8')
     if re.search(r'dl\.min(?:io)?\.io|subnet\.min\.io|minio/mc|inconshreveable/go-update', text):
         failures.append(f'{path.relative_to(root)} references a retired external channel')
 for name in ('Dockerfile', 'Dockerfile.dev', 'Dockerfile.release'):
-    if 'ENTRYPOINT ["oc"]' not in (root / name).read_text():
-        failures.append(f'{name} does not run OC')
-mod = (root / 'go.mod').read_text()
+    path = root / name
+    if not path.is_file() or 'ENTRYPOINT ["openstor-cli"]' not in path.read_text(encoding='utf-8'):
+        failures.append(f'{name} does not run openstor-cli')
+mod = (root / 'go.mod').read_text(encoding='utf-8')
 if re.search(r'^replace\b', mod, re.M):
     failures.append('go.mod must not depend on development replacements')
-support = json.loads((root / 'docs/compatibility.json').read_text())
+support = json.loads((root / 'docs/compatibility.json').read_text(encoding='utf-8'))
+if support.get('schemaVersion') != 2:
+    failures.append('compatibility manifest schemaVersion must be 2')
+if set(support.get('launchTargets', [])) != {'linux/amd64', 'linux/arm64', 'darwin/arm64', 'windows/amd64'}:
+    failures.append('compatibility manifest must list only the four launch targets')
+if any(key.startswith('otterio') or 'otterio' in key for key in support):
+    failures.append('compatibility manifest retains legacy otterio keys')
+
+
 def required_version(module):
     matches = re.findall(r'^\s*' + re.escape(module) + r'\s+(\S+)\s*(?://.*)?$', mod, re.M)
     return matches[0] if len(matches) == 1 else None
 
+
 toolchain = re.search(r'^go\s+(\S+)\s*$', mod, re.M)
-if required_version('github.com/soulteary/otterio') != support['otterioSDK'] or not toolchain or toolchain.group(1) != support['goToolchain']:
+if required_version('github.com/openstor/openstor') != support.get('openstorSDK') or not toolchain or toolchain.group(1) != support.get('goToolchain'):
     failures.append('compatibility manifest differs from the pinned dependencies')
 storage_sdk = support.get('storageSDK', {})
-if storage_sdk.get('module') != 'github.com/soulteary/otterio-sdk/v7' or required_version(storage_sdk.get('module', '')) != storage_sdk.get('version'):
+if storage_sdk.get('module') != 'github.com/openstor/openstor-sdk/v8' or required_version(storage_sdk.get('module', '')) != storage_sdk.get('version'):
     failures.append('storage SDK differs from the reviewed compatibility manifest')
 if not re.fullmatch(r'[0-9a-f]{40}', storage_sdk.get('source', '')):
     failures.append('compatibility manifest requires the full storage SDK source SHA')
 elif storage_sdk['source'] != REVIEWED_STORAGE_SDK_SOURCES.get(storage_sdk.get('version')):
     failures.append('storage SDK source does not match the reviewed release')
-kits = support.get('otterioKits', {})
-if set(kits) != {'github.com/soulteary/otterio-kits/crc64nvme', 'github.com/soulteary/otterio-kits/md5-simd'} or any(required_version(module) != version for module, version in kits.items()):
-    failures.append('OtterIO kits differ from the reviewed compatibility manifest')
-framework = support['cliFramework']
-if framework['module'] != 'github.com/urfave/cli/v3' or required_version(framework['module']) != framework['version']:
+kits = support.get('openstorKits', {})
+if not kits or any(not module.startswith('github.com/openstor/openstor-kits/') or required_version(module) != version for module, version in kits.items()):
+    failures.append('OpenStor kits differ from the reviewed compatibility manifest')
+framework = support.get('cliFramework', {})
+if framework.get('module') != 'github.com/urfave/cli/v3' or required_version(framework.get('module', '')) != framework.get('version'):
     failures.append('CLI framework differs from the reviewed compatibility manifest')
-if re.search(r'github\.com/minio/cli(?:/v\d+)?\s', mod):
-    failures.append('go.mod retains the retired CLI framework')
+if re.search(r'github\.com/(?:minio|soulteary)/', mod):
+    failures.append('go.mod retains a retired direct module')
 for path in root.rglob('*.go'):
+    if '.git' in path.parts or path.name.endswith('_test.go'):
+        continue
     text = path.read_text(encoding='utf-8')
-    if re.search(r'"github\.com/minio/cli(?:/v\d+)?"', text):
-        failures.append(f'{path.relative_to(root)} imports the retired CLI framework')
-    if re.search(r'"github\.com/minio/(?:minio-go/v7|crc64nvme|md5-simd)(?:/[^"\s]*)?"', text):
-        failures.append(f'{path.relative_to(root)} imports a retired storage SDK or kit')
-source = support.get('otterioSource', '')
+    if re.search(r'"github\.com/(?:minio|soulteary)/(?:cli|minio-go|mc)[^"\s]*"', text):
+        failures.append(f'{path.relative_to(root)} imports a retired module')
+    for pattern in FORBIDDEN_IDENTITIES:
+        if re.search(pattern, text):
+            failures.append(f'{path.relative_to(root)} retains a legacy runtime identity')
+            break
+source = support.get('openstorSource', '')
 if not re.fullmatch(r'[0-9a-f]{40}', source):
-    failures.append('compatibility manifest requires the full OtterIO source SHA')
-elif re.search(r'-[0-9a-f]{12}$', support['otterioSDK']) and not support['otterioSDK'].endswith('-' + source[:12]):
-    failures.append('OtterIO module version does not match the recorded source SHA')
+    failures.append('compatibility manifest requires the full OpenStor source SHA')
+elif re.search(r'-[0-9a-f]{12}$', support.get('openstorSDK', '')) and not support['openstorSDK'].endswith('-' + source[:12]):
+    failures.append('OpenStor module version does not match the recorded source SHA')
 try:
     budgets()
 except (ValueError, TypeError, KeyError) as error:
     failures.append('invalid compatibility budgets: ' + str(error))
-script = (root / 'buildscripts/cross-compile.sh').read_text()
+script = (root / 'buildscripts/cross-compile.sh').read_text(encoding='utf-8')
 targets = re.search(r'SUPPORTED_OSARCH="([^"]+)"', script).group(1).split()
-if sorted(targets) != sorted(support['crossCompileTargets']):
+if sorted(targets) != sorted(support['launchTargets']):
     failures.append('cross-compilation targets differ from the compatibility manifest')
-for patch in support['requiredServerPatches']:
-    if not (root / patch).is_file():
-        failures.append('compatibility manifest references a missing server patch')
 if failures:
     print('\n'.join(failures), file=sys.stderr)
     sys.exit(1)
-print('OC release boundaries verified')
+print('OpenStor CLI release boundaries verified')

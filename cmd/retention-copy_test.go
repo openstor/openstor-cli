@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/soulteary/mc/pkg/probe"
+	"github.com/openstor/openstor-cli/pkg/probe"
 )
 
 type retentionCopyProgressReader struct {
@@ -22,9 +22,9 @@ func (r *retentionCopyProgressReader) Read([]byte) (int, error) {
 
 func TestUploadSourceToTargetURLRejectsUnrepresentableRetention(t *testing.T) {
 	// Keep the local copy fixture independent of the user's alias configuration.
-	previousLoader := loadMcConfig
-	loadMcConfig = func() (*configV10, *probe.Error) { return newConfigV10(), nil }
-	t.Cleanup(func() { loadMcConfig = previousLoader })
+	previousLoader := loadOpenStorCLIConfig
+	loadOpenStorCLIConfig = func() (*configV10, *probe.Error) { return newConfigV10(), nil }
+	t.Cleanup(func() { loadOpenStorCLIConfig = previousLoader })
 
 	dir := t.TempDir()
 	sourcePath := filepath.Join(dir, "source")

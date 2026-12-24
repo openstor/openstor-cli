@@ -62,12 +62,12 @@
     "本地控制台"
   ],
   [
-    "OC · Local console",
-    "OC · 本地控制台"
+    "OpenStor · Local console",
+    "OpenStor · 本地控制台"
   ],
   [
-    "OC Local console",
-    "OC 本地控制台"
+    "OpenStor Local console",
+    "OpenStor 本地控制台"
   ],
   [
     "● Read-only",
@@ -114,12 +114,12 @@
     "你的对象。"
   ],
   [
-    "Browse buckets, inspect objects, and download files from the alias selected in your OC terminal.",
-    "浏览存储桶、查看对象并下载文件，使用 OC 启动时选择的存储身份。"
+    "Browse buckets, inspect objects, and download files from the alias selected in your OpenStor CLI terminal.",
+    "浏览存储桶、查看对象并下载文件，使用 OpenStor CLI 启动时选择的存储身份。"
   ],
   [
-    "Connect to OC",
-    "连接 OC"
+    "Connect to OpenStor CLI",
+    "连接 OpenStor CLI"
   ],
   [
     "Login code",
@@ -130,16 +130,16 @@
     "使用以下程序输出的登录码："
   ],
   [
-    ". Your storage credentials stay in the local OC process.",
-    "。存储凭据保留在本机 OC 进程中。"
+    ". Your storage credentials stay in the local OpenStor CLI process.",
+    "。存储凭据保留在本机 OpenStor CLI 进程中。"
   ],
   [
     "Open console",
     "打开控制台"
   ],
   [
-    "Writes are disabled by default. The OC process must explicitly enable them.",
-    "默认关闭写入，需由 OC 进程显式开启。"
+    "Writes are disabled by default. The OpenStor CLI process must explicitly enable them.",
+    "默认关闭写入，需由 OpenStor CLI 进程显式开启。"
   ],
   [
     "Object storage",
@@ -526,8 +526,8 @@
     "完整配置"
   ],
   [
-    "The complete document is submitted as entered. Storage validates supported fields and may normalize the saved configuration. Reading over unsaved edits requires confirmation; a failed read keeps the draft. OC never retries a conflicting write automatically.",
-    "完整文档按输入内容提交，存储服务验证字段并可能规范化配置。覆盖未保存编辑前需确认；读取失败会保留草稿。OC 不自动重试冲突写入。"
+    "The complete document is submitted as entered. Storage validates supported fields and may normalize the saved configuration. Reading over unsaved edits requires confirmation; a failed read keeps the draft. OpenStor CLI never retries a conflicting write automatically.",
+    "完整文档按输入内容提交，存储服务验证字段并可能规范化配置。覆盖未保存编辑前需确认；读取失败会保留草稿。OpenStor CLI 不自动重试冲突写入。"
   ],
   [
     "Review removal",
@@ -586,8 +586,8 @@
     "新的 Secret Key"
   ],
   [
-    "Use 8–128 UTF-8 bytes. Your access key stays the same. After rotation, update the alias in your terminal and restart OC console; its old sessions cannot be reused.",
-    "使用 8–128 个 UTF-8 字节。Access Key 保持不变。轮换后请更新别名并重启 OC 控制台，旧会话失效。"
+    "Use 8–128 UTF-8 bytes. Your access key stays the same. After rotation, update the alias in your terminal and restart openstor-console; its old sessions cannot be reused.",
+    "使用 8–128 个 UTF-8 字节。Access Key 保持不变。轮换后请更新别名并重启 openstor-console，旧会话失效。"
   ],
   [
     "Review secret rotation",
@@ -602,8 +602,8 @@
     "轮换密钥并停止控制台"
   ],
   [
-    "Files are uploaded through the local OC process; credentials remain local.",
-    "文件通过本机 OC 进程上传，存储凭据保留在本机。"
+    "Files are uploaded through the local OpenStor CLI process; credentials remain local.",
+    "文件通过本机 OpenStor CLI 进程上传，存储凭据保留在本机。"
   ],
   [
     "Enter a known bucket name directly. Storage validates upload permission.",
@@ -754,8 +754,8 @@
     "下载为 ZIP"
   ],
   [
-    "OC prepares a complete ZIP before download.",
-    "OC 先准备完整 ZIP，再提供下载。"
+    "OpenStor CLI prepares a complete ZIP before download.",
+    "OpenStor CLI 先准备完整 ZIP，再提供下载。"
   ],
   [
     "Up to 1,000 objects and 5 GiB are supported.",
@@ -858,7 +858,7 @@
     "保存新凭据"
   ],
   [
-    "Storage confirmed the change and stopped this console connection. Save this new credential now; it will be cleared when you close this window or leave the page. Verify your selected identity and restart OC console before continuing.",
+    "Storage confirmed the change and stopped this console connection. Save this new credential now; it will be cleared when you close this window or leave the page. Verify your selected identity and restart openstor-console before continuing.",
     "存储已确认修改并停止此控制台连接。请立即保存新凭据；关闭窗口或离开页面后会清除。确认身份后重启控制台再继续。"
   ],
   [
@@ -922,8 +922,8 @@
     "展开或收起导航"
   ],
   [
-    "OC local console home",
-    "OC 本地控制台首页"
+    "OpenStor local console home",
+    "OpenStor 本地控制台首页"
   ],
   [
     "Storage browser",
@@ -962,8 +962,8 @@
     "会话已过期。"
   ],
   [
-    "Unable to reach the local OC console. Check that OC is still running.",
-    "无法连接本机 OC 控制台，请确认进程仍在运行。"
+    "Unable to reach the local OpenStor CLI console. Check that OpenStor CLI is still running.",
+    "无法连接本机 OpenStor Console，请确认进程仍在运行。"
   ],
   [
     "The local console returned an unexpected response. Try refreshing.",
@@ -1090,12 +1090,12 @@
     "删除计划固定下列对象路径，执行时删除这些路径的当前对象版本。 A same-key replacement made after planning may also be deleted. New keys outside this list are not included."
   ],
   [
-    "Your local session has changed. Enter the login code from your OC terminal to reconnect.",
-    "本机会话已变化，请输入 OC 终端中的登录码重新连接。"
+    "Your local session has changed. Enter the login code from your OpenStor CLI terminal to reconnect.",
+    "本机会话已变化，请输入 OpenStor CLI 终端中的登录码重新连接。"
   ],
   [
-    "Your session has expired. Enter the login code from your OC terminal to reconnect.",
-    "会话已过期，请输入 OC 终端中的登录码重新连接。"
+    "Your session has expired. Enter the login code from your OpenStor CLI terminal to reconnect.",
+    "会话已过期，请输入 OpenStor CLI 终端中的登录码重新连接。"
   ],
   [
     "The local console returned an invalid session.",
@@ -1106,8 +1106,8 @@
     "只读浏览。"
   ],
   [
-    "Writes enabled by the local OC process.",
-    "本机 OC 进程已启用写入。"
+    "Writes enabled by the local OpenStor CLI process.",
+    "本机 OpenStor CLI 进程已启用写入。"
   ],
   [
     "No permission summary is available for this bucket. Browsing remains available.",
@@ -1178,8 +1178,8 @@
     "你没有列出此位置的权限，请尝试允许访问的前缀。"
   ],
   [
-    "Check the local OC process and try again.",
-    "请检查本机 OC 进程后重试。"
+    "Check the local OpenStor CLI process and try again.",
+    "请检查本机 OpenStor CLI 进程后重试。"
   ],
   [
     "Loading buckets…",
@@ -1202,8 +1202,8 @@
     "存储桶不可用"
   ],
   [
-    "Use Refresh to retry the bucket list. OC uses the identity configured for this alias.",
-    "点击刷新重试桶列表，OC 使用此别名配置的身份。"
+    "Use Refresh to retry the bucket list. OpenStor CLI uses the identity configured for this alias.",
+    "点击刷新重试桶列表，OpenStor CLI 使用此别名配置的身份。"
   ],
   [
     "Permission summary unavailable.",
@@ -1270,16 +1270,16 @@
     "文件已发送 · 等待存储结果"
   ],
   [
-    "Sending file to OC",
-    "正在向 OC 发送文件"
+    "Sending file to OpenStor CLI",
+    "正在向 OpenStor CLI 发送文件"
   ],
   [
     "Unknown status",
     "未知状态"
   ],
   [
-    "File transfer from browser to OC; storage completion is shown separately",
-    "文件从浏览器传输至 OC，存储完成状态单独显示"
+    "File transfer from browser to OpenStor CLI; storage completion is shown separately",
+    "文件从浏览器传输至 OpenStor CLI，存储完成状态单独显示"
   ],
   [
     "Replacement allowed",
@@ -1554,8 +1554,8 @@
     "存储服务不允许此身份轮换密钥。"
   ],
   [
-    "Secret rotation changes only this IAM user's secret and preserves its account status. OC does not write the new secret to your alias file.",
-    "轮换仅修改此 IAM 用户密钥，保留账户状态。OC 不将新密钥写入别名文件。"
+    "Secret rotation changes only this IAM user's secret and preserves its account status. OpenStor CLI does not write the new secret to your alias file.",
+    "轮换仅修改此 IAM 用户密钥，保留账户状态。OpenStor CLI 不将新密钥写入别名文件。"
   ],
   [
     "Account information is unavailable. Bucket browsing remains independent; secret rotation is disabled.",
@@ -1566,11 +1566,11 @@
     "无法刷新当前身份信息，密钥轮换已禁用。"
   ],
   [
-    "The storage server confirmed secret rotation. All local sessions have ended. Update this alias's secret in your terminal and restart OC console.",
-    "存储服务已确认密钥轮换，所有会话已结束。请在终端更新别名密钥并重启 OC 控制台。"
+    "The storage server confirmed secret rotation. All local sessions have ended. Update this alias's secret in your terminal and restart openstor-console.",
+    "存储服务已确认密钥轮换，所有会话已结束。请在终端更新别名密钥并重启 openstor-console。"
   ],
   [
-    "The secret rotation outcome is unknown. This console has stopped using the old identity. Verify which secret works in your terminal, update the alias, and restart OC console. Do not repeat this request automatically.",
+    "The secret rotation outcome is unknown. This console has stopped using the old identity. Verify which secret works in your terminal, update the alias, and restart openstor-console. Do not repeat this request automatically.",
     "密钥轮换结果未知，控制台已停止使用旧身份。请在终端确认有效密钥、更新别名并重启。请勿自动重复请求。"
   ],
   [
@@ -1586,8 +1586,8 @@
     "轮换前请停止传输及删除，任务结束后重新输入新密钥。"
   ],
   [
-    "Enter an exact known bucket name, even if listing buckets is not allowed. Only an empty bucket can be deleted. Objects, historical versions, and delete markers must be removed separately. OC never empties the bucket automatically.",
-    "可直接输入已知桶名。仅能删除空桶；对象、历史版本和删除标记需单独移除，OC 不自动清空桶。"
+    "Enter an exact known bucket name, even if listing buckets is not allowed. Only an empty bucket can be deleted. Objects, historical versions, and delete markers must be removed separately. OpenStor CLI never empties the bucket automatically.",
+    "可直接输入已知桶名。仅能删除空桶；对象、历史版本和删除标记需单独移除，OpenStor CLI 不自动清空桶。"
   ],
   [
     "A new bucket starts private. Use 3–63 lowercase letters, digits, dots, or hyphens; begin and end with a letter or digit.",
@@ -1878,8 +1878,8 @@
     "修改结果未确认，重试前请检查存储。"
   ],
   [
-    "The current credentials changed. Update the alias in your terminal and restart OC console before continuing.",
-    "当前凭据已变化，请在终端更新别名并重启 OC 控制台。"
+    "The current credentials changed. Update the alias in your terminal and restart openstor-console before continuing.",
+    "当前凭据已变化，请在终端更新别名并重启 openstor-console。"
   ],
   [
     "Change confirmed by storage.",
@@ -1890,8 +1890,8 @@
     "修改已确认，再次修改前请读取当前绑定。"
   ],
   [
-    "The credential change outcome is unconfirmed. Verify which secret works, update the alias, and restart OC console. This action will not be repeated.",
-    "凭据修改结果未确认。请确认有效密钥、更新别名并重启 OC 控制台，此操作不会重复。"
+    "The credential change outcome is unconfirmed. Verify which secret works, update the alias, and restart openstor-console. This action will not be repeated.",
+    "凭据修改结果未确认。请确认有效密钥、更新别名并重启 openstor-console，此操作不会重复。"
   ],
   [
     "Read current bindings before another change. Your policy draft is preserved; no conflicting change is retried automatically.",
@@ -1922,8 +1922,8 @@
     "隐藏密钥"
   ],
   [
-    "You are logged out. Use the code from your OC terminal to reconnect.",
-    "已退出登录，请使用 OC 终端中的登录码重新连接。"
+    "You are logged out. Use the code from your OpenStor CLI terminal to reconnect.",
+    "已退出登录，请使用 OpenStor CLI 终端中的登录码重新连接。"
   ],
   [
     "Choose a file and enter an exact bucket and full object key.",
@@ -1962,8 +1962,8 @@
     "只读浏览。下载由浏览器管理，下载错误在新标签页显示。"
   ],
   [
-    "Writes enabled by the local OC process. Downloads use your browser’s download manager. Download errors open in a separate tab.",
-    "本机 OC 进程已开启写入。下载由浏览器管理，下载错误在新标签页显示。"
+    "Writes enabled by the local OpenStor CLI process. Downloads use your browser’s download manager. Download errors open in a separate tab.",
+    "本机 OpenStor CLI 进程已开启写入。下载由浏览器管理，下载错误在新标签页显示。"
   ]
 ];
  const english = new Map(pairs.map(([en,zh]) => [zh,en]));
@@ -2050,13 +2050,13 @@
  }
  function setLanguage(value) {
    if (value !== "en" && value !== "zh") return;
-   language = value; document.title = document.body?.dataset?.authMode === "native" ? (value === "zh" ? "OC · 存储控制台" : "OC · Storage console") : (value === "zh" ? "OC · 本地控制台" : "OC · Local console"); document.documentElement.lang = value === "zh" ? "zh-CN" : "en";
+   language = value; document.title = document.body?.dataset?.authMode === "native" ? (value === "zh" ? "OpenStor · 存储控制台" : "OpenStor · Storage console") : (value === "zh" ? "OpenStor · 本地控制台" : "OpenStor · Local console"); document.documentElement.lang = value === "zh" ? "zh-CN" : "en";
    const select = document.getElementById("console-language"); if(select) select.value = value;
    refresh();
  }
  window.OCI18n = {setLanguage,translate,refresh,language:()=>language};
  const select = document.getElementById("console-language");
- if (select) select.addEventListener("change", () => {setLanguage(select.value);window.dispatchEvent(new CustomEvent("oc-language-change",{detail:language}));});
+ if (select) select.addEventListener("change", () => {setLanguage(select.value);window.dispatchEvent(new CustomEvent("openstor-language-change",{detail:language}));});
  setLanguage(language);
  if (typeof MutationObserver !== "undefined") {
    new MutationObserver(() => refresh()).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["placeholder","aria-label","title"]});

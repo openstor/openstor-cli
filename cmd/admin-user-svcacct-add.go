@@ -21,11 +21,11 @@ import (
 	"os"
 	"strings"
 
-	json "github.com/soulteary/mc/pkg/colorjson"
-	"github.com/soulteary/mc/pkg/probe"
-	"github.com/soulteary/otterio/pkg/console"
-	iampolicy "github.com/soulteary/otterio/pkg/iam/policy"
-	"github.com/soulteary/otterio/pkg/madmin"
+	json "github.com/openstor/openstor-cli/pkg/colorjson"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor/pkg/console"
+	iampolicy "github.com/openstor/openstor/pkg/iam/policy"
+	"github.com/openstor/openstor/pkg/madmin"
 	"github.com/urfave/cli/v3"
 )
 
@@ -58,13 +58,13 @@ USAGE:
   {{.FullName}} ALIAS ACCOUNT
 
 ACCOUNT:
-  An account could be a regular OtterIO user, STS ou LDAP user.
+  An account can be a native IAM, STS, or service account user.
 
 FLAGS:
   {{range .VisibleFlags}}{{.}}
   {{end}}
 EXAMPLES:
-  1. Add a new service account for user 'foobar' to OtterIO server.
+  1. Add a new service account for user 'foobar' to OpenStor server.
      {{Prompt}} {{.FullName}} store foobar
 `,
 }

@@ -20,7 +20,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/soulteary/otterio-sdk/v7/pkg/encrypt"
+	"github.com/openstor/openstor-sdk/v8/pkg/encrypt"
 )
 
 func TestParseEncryptionKeys(t *testing.T) {

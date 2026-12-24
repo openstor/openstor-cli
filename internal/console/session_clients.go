@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/soulteary/mc/internal/consoleapi"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
 )
 
 // backendLifetime prevents revocation from closing the transport while an HTTP

@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/soulteary/mc/internal/consoleapi"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
 )
 
 func TestGroupMutationSingleDispatchSignedConditionsAndExactImpact(t *testing.T) {
@@ -22,13 +22,13 @@ func TestGroupMutationSingleDispatchSignedConditionsAndExactImpact(t *testing.T)
 			relation := consoleapi.IAMRelationships{Kind: "group", Target: "team", State: "known", CoupledGroups: true, Revision: strings.Repeat("a", 64), ExpiresAt: time.Now().Add(20 * time.Second), AffectedAccessKeys: []string{"member", "child"}}
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				writes.Add(1)
-				if r.Method != "PUT" || r.URL.Path != "/otterio/admin/v3/iam-relationship-groups" || r.URL.Query().Get("kind") != "group" || r.URL.Query().Get("target") != "team" {
+				if r.Method != "PUT" || r.URL.Path != "/openstor/admin/v3/iam-relationship-groups" || r.URL.Query().Get("kind") != "group" || r.URL.Query().Get("target") != "team" {
 					t.Error("wrong group protocol")
 				}
-				if r.Header.Get("X-Otterio-IAM-Impact-If-Match") != relation.Revision {
+				if r.Header.Get("X-OpenStor-IAM-Impact-If-Match") != relation.Revision {
 					t.Error("wrong graph condition")
 				}
-				for _, header := range []string{"x-otterio-iam-impact-if-match", "x-otterio-iam-impact-expires"} {
+				for _, header := range []string{"x-openstor-iam-impact-if-match", "x-openstor-iam-impact-expires"} {
 					if !strings.Contains(r.Header.Get("Authorization"), header) {
 						t.Error("unsigned graph condition")
 					}
@@ -58,8 +58,8 @@ func TestGroupMutationSingleDispatchSignedConditionsAndExactImpact(t *testing.T)
 				case "missing-capability":
 					impact.CoupledGroups = false
 				}
-				w.Header().Set("X-Otterio-IAM-Relationships", "v1")
-				w.Header().Set("X-Otterio-IAM-Impact-Revision", impact.Revision)
+				w.Header().Set("X-OpenStor-IAM-Relationships", "v1")
+				w.Header().Set("X-OpenStor-IAM-Impact-Revision", impact.Revision)
 				json.NewEncoder(w).Encode(consoleapi.IAMGroupMutationResult{Outcome: "confirmed", Group: group, Impact: impact})
 			}))
 			defer server.Close()

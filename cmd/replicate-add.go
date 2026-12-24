@@ -23,10 +23,10 @@ import (
 	"strings"
 
 	"github.com/fatih/color"
-	json "github.com/soulteary/mc/pkg/colorjson"
-	"github.com/soulteary/mc/pkg/probe"
-	"github.com/soulteary/otterio-sdk/v7/pkg/replication"
-	"github.com/soulteary/otterio/pkg/console"
+	json "github.com/openstor/openstor-cli/pkg/colorjson"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor-sdk/v8/pkg/replication"
+	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -86,7 +86,7 @@ EXAMPLES:
     "key1=value1, key2=value2" to destbucket, including delete markers and versioned deletes.
     {{Prompt}} {{.FullName}} store/mybucket/prefix --tags "key1=value1&key2=value2" \
          --storage-class "STANDARD" \
-         --arn 'arn:minio:replication::c5be6b16-769d-432a-9ef1-4567081f3566:destbucket' \
+         --arn 'arn:openstor:replication::c5be6b16-769d-432a-9ef1-4567081f3566:destbucket' \
          --priority 1 \
          --remote-bucket "destbucket"
          --replicate "delete,delete-marker"
@@ -94,7 +94,7 @@ EXAMPLES:
  2. Add replication configuration rule with Disabled status on bucket "mybucket" for alias "store".
     {{Prompt}} {{.FullName}} store/mybucket/prefix --tags "key1=value1&key2=value2" \
         --storage-class "STANDARD" --disable \
-        --arn 'arn:minio:replica::c5be6b16-769d-432a-9ef1-4567081f3566:destbucket' \
+        --arn 'arn:openstor:replica::c5be6b16-769d-432a-9ef1-4567081f3566:destbucket' \
         --priority 1 \
         --remote-bucket "destbucket"
 `,

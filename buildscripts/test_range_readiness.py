@@ -27,7 +27,7 @@ def reply(offline=False):
     result.__exit__ = Mock(return_value=False)
     result.status = 200
     result.headers = Message()
-    if offline: result.headers['X-OtterIO-Server-Status'] = 'offline'
+    if offline: result.headers['X-OpenStor-Server-Status'] = 'offline'
     return result
 
 
@@ -46,7 +46,7 @@ class ReadinessTests(unittest.TestCase):
         request = self.run_wait([unavailable, reply(offline=True), reply()])
         self.assertEqual(request.call_count, 3)
         for call in request.call_args_list:
-            self.assertEqual(call.args, ('https://127.0.0.1:12345/otterio/health/cluster',))
+            self.assertEqual(call.args, ('https://127.0.0.1:12345/openstor/health/cluster',))
             self.assertEqual(call.kwargs['context'], 'independent-ca')
             self.assertGreater(call.kwargs['timeout'], 0)
             self.assertLessEqual(call.kwargs['timeout'], 0.3)
@@ -88,8 +88,8 @@ class ReadinessTests(unittest.TestCase):
             def do_GET(self):
                 live = self.path.endswith('/ready')
                 self.send_response(200 if live or ready.is_set() else 503)
-                if not ready.is_set(): self.send_header('X-OtterIO-Server-Status', 'offline')
-                if ready.is_set(): self.send_header('X-OtterIO-Write-Quorum', '3')
+                if not ready.is_set(): self.send_header('X-OpenStor-Server-Status', 'offline')
+                if ready.is_set(): self.send_header('X-OpenStor-Write-Quorum', '3')
                 self.end_headers()
             def do_PUT(self):
                 writes.append(ready.is_set())
@@ -100,9 +100,9 @@ class ReadinessTests(unittest.TestCase):
         thread.start()
         endpoint = 'http://127.0.0.1:' + str(server.server_port)
         try:
-            with fixture.local_urlopen(endpoint + '/otterio/health/ready', timeout=1) as live:
+            with fixture.local_urlopen(endpoint + '/openstor/health/ready', timeout=1) as live:
                 self.assertEqual(live.status, 200)
-                self.assertEqual(live.headers['X-OtterIO-Server-Status'], 'offline')
+                self.assertEqual(live.headers['X-OpenStor-Server-Status'], 'offline')
             with self.assertRaises(urllib.error.HTTPError) as failed_write:
                 fixture.local_urlopen(urllib.request.Request(endpoint + '/range-fixture', method='PUT'), timeout=1)
             failed_write.exception.close()

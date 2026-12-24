@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/soulteary/mc/internal/consoleapi"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
 )
 
 func (s *Server) isIAMRoute(path string) bool {
@@ -50,7 +50,7 @@ func (s *Server) serveIAM(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		if sess.runtime.writer == nil {
-			writeError(w, 403, "writes_disabled", "Restart OC with writes explicitly enabled to manage IAM.")
+			writeError(w, 403, "writes_disabled", "Restart openstor-console with writes explicitly enabled to manage IAM.")
 			return
 		}
 	}
@@ -206,7 +206,7 @@ func (s *Server) iamAction(w http.ResponseWriter, r *http.Request, sess *session
 			Code            string `json:"code"`
 			Message         string `json:"message"`
 			RestartRequired bool   `json:"restartRequired"`
-		}{"outcome_unknown", "The IAM change may have completed. Verify it with an administrative client, then restart OC before continuing.", true})
+		}{"outcome_unknown", "The IAM change may have completed. Verify it with an administrative client, then restart openstor-console before continuing.", true})
 		return
 	}
 	if s.nativeLogin != nil && (result.RestartRequired || result.Outcome != "confirmed") {

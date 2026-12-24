@@ -43,8 +43,10 @@ func TestValidHostURL(t *testing.T) {
 }
 
 func TestIsValidAPI(t *testing.T) {
-	equalAssert(isValidAPI("s3V2"), true, t)
-	equalAssert(isValidAPI("S3v2"), true, t)
+	equalAssert(isValidAPI("S3v4"), true, t)
+	equalAssert(isValidAPI("s3V2"), false, t)
+	equalAssert(isValidAPI("S3v2"), false, t)
+	equalAssert(isValidAPI("s3v4"), true, t)
 	equalAssert(isValidAPI("s3"), false, t)
 }
 

@@ -31,26 +31,23 @@ import (
 	"net/url"
 	"os"
 	"path"
-	"path/filepath"
 	"regexp"
 	"strings"
 	"sync"
 	"time"
 
-	"github.com/soulteary/mc/pkg/httptracer"
-	"github.com/soulteary/mc/pkg/probe"
-	minio "github.com/soulteary/otterio-sdk/v7"
-	"github.com/soulteary/otterio-sdk/v7/pkg/credentials"
-	"github.com/soulteary/otterio-sdk/v7/pkg/encrypt"
-	"github.com/soulteary/otterio-sdk/v7/pkg/lifecycle"
-	"github.com/soulteary/otterio-sdk/v7/pkg/notification"
-	"github.com/soulteary/otterio-sdk/v7/pkg/policy"
-	"github.com/soulteary/otterio-sdk/v7/pkg/replication"
-	"github.com/soulteary/otterio-sdk/v7/pkg/sse"
+	"github.com/openstor/openstor-cli/pkg/httptracer"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	minio "github.com/openstor/openstor-sdk/v8"
+	"github.com/openstor/openstor-sdk/v8/pkg/credentials"
+	"github.com/openstor/openstor-sdk/v8/pkg/lifecycle"
+	"github.com/openstor/openstor-sdk/v8/pkg/notification"
+	"github.com/openstor/openstor-sdk/v8/pkg/policy"
+	"github.com/openstor/openstor-sdk/v8/pkg/replication"
+	"github.com/openstor/openstor-sdk/v8/pkg/sse"
 
-	"github.com/soulteary/otterio-sdk/v7/pkg/s3utils"
-	"github.com/soulteary/otterio-sdk/v7/pkg/tags"
-	"github.com/soulteary/otterio/pkg/mimedb"
+	"github.com/openstor/openstor-sdk/v8/pkg/s3utils"
+	"github.com/openstor/openstor-sdk/v8/pkg/tags"
 )
 
 // S3Client construct
@@ -131,7 +128,7 @@ func newFactory() func(config *Config) (Client, *probe.Error) {
 				hostName = googleHostName
 			}
 		}
-		region := clientEnv("MC_REGION")
+		region := clientEnv("OPENSTOR_CLI_REGION")
 		roots := globalRootCAs
 		key := s3ClientKey{
 			Host: hostName, AccessKey: config.AccessKey, SecretKey: config.SecretKey,
@@ -150,10 +147,6 @@ func newFactory() func(config *Config) (Client, *probe.Error) {
 		if api, found = clientCache[key]; !found {
 			// if Signature version '4' use NewV4 directly.
 			creds := credentials.NewStaticV4(config.AccessKey, config.SecretKey, config.SessionToken)
-			// if Signature version '2' use NewV2 directly.
-			if strings.ToUpper(config.Signature) == "S3V2" {
-				creds = credentials.NewStaticV2(config.AccessKey, config.SecretKey, "")
-			}
 
 			var transport http.RoundTripper
 
@@ -205,11 +198,7 @@ func newFactory() func(config *Config) (Client, *probe.Error) {
 			}
 
 			if config.Debug {
-				if strings.EqualFold(config.Signature, "S3v4") {
-					transport = httptracer.GetNewTraceTransport(newTraceV4(), transport)
-				} else if strings.EqualFold(config.Signature, "S3v2") {
-					transport = httptracer.GetNewTraceTransport(newTraceV2(), transport)
-				}
+				transport = httptracer.GetNewTraceTransport(newTraceV4(), transport)
 			}
 
 			// Not found. Instantiate a new MinIO
@@ -482,177 +471,6 @@ func (c *S3Client) ListNotificationConfigs(ctx context.Context, arn string) ([]N
 	}
 
 	return configs, nil
-}
-
-// Supported content types
-var supportedContentTypes = []string{
-	"csv",
-	"json",
-	"gzip",
-	"bzip2",
-}
-
-// set the SelectObjectOutputSerialization struct using options passed in by client. If unspecified,
-// default S3 API specified defaults
-func selectObjectOutputOpts(selOpts SelectObjectOpts, i minio.SelectObjectInputSerialization) minio.SelectObjectOutputSerialization {
-	var isOK bool
-	var recDelim, fldDelim, quoteChar, quoteEscChar, qf string
-
-	o := minio.SelectObjectOutputSerialization{}
-	if _, ok := selOpts.OutputSerOpts["json"]; ok {
-		jo := minio.JSONOutputOptions{}
-		if recDelim, isOK = selOpts.OutputSerOpts["json"][recordDelimiterType]; !isOK {
-			recDelim = "\n"
-		}
-		jo.SetRecordDelimiter(recDelim)
-		o.JSON = &jo
-	}
-	if _, ok := selOpts.OutputSerOpts["csv"]; ok {
-		ocsv := minio.CSVOutputOptions{}
-		if recDelim, isOK = selOpts.OutputSerOpts["csv"][recordDelimiterType]; !isOK {
-			recDelim = defaultRecordDelimiter
-		}
-		ocsv.SetRecordDelimiter(recDelim)
-		if fldDelim, isOK = selOpts.OutputSerOpts["csv"][fieldDelimiterType]; !isOK {
-			fldDelim = defaultFieldDelimiter
-		}
-		ocsv.SetFieldDelimiter(fldDelim)
-		if quoteChar, isOK = selOpts.OutputSerOpts["csv"][quoteCharacterType]; isOK {
-			ocsv.SetQuoteCharacter(quoteChar)
-		}
-		if quoteEscChar, isOK = selOpts.OutputSerOpts["csv"][quoteEscapeCharacterType]; isOK {
-			ocsv.SetQuoteEscapeCharacter(quoteEscChar)
-		}
-		if qf, isOK = selOpts.OutputSerOpts["csv"][quoteFieldsType]; isOK {
-			ocsv.SetQuoteFields(minio.CSVQuoteFields(qf))
-		}
-		o.CSV = &ocsv
-	}
-	// default to CSV output if options left unspecified
-	if o.CSV == nil && o.JSON == nil {
-		if i.JSON != nil {
-			j := minio.JSONOutputOptions{}
-			j.SetRecordDelimiter("\n")
-			o.JSON = &j
-		} else {
-			ocsv := minio.CSVOutputOptions{}
-			ocsv.SetRecordDelimiter(defaultRecordDelimiter)
-			ocsv.SetFieldDelimiter(defaultFieldDelimiter)
-			o.CSV = &ocsv
-		}
-	}
-	return o
-}
-
-func trimCompressionFileExts(name string) string {
-	return strings.TrimSuffix(strings.TrimSuffix(strings.TrimSuffix(name, ".gz"), ".bz"), ".bz2")
-}
-
-// set the SelectObjectInputSerialization struct using options passed in by client. If unspecified,
-// default S3 API specified defaults
-func selectObjectInputOpts(selOpts SelectObjectOpts, object string) minio.SelectObjectInputSerialization {
-	var isOK bool
-	var recDelim, fldDelim, quoteChar, quoteEscChar, fileHeader, commentChar, typ string
-
-	i := minio.SelectObjectInputSerialization{}
-	if _, ok := selOpts.InputSerOpts["parquet"]; ok {
-		iparquet := minio.ParquetInputOptions{}
-		i.Parquet = &iparquet
-	}
-	if _, ok := selOpts.InputSerOpts["json"]; ok {
-		j := minio.JSONInputOptions{}
-		if typ = selOpts.InputSerOpts["json"][typeJSONType]; typ != "" {
-			j.SetType(minio.JSONType(typ))
-		}
-		i.JSON = &j
-	}
-	if _, ok := selOpts.InputSerOpts["csv"]; ok {
-		icsv := minio.CSVInputOptions{}
-		icsv.SetRecordDelimiter(defaultRecordDelimiter)
-		if recDelim, isOK = selOpts.InputSerOpts["csv"][recordDelimiterType]; isOK {
-			icsv.SetRecordDelimiter(recDelim)
-		}
-		if fldDelim, isOK = selOpts.InputSerOpts["csv"][fieldDelimiterType]; isOK {
-			icsv.SetFieldDelimiter(fldDelim)
-		}
-		if quoteChar, isOK = selOpts.InputSerOpts["csv"][quoteCharacterType]; isOK {
-			icsv.SetQuoteCharacter(quoteChar)
-		}
-		if quoteEscChar, isOK = selOpts.InputSerOpts["csv"][quoteEscapeCharacterType]; isOK {
-			icsv.SetQuoteEscapeCharacter(quoteEscChar)
-		}
-		if fileHeader, isOK = selOpts.InputSerOpts["csv"][fileHeaderType]; isOK {
-			icsv.SetFileHeaderInfo(minio.CSVFileHeaderInfo(fileHeader))
-		}
-		if commentChar, isOK = selOpts.InputSerOpts["csv"][commentCharType]; isOK {
-			icsv.SetComments(commentChar)
-		}
-		i.CSV = &icsv
-	}
-	if i.CSV == nil && i.JSON == nil && i.Parquet == nil {
-		ext := filepath.Ext(trimCompressionFileExts(object))
-		if strings.Contains(ext, "csv") {
-			icsv := minio.CSVInputOptions{}
-			icsv.SetRecordDelimiter(defaultRecordDelimiter)
-			icsv.SetFieldDelimiter(defaultFieldDelimiter)
-			icsv.SetFileHeaderInfo(minio.CSVFileHeaderInfoUse)
-			i.CSV = &icsv
-		}
-		if strings.Contains(ext, "parquet") || strings.Contains(object, ".parquet") {
-			iparquet := minio.ParquetInputOptions{}
-			i.Parquet = &iparquet
-		}
-		if strings.Contains(ext, "json") {
-			ijson := minio.JSONInputOptions{}
-			ijson.SetType(minio.JSONLinesType)
-			i.JSON = &ijson
-		}
-	}
-	if i.CompressionType == "" {
-		i.CompressionType = selectCompressionType(selOpts, object)
-	}
-	return i
-}
-
-// get client specified compression type or default compression type from file extension
-func selectCompressionType(selOpts SelectObjectOpts, object string) minio.SelectCompressionType {
-	ext := filepath.Ext(object)
-	contentType := mimedb.TypeByExtension(ext)
-
-	if selOpts.CompressionType != "" {
-		return selOpts.CompressionType
-	}
-	if strings.Contains(ext, "parquet") || strings.Contains(object, ".parquet") {
-		return minio.SelectCompressionNONE
-	}
-	if contentType != "" {
-		if strings.Contains(contentType, "gzip") {
-			return minio.SelectCompressionGZIP
-		} else if strings.Contains(contentType, "bzip") {
-			return minio.SelectCompressionBZIP
-		}
-	}
-	return minio.SelectCompressionNONE
-}
-
-// Select - select object content wrapper.
-func (c *S3Client) Select(ctx context.Context, expression string, sse encrypt.ServerSide, selOpts SelectObjectOpts) (io.ReadCloser, *probe.Error) {
-	opts := minio.SelectObjectOptions{
-		Expression:     expression,
-		ExpressionType: minio.QueryExpressionTypeSQL,
-		// Set any encryption headers
-		ServerSideEncryption: sse,
-	}
-
-	bucket, object := c.url2BucketAndObject()
-
-	opts.InputSerialization = selectObjectInputOpts(selOpts, object)
-	opts.OutputSerialization = selectObjectOutputOpts(selOpts, opts.InputSerialization)
-	reader, e := c.api.SelectObjectContent(ctx, bucket, object, opts)
-	if e != nil {
-		return nil, probe.NewError(e)
-	}
-	return reader, nil
 }
 
 func (c *S3Client) notificationToEventsInfo(ninfo notification.Info) []EventInfo {
@@ -1391,7 +1209,7 @@ func (c *S3Client) listObjectWrapper(ctx context.Context, bucket, object string,
 
 	if isGoogle(c.targetURL.Host) {
 		// Google Cloud S3 layer doesn't implement ListObjectsV2 implementation
-		// https://github.com/soulteary/mc/issues/3073
+		// https://github.com/openstor/openstor-cli/issues/3073
 		return c.api.ListObjects(ctx, bucket, minio.ListObjectsOptions{Prefix: object, Recursive: isRecursive, UseV1: true, MaxKeys: maxKeys})
 	}
 	return c.api.ListObjects(ctx, bucket, minio.ListObjectsOptions{Prefix: object, Recursive: isRecursive, WithMetadata: metadata, MaxKeys: maxKeys})
@@ -2514,43 +2332,35 @@ func (c *S3Client) GetReplicationMetrics(ctx context.Context) (replication.Metri
 	return metrics, nil
 }
 
-// GetEncryption - gets bucket encryption info.
-func (c *S3Client) GetEncryption(ctx context.Context) (algorithm, keyID string, err *probe.Error) {
+// GetEncryption gets bucket encryption info.
+func (c *S3Client) GetEncryption(ctx context.Context) (algorithm string, err *probe.Error) {
 	bucket, _ := c.url2BucketAndObject()
 	if bucket == "" {
-		return "", "", probe.NewError(BucketNameEmpty{})
+		return "", probe.NewError(BucketNameEmpty{})
 	}
-
 	config, e := c.api.GetBucketEncryption(ctx, bucket)
 	if e != nil {
-		return "", "", probe.NewError(e)
+		return "", probe.NewError(e)
 	}
 	for _, rule := range config.Rules {
 		algorithm = rule.Apply.SSEAlgorithm
-		if rule.Apply.KmsMasterKeyID != "" {
-			keyID = rule.Apply.KmsMasterKeyID
+		if algorithm != "" {
 			break
 		}
 	}
-	return algorithm, keyID, nil
+	return algorithm, nil
 }
 
-// SetEncryption - Set encryption configuration on a bucket
-func (c *S3Client) SetEncryption(ctx context.Context, encType string, kmsKeyID string) *probe.Error {
+// SetEncryption sets bucket encryption configuration.
+func (c *S3Client) SetEncryption(ctx context.Context, encType string) *probe.Error {
 	bucket, _ := c.url2BucketAndObject()
 	if bucket == "" {
 		return probe.NewError(BucketNameEmpty{})
 	}
-	var config *sse.Configuration
-	switch strings.ToLower(encType) {
-	case "sse-kms":
-		config = sse.NewConfigurationSSEKMS(kmsKeyID)
-	case "sse-s3":
-		config = sse.NewConfigurationSSES3()
-	default:
+	if strings.ToLower(encType) != "sse-s3" {
 		return probe.NewError(fmt.Errorf("invalid encryption algorithm %s", encType))
 	}
-	if err := c.api.SetBucketEncryption(ctx, bucket, config); err != nil {
+	if err := c.api.SetBucketEncryption(ctx, bucket, sse.NewConfigurationSSES3()); err != nil {
 		return probe.NewError(err)
 	}
 	return nil
@@ -2603,9 +2413,8 @@ func (c *S3Client) GetBucketInfo(ctx context.Context) (BucketInfo, *probe.Error)
 			b.Replication.Enabled = true
 		}
 	}
-	if algo, keyID, err := c.GetEncryption(ctx); err == nil {
+	if algo, err := c.GetEncryption(ctx); err == nil {
 		b.Encryption.Algorithm = algo
-		b.Encryption.KeyID = keyID
 	}
 
 	if pType, policyStr, err := c.GetAccess(ctx); err == nil {

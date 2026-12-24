@@ -8,14 +8,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/soulteary/mc/pkg/probe"
-	"github.com/soulteary/otterio-sdk/v7/pkg/notification"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor-sdk/v8/pkg/notification"
 )
 
 func TestMirrorWatchFiltersUseSourceModificationTime(t *testing.T) {
-	previous := loadMcConfig
-	loadMcConfig = func() (*configV10, *probe.Error) { return newConfigV10(), nil }
-	defer func() { loadMcConfig = previous }()
+	previous := loadOpenStorCLIConfig
+	loadOpenStorCLIConfig = func() (*configV10, *probe.Error) { return newConfigV10(), nil }
+	defer func() { loadOpenStorCLIConfig = previous }()
 	for _, tc := range []struct {
 		name, olderThan, newerThan string
 		age                        time.Duration
@@ -56,9 +56,9 @@ func TestMirrorWatchFiltersUseSourceModificationTime(t *testing.T) {
 }
 
 func TestMirrorWatchExcludeMatchesScanPaths(t *testing.T) {
-	previous := loadMcConfig
-	loadMcConfig = func() (*configV10, *probe.Error) { return newConfigV10(), nil }
-	defer func() { loadMcConfig = previous }()
+	previous := loadOpenStorCLIConfig
+	loadOpenStorCLIConfig = func() (*configV10, *probe.Error) { return newConfigV10(), nil }
+	defer func() { loadOpenStorCLIConfig = previous }()
 	for _, tc := range []struct{ pattern, path string }{
 		{"file", "file"},
 		{filepath.Join("sub", "*"), filepath.Join("sub", "file")},
@@ -97,9 +97,9 @@ func (c mirrorWatchStatClient) Stat(context.Context, StatOptions) (*ClientConten
 }
 
 func TestMirrorWatchRemoteAgeUsesObjectStat(t *testing.T) {
-	previousConfig, previousFactory := loadMcConfig, S3New
-	defer func() { loadMcConfig, S3New = previousConfig, previousFactory }()
-	loadMcConfig = func() (*configV10, *probe.Error) {
+	previousConfig, previousFactory := loadOpenStorCLIConfig, S3New
+	defer func() { loadOpenStorCLIConfig, S3New = previousConfig, previousFactory }()
+	loadOpenStorCLIConfig = func() (*configV10, *probe.Error) {
 		return &configV10{Version: "10", Aliases: map[string]aliasConfigV10{
 			"mirrorage": {URL: "http://example.invalid:9000", API: "S3v4", Path: "on"},
 		}}, nil
@@ -137,9 +137,9 @@ func TestMirrorWatchRemoteAgeUsesObjectStat(t *testing.T) {
 }
 
 func TestMirrorFiltersBeforeContentVerification(t *testing.T) {
-	previous := loadMcConfig
-	loadMcConfig = func() (*configV10, *probe.Error) { return newConfigV10(), nil }
-	defer func() { loadMcConfig = previous }()
+	previous := loadOpenStorCLIConfig
+	loadOpenStorCLIConfig = func() (*configV10, *probe.Error) { return newConfigV10(), nil }
+	defer func() { loadOpenStorCLIConfig = previous }()
 	for _, kind := range []string{"older-than", "newer-than"} {
 		t.Run(kind, func(t *testing.T) {
 			source, target := t.TempDir(), t.TempDir()

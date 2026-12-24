@@ -8,19 +8,19 @@ import (
 )
 
 func TestConfigLoadCacheConcurrent(t *testing.T) {
-	previousDir := mcCustomConfigDir
+	previousDir := openStorCLIConfigDir
 	cfgMutex.Lock()
 	previousCache := cacheCfgV10
 	cacheCfgV10 = nil
 	cfgMutex.Unlock()
 	defer func() {
-		mcCustomConfigDir = previousDir
+		openStorCLIConfigDir = previousDir
 		cfgMutex.Lock()
 		cacheCfgV10 = previousCache
 		cfgMutex.Unlock()
 	}()
-	mcCustomConfigDir = t.TempDir()
-	if err := os.WriteFile(filepath.Join(mcCustomConfigDir, "config.json"), []byte(`{"version":"10","aliases":{}}`), 0600); err != nil {
+	openStorCLIConfigDir = t.TempDir()
+	if err := os.WriteFile(filepath.Join(openStorCLIConfigDir, "config.json"), []byte(`{"version":"10","aliases":{}}`), 0600); err != nil {
 		t.Fatal(err)
 	}
 	start := make(chan struct{})

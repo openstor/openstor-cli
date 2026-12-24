@@ -1,6 +1,6 @@
 //go:build ignore
 
-// Copyright (C) 2026 soulteary, https://github.com/soulteary/otterio
+// Copyright (C) 2026 soulteary, https://github.com/openstor/openstor
 // Licensed under the Apache License, Version 2.0.
 
 package main
@@ -16,15 +16,15 @@ import (
 	"strings"
 	"time"
 
-	"github.com/soulteary/otterio-sdk/v7"
-	"github.com/soulteary/otterio-sdk/v7/pkg/credentials"
+	"github.com/openstor/openstor-sdk/v8"
+	"github.com/openstor/openstor-sdk/v8/pkg/credentials"
 )
 
 // Run from the reviewed OC workflow checkout with its pinned SDK dependencies.
 // The server candidate supplies only executable bytes, never this probe's code.
 func main() {
 	if len(os.Args) != 2 {
-		fmt.Fprintln(os.Stderr, "usage: go run buildscripts/verify-s3-startup.go <otterio-binary>")
+		fmt.Fprintln(os.Stderr, "usage: go run buildscripts/verify-s3-startup.go <openstor-binary>")
 		os.Exit(1)
 	}
 	if err := verify(os.Args[1]); err != nil {
@@ -39,7 +39,7 @@ func verify(binary string) (err error) {
 	if err != nil {
 		return err
 	}
-	dir, err := os.MkdirTemp("", "otterio-startup-")
+	dir, err := os.MkdirTemp("", "openstor-startup-")
 	if err != nil {
 		return err
 	}
@@ -59,9 +59,9 @@ func verify(binary string) (err error) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
-	const accessKey, secretKey = "otterio-smoke-test", "otterio-smoke-test-secret"
+	const accessKey, secretKey = "openstor-smoke-test", "openstor-smoke-test-secret"
 	server := exec.CommandContext(ctx, binary, "server", "--address", endpoint, filepath.Join(dir, "data"))
-	server.Env = append(os.Environ(), "OTTERIO_ACCESS_KEY="+accessKey, "OTTERIO_SECRET_KEY="+secretKey, "OTTERIO_BROWSER=off")
+	server.Env = append(os.Environ(), "OPENSTOR_ACCESS_KEY="+accessKey, "OPENSTOR_SECRET_KEY="+secretKey, "OPENSTOR_BROWSER=off")
 	server.Stdout, server.Stderr = logFile, logFile
 	if err := server.Start(); err != nil {
 		return err
@@ -97,7 +97,7 @@ func verify(binary string) (err error) {
 		case <-ticker.C:
 		}
 	}
-	const bucket, object, payload = "startup-test", "object.txt", "OtterIO S3 startup test\n"
+	const bucket, object, payload = "startup-test", "object.txt", "OpenStor S3 startup test\n"
 	if err := client.MakeBucket(ctx, bucket, minio.MakeBucketOptions{}); err != nil {
 		return fmt.Errorf("create bucket: %w", err)
 	}

@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/soulteary/mc/internal/consoleapi"
-	"github.com/soulteary/otterio/pkg/madmin"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
+	"github.com/openstor/openstor/pkg/madmin"
 )
 
 func TestRelationshipServiceCreationSingleDispatchProtectedAck(t *testing.T) {
@@ -27,15 +27,15 @@ func TestRelationshipServiceCreationSingleDispatchProtectedAck(t *testing.T) {
 			}
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				writes.Add(1)
-				if r.Method != "PUT" || r.URL.Path != "/otterio/admin/v3/add-service-account" {
+				if r.Method != "PUT" || r.URL.Path != "/openstor/admin/v3/add-service-account" {
 					t.Error("wrong protected creation route")
 				}
-				for _, name := range []string{"x-otterio-iam-service-creation", "x-otterio-iam-impact-if-match", "x-otterio-iam-impact-expires"} {
+				for _, name := range []string{"x-openstor-iam-service-creation", "x-openstor-iam-impact-if-match", "x-openstor-iam-impact-expires"} {
 					if !strings.Contains(r.Header.Get("Authorization"), name) {
 						t.Error("unsigned creation condition", name)
 					}
 				}
-				if r.Header.Get(nativeServiceCreationHeader) != "v1" || r.Header.Get("X-Otterio-IAM-Impact-If-Match") != relation.Revision {
+				if r.Header.Get(nativeServiceCreationHeader) != "v1" || r.Header.Get("X-OpenStor-IAM-Impact-If-Match") != relation.Revision {
 					t.Error("missing creation condition")
 				}
 				decrypted, err := madmin.DecryptData(iamTestSecret, r.Body)
@@ -64,7 +64,7 @@ func TestRelationshipServiceCreationSingleDispatchProtectedAck(t *testing.T) {
 				}
 				if scenario == "denied" {
 					w.WriteHeader(403)
-					w.Write([]byte(`{"Code":"XOtterioIAMActionNotAllowed"}`))
+					w.Write([]byte(`{"Code":"XOpenStorIAMActionNotAllowed"}`))
 					return
 				}
 				if scenario != "missing-marker" {

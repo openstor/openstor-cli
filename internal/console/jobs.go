@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/soulteary/mc/internal/consoleapi"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
 )
 
 const maxPlanKeys = 1000
@@ -104,7 +104,7 @@ func (s *Server) serveJobs(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if sess.runtime.writer == nil {
-		writeError(w, 403, "writes_disabled", "Restart OC with writes explicitly enabled to use storage tasks.")
+		writeError(w, 403, "writes_disabled", "Restart openstor-console with writes explicitly enabled to use storage tasks.")
 		return
 	}
 	ctx, cancel := context.WithCancel(r.Context())
@@ -357,7 +357,7 @@ func (s *Server) uploadJob(w http.ResponseWriter, r *http.Request, sess *session
 	}
 	if s.closed || s.rotating || s.nativeRotating[sess.runtime.identity] || s.nativeUserChanging[sess.nativeUser] {
 		s.mu.Unlock()
-		writeError(w, 409, "credential_change_pending", "The account secret is being changed. Restart OC after the result.")
+		writeError(w, 409, "credential_change_pending", "The account secret is being changed. Restart openstor-console after the result.")
 		return
 	}
 	if r.ContentLength != j.info.Size {
@@ -576,7 +576,7 @@ func (s *Server) executeDeletion(w http.ResponseWriter, r *http.Request, sess *s
 	}
 	if s.closed || s.rotating || s.nativeRotating[sess.runtime.identity] || s.nativeUserChanging[sess.nativeUser] {
 		s.mu.Unlock()
-		writeError(w, 409, "credential_change_pending", "The account secret is being changed. Restart OC after the result.")
+		writeError(w, 409, "credential_change_pending", "The account secret is being changed. Restart openstor-console after the result.")
 		return
 	}
 	if args.ConfirmToken == "" || subtle.ConstantTimeCompare(digest[:], j.confirm[:]) != 1 {

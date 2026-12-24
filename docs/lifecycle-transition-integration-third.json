@@ -8,10 +8,10 @@
     "oc": {
       "sha256": "14df6a691a68e0bab7375d527a84f4317678cad2c7c6d4fb0ef88f16837b28f5"
     },
-    "oc-console": {
+    "openstor-console": {
       "sha256": "38bdbc52e203628e8f8788c823723665044bbb00a42cbb10ec74580d0a9d0462"
     },
-    "otterio": {
+    "openstor": {
       "sha256": "6cd0aeb75273d247d8f65e6ca45504af7da4a23d7bd59680d4e498de6c44bfff"
     }
   },

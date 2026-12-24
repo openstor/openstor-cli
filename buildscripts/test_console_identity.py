@@ -8,14 +8,14 @@ spec = importlib.util.spec_from_file_location('console_acceptance', Path(__file_
 acceptance = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(acceptance)
 SUPPORT = json.loads((Path(__file__).resolve().parents[1] / 'docs' / 'compatibility.json').read_text())
-SDK = SUPPORT['otterioSDK']
-SOURCE = SUPPORT['otterioSource']
+SDK = SUPPORT['openstorSDK']
+SOURCE = SUPPORT['openstorSource']
 
 
 def info():
-    return {'oc': {'Deps': [{'Path': 'github.com/soulteary/otterio', 'Version': SDK}]},
-            'oc-console': {'Deps': [{'Path': 'github.com/soulteary/otterio', 'Version': SDK}]},
-            'otterio': {'Settings': [{'Key': 'vcs.revision', 'Value': SOURCE},
+    return {'oc': {'Deps': [{'Path': 'github.com/openstor/openstor', 'Version': SDK}]},
+            'openstor-console': {'Deps': [{'Path': 'github.com/openstor/openstor', 'Version': SDK}]},
+            'openstor': {'Settings': [{'Key': 'vcs.revision', 'Value': SOURCE},
                                      {'Key': 'vcs.modified', 'Value': 'false'}]}}
 
 
@@ -35,7 +35,7 @@ class ConsoleBinaryIdentityTests(unittest.TestCase):
                 elif changed == 'replacement':
                     build['oc']['Deps'][0]['Replace'] = {'Path': '/tmp/local-source'}
                 else:
-                    build['otterio']['Settings'][0]['Value'] = '0' * 40
+                    build['openstor']['Settings'][0]['Value'] = '0' * 40
                 with self.assertRaises(ValueError):
                     acceptance.verify_binary_identity(build, SDK, SOURCE)
 
@@ -44,21 +44,21 @@ class ConsoleBinaryIdentityTests(unittest.TestCase):
             with self.subTest(changed=changed):
                 build = info()
                 if changed == 'wrong-sdk':
-                    build['oc-console']['Deps'][0]['Version'] = 'v0.0.0-old'
+                    build['openstor-console']['Deps'][0]['Version'] = 'v0.0.0-old'
                 elif changed == 'missing-sdk':
-                    build['oc-console']['Deps'] = []
+                    build['openstor-console']['Deps'] = []
                 else:
-                    build['oc-console']['Deps'][0]['Replace'] = {'Path': '/tmp/local-console-source'}
+                    build['openstor-console']['Deps'][0]['Replace'] = {'Path': '/tmp/local-console-source'}
                 with self.assertRaises(ValueError):
                     acceptance.verify_binary_identity(build, SDK, SOURCE)
 
     def test_archive_and_modified_source_are_explicit(self):
         archive = info()
-        archive['otterio']['Settings'] = []
+        archive['openstor']['Settings'] = []
         self.assertEqual(acceptance.verify_binary_identity(archive, SDK, SOURCE)['serverSource'],
                          'declared-module-source-without-binary-vcs')
         modified = info()
-        modified['otterio']['Settings'][1]['Value'] = 'true'
+        modified['openstor']['Settings'][1]['Value'] = 'true'
         self.assertEqual(acceptance.verify_binary_identity(modified, SDK, SOURCE)['serverSource'],
                          'verified-base-vcs-revision')
 

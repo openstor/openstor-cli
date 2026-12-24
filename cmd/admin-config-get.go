@@ -20,8 +20,8 @@ import (
 	"context"
 	"strings"
 
-	json "github.com/soulteary/mc/pkg/colorjson"
-	"github.com/soulteary/mc/pkg/probe"
+	json "github.com/openstor/openstor-cli/pkg/colorjson"
+	"github.com/openstor/openstor-cli/pkg/probe"
 	"github.com/urfave/cli/v3"
 )
 
@@ -42,15 +42,15 @@ FLAGS:
   {{range .VisibleFlags}}{{.}}
   {{end}}
 EXAMPLES:
-  1. Get the current region setting on OtterIO server.
+  1. Get the current region setting on OpenStor server.
      {{Prompt}} {{.FullName}} store/ region
      region name=us-east-1
 
-  2. Get the current notification settings for Webhook target on OtterIO server
+  2. Get the current notification settings for Webhook target on OpenStor server
      {{Prompt}} {{.FullName}} store/ notify_webhook
      notify_webhook endpoint="http://localhost:8080" auth_token= queue_limit=10000 queue_dir="/home/events"
 
-  3. Get the current compression settings on OtterIO server
+  3. Get the current compression settings on OpenStor server
      {{Prompt}} {{.FullName}} store/ compression
      compression extensions=".txt,.csv" mime_types="text/*"
 `,

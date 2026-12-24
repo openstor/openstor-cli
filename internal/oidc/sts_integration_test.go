@@ -19,18 +19,18 @@ import (
 	"testing"
 	"time"
 
-	minio "github.com/soulteary/otterio-sdk/v7"
-	"github.com/soulteary/otterio-sdk/v7/pkg/credentials"
+	minio "github.com/openstor/openstor-sdk/v8"
+	"github.com/openstor/openstor-sdk/v8/pkg/credentials"
 )
 
-// This opt-in test starts a disposable real OtterIO and a controlled TLS IdP.
+// This opt-in test starts a disposable real OpenStor and a controlled TLS IdP.
 // It is protocol acceptance, not console session or third-party IdP acceptance.
-func TestOtterIOSTSIntegration(t *testing.T) {
-	binary := os.Getenv("OC_OIDC_TEST_SERVER")
+func TestOpenStorSTSIntegration(t *testing.T) {
+	binary := os.Getenv("OPENSTOR_CLI_OIDC_TEST_SERVER")
 	if binary == "" {
-		t.Skip("set OC_OIDC_TEST_SERVER to a built OtterIO binary")
+		t.Skip("set OPENSTOR_CLI_OIDC_TEST_SERVER to a built OpenStor binary")
 	}
-	source := os.Getenv("OC_OIDC_TEST_SERVER_SOURCE")
+	source := os.Getenv("OPENSTOR_CLI_OIDC_TEST_SERVER_SOURCE")
 	if len(source) != 40 {
 		t.Fatal("supply the server's 40-character source commit for the evidence record")
 	}
@@ -70,11 +70,11 @@ func TestOtterIOSTSIntegration(t *testing.T) {
 	defer cancel()
 	command := exec.CommandContext(ctx, binary, "server", "--address", address, "--certs-dir", certs, filepath.Join(root, "data"))
 	for _, v := range os.Environ() {
-		if !strings.HasPrefix(v, "OTTERIO_") && !strings.HasPrefix(v, "MC_") && !strings.HasPrefix(v, "OC_") {
+		if !strings.HasPrefix(v, "OPENSTOR_") && !strings.HasPrefix(v, "OPENSTOR_CLI_") && !strings.HasPrefix(v, "OPENSTOR_CLI_") {
 			command.Env = append(command.Env, v)
 		}
 	}
-	command.Env = append(command.Env, "OTTERIO_ROOT_USER="+access, "OTTERIO_ROOT_PASSWORD="+secret, "OTTERIO_BROWSER=off", "NO_PROXY=*", "no_proxy=*", "OTTERIO_IDENTITY_OPENID_CONFIG_URL="+f.server.URL+"/.well-known/openid-configuration", "OTTERIO_IDENTITY_OPENID_CLIENT_ID=console")
+	command.Env = append(command.Env, "OPENSTOR_ROOT_USER="+access, "OPENSTOR_ROOT_PASSWORD="+secret, "OPENSTOR_BROWSER=off", "NO_PROXY=*", "no_proxy=*", "OPENSTOR_IDENTITY_OPENID_CONFIG_URL="+f.server.URL+"/.well-known/openid-configuration", "OPENSTOR_IDENTITY_OPENID_CLIENT_ID=console")
 	log, err := os.OpenFile(filepath.Join(root, "server.log"), os.O_CREATE|os.O_WRONLY, 0600)
 	if err != nil {
 		t.Fatal(err)
@@ -88,7 +88,7 @@ func TestOtterIOSTSIntegration(t *testing.T) {
 	defer func() { _ = command.Process.Kill(); _ = command.Wait() }()
 	endpoint := "https://" + address
 	for {
-		req, _ := http.NewRequestWithContext(ctx, http.MethodGet, endpoint+"/otterio/health/ready", nil)
+		req, _ := http.NewRequestWithContext(ctx, http.MethodGet, endpoint+"/openstor/health/ready", nil)
 		res, err := f.server.Client().Do(req)
 		if err == nil {
 			_ = res.Body.Close()
@@ -206,7 +206,7 @@ func TestOtterIOSTSIntegration(t *testing.T) {
 	if _, err := g.Refresh(ctx); err != nil {
 		t.Fatal("refresh with real STS", err)
 	}
-	t.Log("TLS controlled IdP + real OtterIO: allowed read, narrowed read denial, readonly write denial, same-subject refresh passed")
+	t.Log("TLS controlled IdP + real OpenStor: allowed read, narrowed read denial, readonly write denial, same-subject refresh passed")
 }
 
 // Reports only structural diagnostics, never raw response bodies or credentials.

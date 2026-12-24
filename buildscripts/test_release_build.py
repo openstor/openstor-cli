@@ -51,15 +51,15 @@ class ReleaseBuildTests(unittest.TestCase):
             sha = release.preflight.git(root, 'rev-parse', 'HEAD')
             self.assertEqual(manifest['source_commit'], sha)
             support = json.loads((ROOT / 'docs/compatibility.json').read_text())
-            self.assertEqual(manifest['otterio_sdk'], support['otterioSDK'])
+            self.assertEqual(manifest['openstor_sdk'], support['openstorSDK'])
             self.assertEqual(manifest['storage_sdk'], support['storageSDK'])
-            self.assertEqual(manifest['otterio_kits'], support['otterioKits'])
-            targets = support['crossCompileTargets']
+            self.assertEqual(manifest['openstor_kits'], support['openstorKits'])
+            targets = support['launchTargets']
             self.assertEqual([asset['target'] for asset in manifest['assets']], targets)
-            self.assertEqual(len(list(output.iterdir())), 13)
+            self.assertEqual(len(list(output.iterdir())), len(targets) + 2)
             for args, kwargs in calls:
                 flags = args[args.index('-ldflags') + 1]
-                if args[-1] == './cmd/oc-console':
+                if args[-1] == './cmd/openstor-console':
                     self.assertIn('main.version=' + TAG, flags)
                     continue
                 self.assertIn('cmd.ReleaseTag=' + TAG, flags)
@@ -79,9 +79,9 @@ class ReleaseBuildTests(unittest.TestCase):
                 for suffix, expected in [('licenses/notify-LICENSE', ROOT / 'internal/notify/LICENSE'), ('/LICENSE', ROOT / 'LICENSE')]:
                     found = [value for name, value in entries.items() if name.endswith(suffix)]
                     self.assertEqual(found, [expected.read_bytes()])
-                console = 'oc-console.exe' if asset['target'].startswith('windows/') else 'oc-console'
+                console = 'openstor-console.exe' if asset['target'].startswith('windows/') else 'openstor-console'
                 self.assertIn(b'release executable', [value for name, value in entries.items() if name.endswith('/' + console)])
-                executable = 'oc.exe' if asset['target'].startswith('windows/') else 'oc'
+                executable = 'openstor-cli.exe' if asset['target'].startswith('windows/') else 'openstor-cli'
                 self.assertIn(b'release executable', [value for name, value in entries.items() if name.endswith('/' + executable)])
             for line in (output / 'checksums.txt').read_text().splitlines():
                 digest, name = line.split('  ', 1)

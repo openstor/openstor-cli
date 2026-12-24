@@ -34,14 +34,14 @@ import (
 	"time"
 
 	"github.com/mattn/go-ieproxy"
-	minio "github.com/soulteary/otterio-sdk/v7"
-	"github.com/soulteary/otterio-sdk/v7/pkg/encrypt"
-	"github.com/soulteary/otterio/pkg/madmin"
+	minio "github.com/openstor/openstor-sdk/v8"
+	"github.com/openstor/openstor-sdk/v8/pkg/encrypt"
+	"github.com/openstor/openstor/pkg/madmin"
 	"github.com/urfave/cli/v3"
 
-	"github.com/soulteary/mc/pkg/ioutils"
-	"github.com/soulteary/mc/pkg/probe"
-	"github.com/soulteary/otterio/pkg/console"
+	"github.com/openstor/openstor-cli/pkg/ioutils"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor/pkg/console"
 )
 
 func isErrIgnored(err *probe.Error) (ignored bool) {

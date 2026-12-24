@@ -22,10 +22,10 @@ import (
 
 	humanize "github.com/dustin/go-humanize"
 	"github.com/fatih/color"
-	json "github.com/soulteary/mc/pkg/colorjson"
-	"github.com/soulteary/mc/pkg/probe"
-	"github.com/soulteary/otterio/pkg/console"
-	"github.com/soulteary/otterio/pkg/madmin"
+	json "github.com/openstor/openstor-cli/pkg/colorjson"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor/pkg/console"
+	"github.com/openstor/openstor/pkg/madmin"
 	"github.com/urfave/cli/v3"
 )
 
@@ -98,16 +98,16 @@ FLAGS:
   {{range .VisibleFlags}}{{.}}
   {{end}}
 EXAMPLES:
-  1. Display bucket quota configured for "mybucket" on OtterIO.
+  1. Display bucket quota configured for "mybucket" on OpenStor.
      {{Prompt}} {{.FullName}} store/mybucket
 
-  2. Set FIFO quota for a bucket "mybucket" on OtterIO.
+  2. Set FIFO quota for a bucket "mybucket" on OpenStor.
      {{Prompt}} {{.FullName}} store/mybucket --fifo 10GB
 
-  3. Set hard quota of 1gb for a bucket "mybucket" on OtterIO.
+  3. Set hard quota of 1gb for a bucket "mybucket" on OpenStor.
      {{Prompt}} {{.FullName}} store/mybucket --hard 1GB
 
-  4. Clear bucket quota configured for bucket "mybucket" on OtterIO.
+  4. Clear bucket quota configured for bucket "mybucket" on OpenStor.
      {{Prompt}} {{.FullName}} store/mybucket --clear
 `,
 }

@@ -25,7 +25,7 @@ var adminServiceSubcommands = []*cli.Command{
 
 var adminServiceCmd = &cli.Command{
 	Name:            "service",
-	Usage:           "restart and stop all OtterIO servers",
+	Usage:           "restart and stop all OpenStor servers",
 	Action:          commandAction(mainAdminService),
 	Before:          commandBefore(setGlobalsFromContext),
 	Flags:           globalFlags,

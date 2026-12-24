@@ -17,20 +17,20 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/soulteary/mc/internal/consoleapi"
-	minio "github.com/soulteary/otterio-sdk/v7"
-	"github.com/soulteary/otterio-sdk/v7/pkg/credentials"
-	"github.com/soulteary/otterio-sdk/v7/pkg/s3utils"
-	"github.com/soulteary/otterio-sdk/v7/pkg/signer"
-	"github.com/soulteary/otterio/pkg/madmin"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
+	minio "github.com/openstor/openstor-sdk/v8"
+	"github.com/openstor/openstor-sdk/v8/pkg/credentials"
+	"github.com/openstor/openstor-sdk/v8/pkg/s3utils"
+	"github.com/openstor/openstor-sdk/v8/pkg/signer"
+	"github.com/openstor/openstor/pkg/madmin"
 )
 
 const (
-	configCapabilityHeader = "X-Otterio-Bucket-Config"
-	configRevisionHeader   = "X-Otterio-Config-Revision"
-	configConditionHeader  = "X-Otterio-Config-If-Match"
-	configExistsHeader     = "X-Otterio-Config-Exists"
-	selfCapabilityHeader   = "X-Otterio-Self-Credentials"
+	configCapabilityHeader = "X-OpenStor-Bucket-Config"
+	configRevisionHeader   = "X-OpenStor-Config-Revision"
+	configConditionHeader  = "X-OpenStor-Config-If-Match"
+	configExistsHeader     = "X-OpenStor-Config-Exists"
+	selfCapabilityHeader   = "X-OpenStor-Self-Credentials"
 	maxSettingDocument     = 1024 * 1024
 	maxManagementReply     = 32 * 1024
 	maxSelfReply           = 1024
@@ -513,7 +513,7 @@ func settingResponseError(status int, data []byte, admin, dispatched bool) *cons
 		return settingConflict()
 	}
 	switch code {
-	case "MalformedPolicy", "MalformedXML", "InvalidPolicyDocument", "AdminConfigBadJSON", "AdminConfigTooLarge", "XOtterioAdminConfigBadJSON", "XOtterioAdminConfigTooLarge", "XMinioAdminConfigBadJSON", "XMinioAdminConfigTooLarge", "XAmzContentSHA256Mismatch", "BadDigest", "InvalidDigest", "IncompleteBody", "MissingContentMD5", "EntityTooLarge", "PolicyTooLarge", "AuthorizationHeaderMalformed":
+	case "MalformedPolicy", "MalformedXML", "InvalidPolicyDocument", "AdminConfigBadJSON", "AdminConfigTooLarge", "XOpenStorAdminConfigBadJSON", "XOpenStorAdminConfigTooLarge", "XMinioAdminConfigBadJSON", "XMinioAdminConfigTooLarge", "XAmzContentSHA256Mismatch", "BadDigest", "InvalidDigest", "IncompleteBody", "MissingContentMD5", "EntityTooLarge", "PolicyTooLarge", "AuthorizationHeaderMalformed":
 		if status != http.StatusBadRequest {
 			return unknown()
 		}
@@ -528,7 +528,7 @@ func settingResponseError(status int, data []byte, admin, dispatched bool) *cons
 			return unknown()
 		}
 		return &consoleapi.Error{Status: http.StatusConflict, Code: "InvalidBucketState", Message: "The bucket's current lock or replication settings do not allow this change."}
-	case "XOtterioAdminRemoteTargetNotFoundError":
+	case "XOpenStorAdminRemoteTargetNotFoundError":
 		if status != http.StatusNotFound {
 			return unknown()
 		}
@@ -553,7 +553,7 @@ func (c *Client) selfRequest(ctx context.Context, method string, body []byte) (*
 	if err != nil {
 		return nil, err
 	}
-	req, err := http.NewRequestWithContext(ctx, method, c.adminEndpoint+"/otterio/admin/v3/self-credentials", bytes.NewReader(body))
+	req, err := http.NewRequestWithContext(ctx, method, c.adminEndpoint+"/openstor/admin/v3/self-credentials", bytes.NewReader(body))
 	if err != nil {
 		return nil, err
 	}

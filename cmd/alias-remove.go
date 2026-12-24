@@ -18,7 +18,7 @@ package cmd
 
 import (
 	"github.com/fatih/color"
-	"github.com/soulteary/otterio/pkg/console"
+	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -27,7 +27,7 @@ var aliasRemoveCmd = &cli.Command{
 	Aliases: []string{"rm"},
 	Usage:   "remove an alias from configuration file",
 	Action: commandAction(func(ctx *cli.Command) error {
-		return mainAliasRemove(ctx, false)
+		return mainAliasRemove(ctx)
 	}),
 	Before:          commandBefore(setGlobalsFromContext),
 	Flags:           globalFlags,
@@ -65,7 +65,7 @@ func checkAliasRemoveSyntax(ctx *cli.Command) {
 }
 
 // mainAliasRemove is the handle for "mc alias rm" command.
-func mainAliasRemove(ctx *cli.Command, deprecated bool) error {
+func mainAliasRemove(ctx *cli.Command) error {
 	checkAliasRemoveSyntax(ctx)
 
 	console.SetColor("AliasMessage", color.New(color.FgGreen))
@@ -81,14 +81,14 @@ func mainAliasRemove(ctx *cli.Command, deprecated bool) error {
 
 // removeAlias - removes an alias.
 func removeAlias(alias string) aliasMessage {
-	conf, err := loadMcConfig()
-	fatalIf(err.Trace(globalMCConfigVersion), "Unable to load config version `"+globalMCConfigVersion+"`.")
+	conf, err := loadOpenStorCLIConfig()
+	fatalIf(err.Trace(globalOpenStorCLIConfigVersion), "Unable to load config version `"+globalOpenStorCLIConfigVersion+"`.")
 
 	// Remove the alias from the config.
 	delete(conf.Aliases, alias)
 
-	err = saveMcConfig(conf)
-	fatalIf(err.Trace(alias), "Unable to save the delete alias in config version `"+globalMCConfigVersion+"`.")
+	err = saveOpenStorCLIConfig(conf)
+	fatalIf(err.Trace(alias), "Unable to save the delete alias in config version `"+globalOpenStorCLIConfigVersion+"`.")
 
 	return aliasMessage{Alias: alias}
 }

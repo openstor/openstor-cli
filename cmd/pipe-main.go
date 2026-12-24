@@ -22,7 +22,7 @@ import (
 	"os"
 	"syscall"
 
-	"github.com/soulteary/mc/pkg/probe"
+	"github.com/openstor/openstor-cli/pkg/probe"
 	"github.com/urfave/cli/v3"
 )
 
@@ -57,8 +57,8 @@ FLAGS:
   {{range .VisibleFlags}}{{.}}
   {{end}}{{end}}
 ENVIRONMENT VARIABLES:
-  OC_ENCRYPT (MC_ENCRYPT):      list of comma delimited prefix values
-  OC_ENCRYPT_KEY (MC_ENCRYPT_KEY):  list of comma delimited prefix=secret values
+  OPENSTOR_CLI_ENCRYPT (OPENSTOR_CLI_ENCRYPT):      list of comma delimited prefix values
+  OPENSTOR_CLI_ENCRYPT_KEY (OPENSTOR_CLI_ENCRYPT_KEY):  list of comma delimited prefix=secret values
 
 EXAMPLES:
   1. Write contents of stdin to a file on local filesystem.

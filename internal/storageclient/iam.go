@@ -15,12 +15,12 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/soulteary/mc/internal/clienttransport"
-	"github.com/soulteary/mc/internal/consoleapi"
-	"github.com/soulteary/otterio-sdk/v7/pkg/credentials"
-	"github.com/soulteary/otterio-sdk/v7/pkg/signer"
-	iampolicy "github.com/soulteary/otterio/pkg/iam/policy"
-	"github.com/soulteary/otterio/pkg/madmin"
+	"github.com/openstor/openstor-cli/internal/clienttransport"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
+	"github.com/openstor/openstor-sdk/v8/pkg/credentials"
+	"github.com/openstor/openstor-sdk/v8/pkg/signer"
+	iampolicy "github.com/openstor/openstor/pkg/iam/policy"
+	"github.com/openstor/openstor/pkg/madmin"
 )
 
 var _ consoleapi.IAMBackend = (*Client)(nil)
@@ -42,13 +42,13 @@ func iamConflict(code, message string) *consoleapi.Error {
 func iamError(err error) *consoleapi.Error {
 	code := madmin.ToErrorResponse(err).Code
 	switch code {
-	case "XOtterioAdminNoSuchUser", "XOtterioAdminNoSuchGroup", "XOtterioAdminNoSuchPolicy", "XMinioAdminNoSuchUser", "XMinioAdminNoSuchGroup", "XMinioAdminNoSuchPolicy":
+	case "XOpenStorAdminNoSuchUser", "XOpenStorAdminNoSuchGroup", "XOpenStorAdminNoSuchPolicy", "XMinioAdminNoSuchUser", "XMinioAdminNoSuchGroup", "XMinioAdminNoSuchPolicy":
 		return &consoleapi.Error{Status: 404, Code: "iam_not_found", Message: "The IAM user, group or policy could not be found. Reload the list."}
-	case "XOtterioAdminGroupNotEmpty", "XMinioAdminGroupNotEmpty":
+	case "XOpenStorAdminGroupNotEmpty", "XMinioAdminGroupNotEmpty":
 		return iamConflict("group_not_empty", "Remove every member before deleting this group.")
-	case "XOtterioIAMActionNotAllowed", "XMinioIAMActionNotAllowed", "XOtterioInvalidIAMCredentials", "XMinioInvalidIAMCredentials", "XOtterioAdminActionNotAllowed", "XMinioAdminActionNotAllowed":
+	case "XOpenStorIAMActionNotAllowed", "XMinioIAMActionNotAllowed", "XOpenStorInvalidIAMCredentials", "XMinioInvalidIAMCredentials", "XOpenStorAdminActionNotAllowed", "XMinioAdminActionNotAllowed":
 		return &consoleapi.Error{Status: 403, Code: "iam_action_denied", Message: "This identity cannot manage the selected IAM target. Root, temporary and external identities have additional restrictions."}
-	case "XOtterioAdminInvalidArgument", "XOtterioAdminInvalidAccessKey", "XOtterioAdminInvalidSecretKey", "XOtterioAdminConfigBadJSON", "XMinioAdminInvalidArgument", "XMinioAdminInvalidAccessKey", "XMinioAdminInvalidSecretKey", "XMinioAdminConfigBadJSON":
+	case "XOpenStorAdminInvalidArgument", "XOpenStorAdminInvalidAccessKey", "XOpenStorAdminInvalidSecretKey", "XOpenStorAdminConfigBadJSON", "XMinioAdminInvalidArgument", "XMinioAdminInvalidAccessKey", "XMinioAdminInvalidSecretKey", "XMinioAdminConfigBadJSON":
 		return invalidRequest()
 	}
 	return normalizeError(err)
@@ -454,7 +454,7 @@ func (c *Client) nativeIAMRequest(ctx context.Context, route, method, kind, targ
 	if err != nil || credential.SignerType != credentials.SignatureV4 {
 		return nil, iamUnsupported()
 	}
-	u, err := url.Parse(c.adminEndpoint + "/otterio/admin/v3/" + route)
+	u, err := url.Parse(c.adminEndpoint + "/openstor/admin/v3/" + route)
 	if err != nil {
 		return nil, configError()
 	}
@@ -479,7 +479,7 @@ func (c *Client) createNativeIAM(ctx context.Context, args consoleapi.IAMActionR
 	if err != nil {
 		return result, iamError(err)
 	}
-	if singleProtocolHeader(resp.Header, "X-Otterio-IAM-Create") != "v1" && (resp.StatusCode == 200 || resp.StatusCode == 400 || resp.StatusCode == 404 || resp.StatusCode == 501) {
+	if singleProtocolHeader(resp.Header, "X-OpenStor-IAM-Create") != "v1" && (resp.StatusCode == 200 || resp.StatusCode == 400 || resp.StatusCode == 404 || resp.StatusCode == 501) {
 		_ = resp.Body.Close()
 		return result, &consoleapi.Error{Status: 501, Code: "iam_create_unsupported", Message: "This server cannot safely create a new user or group without overwriting an existing target. Upgrade its IAM create-only protocol before using this action."}
 	}
@@ -497,7 +497,7 @@ func (c *Client) createNativeIAM(ctx context.Context, args consoleapi.IAMActionR
 	fields, err := managementJSONObject(data)
 	var gotKind, gotTarget string
 	var createOnly bool
-	if err != nil || json.Unmarshal(fields["kind"], &gotKind) != nil || json.Unmarshal(fields["target"], &gotTarget) != nil || json.Unmarshal(fields["createOnly"], &createOnly) != nil || gotKind != kind || gotTarget != target || !createOnly || singleProtocolHeader(resp.Header, "X-Otterio-IAM-Create") != "v1" {
+	if err != nil || json.Unmarshal(fields["kind"], &gotKind) != nil || json.Unmarshal(fields["target"], &gotTarget) != nil || json.Unmarshal(fields["createOnly"], &createOnly) != nil || gotKind != kind || gotTarget != target || !createOnly || singleProtocolHeader(resp.Header, "X-OpenStor-IAM-Create") != "v1" {
 		return result, iamError(errors.New("invalid IAM create capability"))
 	}
 	data, err = json.Marshal(struct {
@@ -533,7 +533,7 @@ func (c *Client) createNativeIAM(ctx context.Context, args consoleapi.IAMActionR
 	if err := observer.mutationError(nil); err != nil {
 		return result, err
 	}
-	if singleProtocolHeader(resp.Header, "X-Otterio-IAM-Create") != "v1" || (resp.StatusCode != 200 && resp.StatusCode != 204) {
+	if singleProtocolHeader(resp.Header, "X-OpenStor-IAM-Create") != "v1" || (resp.StatusCode != 200 && resp.StatusCode != 204) {
 		return result, outcomeUnknown()
 	}
 	if generated {
@@ -548,7 +548,7 @@ func (c *Client) rotateNativeIAMSecret(ctx context.Context, args consoleapi.IAMA
 	if err != nil {
 		return result, iamError(err)
 	}
-	if singleProtocolHeader(resp.Header, "X-Otterio-IAM-User-Secret") != "v1" && (resp.StatusCode == 200 || resp.StatusCode == 400 || resp.StatusCode == 404 || resp.StatusCode == 501) {
+	if singleProtocolHeader(resp.Header, "X-OpenStor-IAM-User-Secret") != "v1" && (resp.StatusCode == 200 || resp.StatusCode == 400 || resp.StatusCode == 404 || resp.StatusCode == 501) {
 		_ = resp.Body.Close()
 		return result, &consoleapi.Error{Status: 501, Code: "iam_secret_unsupported", Message: "This server cannot safely rotate another user's secret without changing its status. Upgrade its secret-only IAM protocol before using this action."}
 	}
@@ -566,7 +566,7 @@ func (c *Client) rotateNativeIAMSecret(ctx context.Context, args consoleapi.IAMA
 	fields, err := managementJSONObject(data)
 	var kind, target string
 	var secretOnly bool
-	if err != nil || json.Unmarshal(fields["kind"], &kind) != nil || json.Unmarshal(fields["target"], &target) != nil || json.Unmarshal(fields["secretOnly"], &secretOnly) != nil || kind != "user" || target != args.User || !secretOnly || singleProtocolHeader(resp.Header, "X-Otterio-IAM-User-Secret") != "v1" {
+	if err != nil || json.Unmarshal(fields["kind"], &kind) != nil || json.Unmarshal(fields["target"], &target) != nil || json.Unmarshal(fields["secretOnly"], &secretOnly) != nil || kind != "user" || target != args.User || !secretOnly || singleProtocolHeader(resp.Header, "X-OpenStor-IAM-User-Secret") != "v1" {
 		return result, iamError(errors.New("invalid secret-only IAM capability"))
 	}
 	data, err = json.Marshal(struct {
@@ -595,23 +595,23 @@ func (c *Client) rotateNativeIAMSecret(ctx context.Context, args consoleapi.IAMA
 	if err := observer.mutationError(nil); err != nil {
 		return result, err
 	}
-	if singleProtocolHeader(resp.Header, "X-Otterio-IAM-User-Secret") != "v1" || (resp.StatusCode != 200 && resp.StatusCode != 204) {
+	if singleProtocolHeader(resp.Header, "X-OpenStor-IAM-User-Secret") != "v1" || (resp.StatusCode != 200 && resp.StatusCode != 204) {
 		return result, outcomeUnknown()
 	}
 	args.SecretKey = ""
 	return result, nil
 }
 
-const iamBindingsCapability = "X-Otterio-IAM-Bindings"
-const iamBindingsRevision = "X-Otterio-IAM-Revision"
-const iamBindingsCondition = "X-Otterio-IAM-If-Match"
+const iamBindingsCapability = "X-OpenStor-IAM-Bindings"
+const iamBindingsRevision = "X-OpenStor-IAM-Revision"
+const iamBindingsCondition = "X-OpenStor-IAM-If-Match"
 
 func (c *Client) iamBindingsRequest(ctx context.Context, method, kind, target, revision string, data []byte) (*http.Response, error) {
 	credential, err := c.selectedCredentials(ctx)
 	if err != nil || credential.SignerType != credentials.SignatureV4 {
 		return nil, iamUnsupported()
 	}
-	u, err := url.Parse(c.adminEndpoint + "/otterio/admin/v3/iam-policy-bindings")
+	u, err := url.Parse(c.adminEndpoint + "/openstor/admin/v3/iam-policy-bindings")
 	if err != nil {
 		return nil, configError()
 	}

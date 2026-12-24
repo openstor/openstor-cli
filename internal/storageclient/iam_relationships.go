@@ -8,8 +8,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/soulteary/mc/internal/consoleapi"
-	"github.com/soulteary/otterio/pkg/madmin"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
+	"github.com/openstor/openstor/pkg/madmin"
 )
 
 var _ consoleapi.IAMRelationshipsBackend = (*Client)(nil)
@@ -26,7 +26,7 @@ func (c *Client) IAMRelationships(ctx context.Context, kind, target string) (con
 	if err != nil {
 		return result, iamError(err)
 	}
-	if singleProtocolHeader(resp.Header, "X-Otterio-IAM-Relationships") != "v1" && (resp.StatusCode == 200 || resp.StatusCode == 400 || resp.StatusCode == 404 || resp.StatusCode == 501) {
+	if singleProtocolHeader(resp.Header, "X-OpenStor-IAM-Relationships") != "v1" && (resp.StatusCode == 200 || resp.StatusCode == 400 || resp.StatusCode == 404 || resp.StatusCode == 501) {
 		resp.Body.Close()
 		return result, iamRelationshipsUnknown()
 	}
@@ -85,7 +85,7 @@ func decodeIAMRelationships(data []byte, header http.Header, kind, target string
 			return result, iamRelationshipsUnknown()
 		}
 	}
-	if result.Kind != kind || result.Target != target || result.State != "known" || !validRevision(result.Revision) || result.AffectedAccessKeys == nil || len(result.AffectedAccessKeys) > 4096 || !result.ExpiresAt.After(now) || result.ExpiresAt.After(now.Add(time.Minute)) || singleProtocolHeader(header, "X-Otterio-IAM-Relationships") != "v1" || singleProtocolHeader(header, "X-Otterio-IAM-Impact-Revision") != result.Revision {
+	if result.Kind != kind || result.Target != target || result.State != "known" || !validRevision(result.Revision) || result.AffectedAccessKeys == nil || len(result.AffectedAccessKeys) > 4096 || !result.ExpiresAt.After(now) || result.ExpiresAt.After(now.Add(time.Minute)) || singleProtocolHeader(header, "X-OpenStor-IAM-Relationships") != "v1" || singleProtocolHeader(header, "X-OpenStor-IAM-Impact-Revision") != result.Revision {
 		return result, iamRelationshipsUnknown()
 	}
 	if (kind == "service-account" && !consoleapi.ValidIAMAccessKey(result.NativeParent)) || (kind != "service-account" && result.NativeParent != "") {

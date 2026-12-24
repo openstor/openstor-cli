@@ -61,7 +61,7 @@ def verify_settings(root, bucket, cli, readonly, session, viewer, start_console,
             def metadata_snapshot():
                 snapshot = {}
                 for disk in disks:
-                    directory = disk / '.otterio.sys' / 'buckets' / bucket
+                    directory = disk / '.openstor.sys' / 'buckets' / bucket
                     for path in sorted(directory.rglob('*')):
                         if path.is_file():
                             snapshot[str(path.relative_to(root))] = hashlib.sha256(path.read_bytes()).hexdigest()
@@ -107,7 +107,7 @@ def verify_settings(root, bucket, cli, readonly, session, viewer, start_console,
             wire = policy_doc('encoding-fixture').encode().replace(b'encoding-fixture', malformed)
             status, _, _ = signed_request(endpoint, 'PUT', '/' + bucket + '/', wire,
                 access, secret, context, query='policy=', extra_headers={
-                    'X-Otterio-Config-If-Match': changed['revision'], 'Content-Type': 'application/json'})
+                    'X-OpenStor-Config-If-Match': changed['revision'], 'Content-Type': 'application/json'})
             assert status == 400
             assert get(readonly, 'policy')['revision'] == changed['revision']
         checks.append('P3 signed policy rejects malformed Unicode without changing persisted revision')
@@ -274,7 +274,7 @@ def verify_settings(root, bucket, cli, readonly, session, viewer, start_console,
             assert old_status == 403
             status, payload, response_headers = signed_request(endpoint, 'GET', uri, b'', user, new_secret, context, query='versioning=')
             assert status == 200 and ET.fromstring(payload).findtext('{*}Status') == 'Enabled'
-            assert response_headers['X-Otterio-Bucket-Config'] == 'v1'
+            assert response_headers['X-OpenStor-Bucket-Config'] == 'v1'
             cli('admin', 'group', 'disable', 'store', 'console-settings-group')
             status, _, _ = signed_request(endpoint, 'GET', uri, b'', user, new_secret, context, query='versioning=')
             assert status == 403

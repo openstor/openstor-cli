@@ -2,7 +2,7 @@
 
 package cmd
 
-import "github.com/soulteary/mc/internal/notify"
+import "github.com/openstor/openstor-cli/internal/notify"
 
 // Other notify backends do not expose kernel overflow reliably. Local mirror
 // sources therefore also reconcile periodically, independently of this hook.

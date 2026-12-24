@@ -28,11 +28,11 @@ import (
 
 	humanize "github.com/dustin/go-humanize"
 	"github.com/fatih/color"
-	json "github.com/soulteary/mc/pkg/colorjson"
-	"github.com/soulteary/mc/pkg/probe"
-	"github.com/soulteary/otterio/pkg/console"
-	"github.com/soulteary/otterio/pkg/madmin"
-	"github.com/soulteary/otterio/pkg/trace"
+	json "github.com/openstor/openstor-cli/pkg/colorjson"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor/pkg/console"
+	"github.com/openstor/openstor/pkg/madmin"
+	"github.com/openstor/openstor/pkg/trace"
 	"github.com/urfave/cli/v3"
 )
 
@@ -78,7 +78,7 @@ var adminTraceFlags = []cli.Flag{
 
 var adminTraceCmd = &cli.Command{
 	Name:            "trace",
-	Usage:           "show http trace for OtterIO server",
+	Usage:           "show http trace for OpenStor server",
 	Action:          commandAction(mainAdminTrace),
 	OnUsageError:    onUsageError,
 	Before:          commandBefore(setGlobalsFromContext),
@@ -94,10 +94,10 @@ FLAGS:
   {{range .VisibleFlags}}{{.}}
   {{end}}
 EXAMPLES:
-  1. Show verbose console trace for OtterIO server
+  1. Show verbose console trace for OpenStor server
      {{Prompt}} {{.FullName}} -v -a store
 
-  2. Show trace only for failed requests for OtterIO server
+  2. Show trace only for failed requests for OpenStor server
     {{Prompt}} {{.FullName}} -v -e store
 
   3. Show verbose console trace for requests with '503' status code
@@ -217,8 +217,6 @@ func tracingOpts(ctx *cli.Command) (opts madmin.ServiceTraceOpts, e error) {
 	opts.OnlyErrors = ctx.Bool("errors")
 
 	if ctx.Bool("all") {
-		opts.All = true // Deprecated
-
 		opts.S3 = true
 		opts.Internal = true
 		opts.Storage = true
@@ -418,7 +416,7 @@ func shortTrace(ti madmin.ServiceTraceInfo) shortTraceMsg {
 		s.CallStats.Rx = t.CallStats.InputBytes
 		s.CallStats.Tx = t.CallStats.OutputBytes
 
-		// Support older versions of OtterIO server
+		// Support older versions of OpenStor server
 		s.Time = t.ReqInfo.Time
 	}
 	return s

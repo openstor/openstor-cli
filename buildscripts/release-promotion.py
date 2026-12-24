@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Extend OC archive manifests and plan read-only digest promotion."""
+"""Extend OpenStor CLI archive manifests and plan read-only digest promotion."""
 import argparse
 import copy
 from datetime import datetime
@@ -27,7 +27,7 @@ def image_repositories(repository, dockerhub_user=""):
     if dockerhub_user:
         if not isinstance(dockerhub_user, str) or not re.fullmatch(r"[a-z0-9_-]+", dockerhub_user):
             raise ValueError("invalid Docker Hub username")
-        names.append(dockerhub_user + "/oc")
+        names.append(dockerhub_user + "/openstor-cli")
     return names
 
 
@@ -40,7 +40,7 @@ def validate_archive_manifest(tag, manifest, source_sha):
         raise ValueError("unsupported release manifest")
     if manifest.get("release_tag") != tag or manifest.get("source_commit") != source_sha:
         raise ValueError("release manifest does not match the current tag commit")
-    for field in ("go_toolchain", "otterio_sdk"):
+    for field in ("go_toolchain", "openstor_sdk"):
         if not isinstance(manifest.get(field), str) or not manifest[field].strip():
             raise ValueError("release manifest has no " + field)
     assets = manifest.get("assets")

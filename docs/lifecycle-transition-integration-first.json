@@ -8,10 +8,10 @@
     "oc": {
       "sha256": "14df6a691a68e0bab7375d527a84f4317678cad2c7c6d4fb0ef88f16837b28f5"
     },
-    "oc-console": {
+    "openstor-console": {
       "sha256": "38bdbc52e203628e8f8788c823723665044bbb00a42cbb10ec74580d0a9d0462"
     },
-    "otterio": {
+    "openstor": {
       "sha256": "c1c869427812aa5d791daf206bc09236427e488fb8c061a5969dc0ebb676da4f"
     }
   },
@@ -27,5 +27,5 @@
       "status": "failed"
     }
   ],
-  "error": "GET converted/item.txt: expected 200, got 503: b'<?xml version=\"1.0\" encoding=\"UTF-8\"?>\\n<Error><Code>XOtterioServerNotInitialized</Code><Message>Server not initialized, please try again.</Message><Key>converted/item.txt</Key><BucketName>source-fixture</BucketName><Resource>/source-fixture/converted/item.txt</Resource><RequestId>18DC89B03A2EFC70</R'"
+  "error": "GET converted/item.txt: expected 200, got 503: b'<?xml version=\"1.0\" encoding=\"UTF-8\"?>\\n<Error><Code>XOpenStorServerNotInitialized</Code><Message>Server not initialized, please try again.</Message><Key>converted/item.txt</Key><BucketName>source-fixture</BucketName><Resource>/source-fixture/converted/item.txt</Resource><RequestId>18DC89B03A2EFC70</R'"
 }

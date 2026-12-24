@@ -22,16 +22,16 @@ import (
 	"time"
 
 	"github.com/fatih/color"
-	json "github.com/soulteary/mc/pkg/colorjson"
-	"github.com/soulteary/mc/pkg/probe"
-	"github.com/soulteary/otterio/pkg/console"
-	"github.com/soulteary/otterio/pkg/madmin"
+	json "github.com/openstor/openstor-cli/pkg/colorjson"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor/pkg/console"
+	"github.com/openstor/openstor/pkg/madmin"
 	"github.com/urfave/cli/v3"
 )
 
 var adminServiceRestartCmd = &cli.Command{
 	Name:         "restart",
-	Usage:        "restart all OtterIO servers",
+	Usage:        "restart all OpenStor servers",
 	Action:       commandAction(mainAdminServiceRestart),
 	OnUsageError: onUsageError,
 	Before:       commandBefore(setGlobalsFromContext),
@@ -46,7 +46,7 @@ FLAGS:
   {{range .VisibleFlags}}{{.}}
   {{end}}
 EXAMPLES:
-  1. Restart OtterIO server represented by its alias 'store'.
+  1. Restart OpenStor server represented by its alias 'store'.
      {{Prompt}} {{.FullName}} store/
 `,
 }
@@ -145,7 +145,7 @@ func mainAdminServiceRestart(ctx *cli.Command) error {
 		}
 	}
 
-	// Restart the specified OtterIO server
+	// Restart the specified OpenStor server
 	fatalIf(probe.NewError(client.ServiceRestart(waitCtx)), "Unable to restart the server.")
 
 	// Success..
@@ -170,7 +170,7 @@ func mainAdminServiceRestart(ctx *cli.Command) error {
 			return waitCtx.Err()
 		case <-ticker.C:
 			ctx, cancel := context.WithTimeout(waitCtx, time.Second)
-			// Fetch the service status of the specified OtterIO server
+			// Fetch the service status of the specified OpenStor server
 			info, e := client.ServerInfo(ctx)
 			cancel()
 			switch {

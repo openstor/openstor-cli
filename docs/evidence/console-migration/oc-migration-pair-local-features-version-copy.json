@@ -8,9 +8,9 @@
       "sha256": "5d05584f8b92def0ecdf10e734b2303a4d61718eeea10622fb6a6f31a5e7d30f",
       "buildInfo": {
         "GoVersion": "go1.27.2",
-        "Path": "github.com/soulteary/mc",
+        "Path": "github.com/openstor/openstor-cli",
         "Main": {
-          "Path": "github.com/soulteary/mc",
+          "Path": "github.com/openstor/openstor-cli",
           "Version": "v0.0.0-20261012163123-26a0fa6c4d2f"
         },
         "Deps": [
@@ -230,22 +230,22 @@
             "Sum": "h1:F5esY3x6L2iIxmqHnMZ5afJwXBy573/fwkPgvatExgE="
           },
           {
-            "Path": "github.com/soulteary/otterio",
+            "Path": "github.com/openstor/openstor",
             "Version": "v0.0.0-20261009091443-bcc238bc4c2c",
             "Sum": "h1:VZbpfXS3hi+BMrygOmteWnEyIN7/H2Aovhys8q7GUcw="
           },
           {
-            "Path": "github.com/soulteary/otterio-kits/crc64nvme",
+            "Path": "github.com/openstor/openstor-kits/crc64nvme",
             "Version": "v1.1.3",
             "Sum": "h1:uaRwJFKbbWmIUFJieAv7jKsrDcg4pN9t1yNHzxmk3dI="
           },
           {
-            "Path": "github.com/soulteary/otterio-kits/md5-simd",
+            "Path": "github.com/openstor/openstor-kits/md5-simd",
             "Version": "v1.2.0",
             "Sum": "h1:3wcKByoTrMxH1nyb5/1+nOrVYYSdw4J7fr60QEQOKNM="
           },
           {
-            "Path": "github.com/soulteary/otterio-sdk/v7",
+            "Path": "github.com/openstor/openstor-sdk/v8",
             "Version": "v7.3.2",
             "Sum": "h1:EAKf0/ETdGMS3VGs87XWC3uVsmQ5m+GOB8WL69l0wGI="
           },
@@ -408,13 +408,13 @@
         ]
       }
     },
-    "oc-console": {
+    "openstor-console": {
       "sha256": "18264a02aaa459aeeb40b4b229c2fc4404425d05c3ab365b07b338ca1c833a07",
       "buildInfo": {
         "GoVersion": "go1.27.2",
-        "Path": "github.com/soulteary/mc/cmd/oc-console",
+        "Path": "github.com/openstor/openstor-cli/cmd/openstor-console",
         "Main": {
-          "Path": "github.com/soulteary/mc",
+          "Path": "github.com/openstor/openstor-cli",
           "Version": "v0.0.0-20261012163123-26a0fa6c4d2f"
         },
         "Deps": [
@@ -509,22 +509,22 @@
             "Sum": "h1:F5esY3x6L2iIxmqHnMZ5afJwXBy573/fwkPgvatExgE="
           },
           {
-            "Path": "github.com/soulteary/otterio",
+            "Path": "github.com/openstor/openstor",
             "Version": "v0.0.0-20261009091443-bcc238bc4c2c",
             "Sum": "h1:VZbpfXS3hi+BMrygOmteWnEyIN7/H2Aovhys8q7GUcw="
           },
           {
-            "Path": "github.com/soulteary/otterio-kits/crc64nvme",
+            "Path": "github.com/openstor/openstor-kits/crc64nvme",
             "Version": "v1.1.3",
             "Sum": "h1:uaRwJFKbbWmIUFJieAv7jKsrDcg4pN9t1yNHzxmk3dI="
           },
           {
-            "Path": "github.com/soulteary/otterio-kits/md5-simd",
+            "Path": "github.com/openstor/openstor-kits/md5-simd",
             "Version": "v1.2.0",
             "Sum": "h1:3wcKByoTrMxH1nyb5/1+nOrVYYSdw4J7fr60QEQOKNM="
           },
           {
-            "Path": "github.com/soulteary/otterio-sdk/v7",
+            "Path": "github.com/openstor/openstor-sdk/v8",
             "Version": "v7.3.2",
             "Sum": "h1:EAKf0/ETdGMS3VGs87XWC3uVsmQ5m+GOB8WL69l0wGI="
           },
@@ -622,13 +622,13 @@
         ]
       }
     },
-    "otterio": {
+    "openstor": {
       "sha256": "3211bf73d63cbd3f77ecdf9a70bb732980fb4448b3309b489bf59cfe2175c81e",
       "buildInfo": {
         "GoVersion": "go1.27.2",
-        "Path": "github.com/soulteary/otterio",
+        "Path": "github.com/openstor/openstor",
         "Main": {
-          "Path": "github.com/soulteary/otterio",
+          "Path": "github.com/openstor/openstor",
           "Version": "v0.0.0-20261012180106-c3b366515426"
         },
         "Deps": [
@@ -1033,37 +1033,37 @@
             "Sum": "h1:F5esY3x6L2iIxmqHnMZ5afJwXBy573/fwkPgvatExgE="
           },
           {
-            "Path": "github.com/soulteary/otterio-kits/crc64nvme",
+            "Path": "github.com/openstor/openstor-kits/crc64nvme",
             "Version": "v1.1.3",
             "Sum": "h1:uaRwJFKbbWmIUFJieAv7jKsrDcg4pN9t1yNHzxmk3dI="
           },
           {
-            "Path": "github.com/soulteary/otterio-kits/highwayhash",
+            "Path": "github.com/openstor/openstor-kits/highwayhash",
             "Version": "v1.0.6",
             "Sum": "h1:Gez8uZaEZOqKbWFnHW1jevOukcLjOX7FU+rOdNPW7gg="
           },
           {
-            "Path": "github.com/soulteary/otterio-kits/md5-simd",
+            "Path": "github.com/openstor/openstor-kits/md5-simd",
             "Version": "v1.2.0",
             "Sum": "h1:3wcKByoTrMxH1nyb5/1+nOrVYYSdw4J7fr60QEQOKNM="
           },
           {
-            "Path": "github.com/soulteary/otterio-kits/sha256-simd",
+            "Path": "github.com/openstor/openstor-kits/sha256-simd",
             "Version": "v1.0.2",
             "Sum": "h1:gOXzb/veADlfR0y3IzIol3IMwOPIlK3cXDqZLVzyo40="
           },
           {
-            "Path": "github.com/soulteary/otterio-kits/simdjson-go",
+            "Path": "github.com/openstor/openstor-kits/simdjson-go",
             "Version": "v0.4.7",
             "Sum": "h1:ADJvNqFyerFtSUhhBIhBzQE03oR+dmrJbxTNkmtLNvE="
           },
           {
-            "Path": "github.com/soulteary/otterio-kits/sio",
+            "Path": "github.com/openstor/openstor-kits/sio",
             "Version": "v0.5.3",
             "Sum": "h1:U9PUOkiPVf1oI/t4G7K2W0MzKhRmJ8WR0GlagI7X5Jw="
           },
           {
-            "Path": "github.com/soulteary/otterio-sdk/v7",
+            "Path": "github.com/openstor/openstor-sdk/v8",
             "Version": "v7.3.2",
             "Sum": "h1:EAKf0/ETdGMS3VGs87XWC3uVsmQ5m+GOB8WL69l0wGI="
           },

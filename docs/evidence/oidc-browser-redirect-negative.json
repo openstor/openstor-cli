@@ -13,7 +13,7 @@
     "bob: real code/PKCE login STS permits own prefix and denies other prefix/user bucket",
     "bob: real code/PKCE login and refresh STS credentials allow own prefix and deny other prefix/user bucket"
   ],
-  "scope": "isolated HTTPS Keycloak + real OtterIO STS",
+  "scope": "isolated HTTPS Keycloak + real OpenStor STS",
   "harnessSha256": "33f1eb0fc3f4f0c9438273215ac3bb3c42779f345a1cd3cf0ed4201b21f6c775",
   "programs": {
     "server": {
@@ -88,7 +88,7 @@
     ]
   },
   "storageContainer": {
-    "baseImage": "ghcr.io/soulteary/otterio:RELEASE.2026-10-09T15-22-07Z@sha256:7ddf211748d11bb8f6af23576f19eaf5b2675f70f647e38ed9fdd14912824ba8",
+    "baseImage": "ghcr.io/openstor/openstor:RELEASE.2026-10-09T15-22-07Z@sha256:7ddf211748d11bb8f6af23576f19eaf5b2675f70f647e38ed9fdd14912824ba8",
     "runtimeProgram": {
       "sha256": "b3fbe699a7ddf4112d99ae5762393aec1bd73a1b13ea77b40802d5864f70014a",
       "declaredSource": "ff6e66f3fbd7e57198ef5df016fdd79e5545fc7b",
@@ -96,7 +96,7 @@
       "binaryVCSModified": false,
       "platform": "linux/arm64"
     },
-    "clockTopology": "Keycloak and OtterIO share Docker VM clock and temporary network namespace"
+    "clockTopology": "Keycloak and OpenStor share Docker VM clock and temporary network namespace"
   },
   "initialTokenClock": {
     "alice": {

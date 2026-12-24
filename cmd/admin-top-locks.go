@@ -22,10 +22,10 @@ import (
 	"time"
 
 	"github.com/fatih/color"
-	json "github.com/soulteary/mc/pkg/colorjson"
-	"github.com/soulteary/mc/pkg/probe"
-	"github.com/soulteary/otterio/pkg/console"
-	"github.com/soulteary/otterio/pkg/madmin"
+	json "github.com/openstor/openstor-cli/pkg/colorjson"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor/pkg/console"
+	"github.com/openstor/openstor/pkg/madmin"
 	"github.com/urfave/cli/v3"
 )
 
@@ -44,7 +44,7 @@ var topLocksFlag = []cli.Flag{
 
 var adminTopLocksCmd = &cli.Command{
 	Name:         "locks",
-	Usage:        "get a list of the 10 oldest locks on an OtterIO cluster.",
+	Usage:        "get a list of the 10 oldest locks on an OpenStor cluster.",
 	Before:       commandBefore(setGlobalsFromContext),
 	Action:       commandAction(mainAdminTopLocks),
 	OnUsageError: onUsageError,
@@ -59,7 +59,7 @@ FLAGS:
   {{range .VisibleFlags}}{{.}}
   {{end}}
 EXAMPLES:
-  1. Get a list of the 10 oldest locks on a OtterIO cluster.
+  1. Get a list of the 10 oldest locks on a OpenStor cluster.
      {{Prompt}} {{.FullName}} store/
 `,
 }

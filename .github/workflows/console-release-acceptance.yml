@@ -3,12 +3,12 @@ name: Console release artifact acceptance
 on:
   workflow_dispatch:
     inputs:
-      oc_tag:
-        description: 'Existing verified OC stable draft tag'
+      openstor_cli_tag:
+        description: 'Existing verified OpenStor CLI stable draft tag'
         required: true
         type: string
-      otterio_tag:
-        description: 'Existing verified Otterio stable draft tag'
+      openstor_tag:
+        description: 'Existing verified OpenStor stable draft tag'
         required: true
         type: string
 
@@ -18,7 +18,7 @@ permissions:
   packages: read
 
 concurrency:
-  group: console-release-acceptance-${{ inputs.oc_tag }}-${{ inputs.otterio_tag }}
+  group: console-release-acceptance-${{ inputs.openstor_cli_tag }}-${{ inputs.openstor_tag }}
   cancel-in-progress: false
 
 jobs:
@@ -27,15 +27,15 @@ jobs:
     timeout-minutes: 90
     env:
       GH_TOKEN: ${{ secrets.CONSOLE_RELEASE_TOKEN }}
-      OC_TAG: ${{ inputs.oc_tag }}
-      OTTERIO_TAG: ${{ inputs.otterio_tag }}
+      OPENSTOR_CLI_TAG: ${{ inputs.openstor_cli_tag }}
+      OPENSTOR_TAG: ${{ inputs.openstor_tag }}
       PYTHONDONTWRITEBYTECODE: '1'
       GOTOOLCHAIN: local
       CGO_ENABLED: '0'
     defaults:
       run:
         shell: bash
-        working-directory: oc
+        working-directory: openstor-cli
     steps:
       - name: Require the trusted main workflow
         working-directory: .
@@ -43,7 +43,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
-          path: oc
+          path: openstor-cli
           persist-credentials: false
       - name: Validate both requested tags before using them
         run: |
@@ -52,21 +52,18 @@ jobs:
           spec = importlib.util.spec_from_file_location('stage', 'buildscripts/release-stage.py')
           stage = importlib.util.module_from_spec(spec)
           spec.loader.exec_module(stage)
-          stage.tag_valid(os.environ['OC_TAG'])
-          stage.tag_valid(os.environ['OTTERIO_TAG'])
+          stage.tag_valid(os.environ['OPENSTOR_CLI_TAG'])
+          stage.tag_valid(os.environ['OPENSTOR_TAG'])
           stage.require(bool(os.environ.get('GH_TOKEN')),
                         'CONSOLE_RELEASE_TOKEN is required; the repository token cannot replace cross-repository draft access')
           # Fail before browser/image setup if either official draft is invisible.
-          stage.release_metadata('soulteary/oc', os.environ['OC_TAG'])
-          stage.release_metadata('soulteary/otterio', os.environ['OTTERIO_TAG'])
+          stage.release_metadata('openstor/openstor-cli', os.environ['OPENSTOR_CLI_TAG'])
+          stage.release_metadata('openstor/openstor', os.environ['OPENSTOR_TAG'])
           PY
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version-file: oc/go.mod
+          go-version-file: openstor-cli/go.mod
           cache: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: '24'
       - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
@@ -74,32 +71,10 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Install the pinned real browser
-        run: |
-          npm install --prefix "$RUNNER_TEMP/release-browser" --no-audit --no-fund --save-exact playwright@1.65.1
-          "$RUNNER_TEMP/release-browser/node_modules/.bin/playwright" install --with-deps chromium
-          echo "OC_BROWSER_NODE=$(command -v node)" >> "$GITHUB_ENV"
-          echo "OC_BROWSER_PLAYWRIGHT_MODULE=$RUNNER_TEMP/release-browser/node_modules/playwright" >> "$GITHUB_ENV"
-          node -e 'console.log("OC_BROWSER_EXECUTABLE=" + require(process.argv[1]).chromium.executablePath())' "$RUNNER_TEMP/release-browser/node_modules/playwright" >> "$GITHUB_ENV"
-      - name: Download independently identified previous stable programs
-        run: |
-          previous="$RUNNER_TEMP/release-previous"
-          mkdir -p "$previous/otterio" "$previous/oc"
-          gh release download RELEASE.2026-10-10T16-38-05Z --repo soulteary/otterio \
-            --pattern otterio-linux-amd64 --pattern otterio-RELEASE.2026-10-10T16-38-05Z-checksums.txt \
-            --pattern release-manifest.json --dir "$previous/otterio"
-          gh release download RELEASE.2026-10-10T11-42-18Z --repo soulteary/oc \
-            --pattern oc-RELEASE.2026-10-10T11-42-18Z-linux-amd64.tar.gz \
-            --pattern checksums.txt --pattern release-manifest.json --dir "$previous/oc"
-          digest="$(gh api repos/soulteary/otterio/releases/tags/RELEASE.2026-10-10T16-38-05Z --jq '.assets[] | select(.name == "release-manifest.json") | .digest')"
-          test "$digest" = sha256:2fe6f658e2c0b757ff44962041ff3575adab1620109b40f848654530697f2ba3
-          chmod +x "$previous/otterio/otterio-linux-amd64"
       - name: Accept the actual draft programs and immutable image digests
         run: |
           python3 buildscripts/console_release_acceptance.py \
-            --download-drafts --oc-tag "$OC_TAG" --otterio-tag "$OTTERIO_TAG" \
-            --previous-oc "$RUNNER_TEMP/release-previous/oc" \
-            --previous-otterio "$RUNNER_TEMP/release-previous/otterio" \
+            --download-drafts --oc-tag "$OPENSTOR_CLI_TAG" --openstor-tag "$OPENSTOR_TAG" \
             --output "$RUNNER_TEMP/console-release-acceptance"
       - name: Report the exact acceptance identity
         run: |

@@ -1,11 +1,16 @@
-# OC, mc and executable names
+# Repository scope and naming
 
-This repository builds and installs the executable as `oc`. It can coexist with the upstream MinIO Client executable `mc` and with Midnight Commander, which also uses the command name `mc`. OC does not require either program to be removed or renamed.
+OpenStor CLI is the independent `openstor/openstor-cli` repository. It contains the `openstor-cli` command-line client and `openstor-console` local browser console.
 
-Use `oc --version` to identify the program you are running. A binary built in this checkout is invoked as `./oc` on Unix or `oc.exe` on Windows; putting a different executable earlier in `PATH` can otherwise select the wrong program.
+Canonical identities:
 
-The Go module path remains `github.com/soulteary/mc` for source compatibility. Existing copyright notices, attribution and some historical file conventions retain upstream names. These names do not change the executable name or make OC affiliated with or endorsed by MinIO, Inc.
+- Module: `github.com/openstor/openstor-cli`
+- Binaries: `openstor-cli`, `openstor-console`
+- Configuration: `$HOME/.openstor-cli/config.json` (Unix), `%USERPROFILE%\openstor-cli\config.json` (Windows)
+- Environment: `OPENSTOR_CLI_*` (CLI), `OPENSTOR_*` (server/SDK)
+- Console language event: `openstor-language-change`
+- Admin routes: `/openstor/admin/v3/...`
+- Metrics routes: `/openstor/v2/metrics/cluster`, `/openstor/v2/metrics/node`
+- Protocol headers: `X-OpenStor-*`
 
-OC uses its own default configuration directory: `~/.oc` on Unix and the user-directory `oc` folder on Windows. Renaming the binary does not change that directory. OC does not automatically load or modify an existing mc configuration; use the explicit import described in [migration](docs/migration.md).
-
-Use the [installation guide](docs/installation.md) for current artifacts and container names, the [configuration guide](docs/configuration.md) for overrides, and the [contribution guide](CONTRIBUTING.md) when changing source or packaging. Package descriptions should identify this repository as OC and retain its license and upstream attribution.
+Historical copyright, attribution, LICENSE, NOTICE, and CREDITS are preserved. Removed features, old prefixes, compatibility aliases, and migration/import commands are not supported.

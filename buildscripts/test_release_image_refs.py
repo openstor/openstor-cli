@@ -12,10 +12,10 @@ TAG = "RELEASE.2026-10-04T07-00-00Z"
 
 class ImageReferenceTests(unittest.TestCase):
     def probe(self, reference, expected, error=None, exit_code=1, shadow_bash=False):
-        bash = os.environ.get("OC_TEST_BASH") or shutil.which("bash")
+        bash = os.environ.get("OPENSTOR_CLI_TEST_BASH") or shutil.which("bash")
         self.assertIsNotNone(bash, "Bash is required to test the image tag guard")
         bash = str(Path(bash).resolve())
-        with tempfile.TemporaryDirectory(prefix="oc image refs ") as directory:
+        with tempfile.TemporaryDirectory(prefix="openstor-cli image refs ") as directory:
             docker = Path(directory) / "docker"
             # Native Windows text writes would put CRLF in the shebang.
             docker.write_bytes(
@@ -51,21 +51,21 @@ class ImageReferenceTests(unittest.TestCase):
             return result
 
     def test_fixture_cannot_shadow_running_bash(self):
-        ref = "ghcr.io/soulteary/oc:" + TAG
+        ref = "ghcr.io/openstor/openstor-cli:" + TAG
         self.assertEqual(self.probe(ref, ref, shadow_bash=True).returncode, 0)
 
     def test_dockerhub_short_reference(self):
-        ref = "soulteary/oc:" + TAG
+        ref = "openstor/openstor-cli:" + TAG
         self.assertEqual(self.probe(ref, "docker.io/" + ref).returncode, 0)
 
     def test_dockerhub_qualified_reference(self):
-        ref = "docker.io/soulteary/oc:" + TAG
+        ref = "docker.io/openstor/openstor-cli:" + TAG
         self.assertEqual(self.probe(ref, ref).returncode, 0)
 
     def test_legacy_dockerhub_domain(self):
         self.assertEqual(self.probe(
-            "index.docker.io/soulteary/oc:" + TAG,
-            "docker.io/soulteary/oc:" + TAG,
+            "index.docker.io/openstor/openstor-cli:" + TAG,
+            "docker.io/openstor/openstor-cli:" + TAG,
         ).returncode, 0)
 
     def test_dockerhub_library_names(self):
@@ -75,21 +75,21 @@ class ImageReferenceTests(unittest.TestCase):
 
     def test_explicit_registries_are_unchanged(self):
         for registry in ("ghcr.io", "localhost:5000", "registry:5000", "registry.example.com:5443"):
-            ref = registry + "/soulteary/oc:" + TAG
+            ref = registry + "/openstor/openstor-cli:" + TAG
             with self.subTest(reference=ref):
                 self.assertEqual(self.probe(ref, ref).returncode, 0)
 
     def test_existing_tag_is_rejected(self):
-        ref = "docker.io/soulteary/oc:" + TAG
+        ref = "docker.io/openstor/openstor-cli:" + TAG
         result = self.probe(ref, ref, error="", exit_code=0)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Refusing to overwrite", result.stderr)
 
     def test_unrelated_not_found_is_rejected(self):
-        ref = "docker.io/soulteary/oc:" + TAG
+        ref = "docker.io/openstor/openstor-cli:" + TAG
         for error in (
             "proxy hostname: not found",
-            "ERROR: docker.io/other/oc:" + TAG + ": not found",
+            "ERROR: docker.io/other/openstor-cli:" + TAG + ": not found",
             "ERROR: " + ref + "-other: not found",
             "ERROR: " + ref + ": not found (proxy failure)",
         ):
@@ -97,13 +97,13 @@ class ImageReferenceTests(unittest.TestCase):
                 self.assertNotEqual(self.probe(ref, ref, error).returncode, 0)
 
     def test_auth_network_and_rate_limit_fail_closed(self):
-        ref = "docker.io/soulteary/oc:" + TAG
+        ref = "docker.io/openstor/openstor-cli:" + TAG
         for error in ("401 Unauthorized", "403 Forbidden", "429 Too Many Requests", "TLS handshake timeout", "no such host"):
             with self.subTest(error=error):
                 self.assertNotEqual(self.probe(ref, ref, error).returncode, 0)
 
     def test_manifest_unknown_remains_supported(self):
-        ref = "docker.io/soulteary/oc:" + TAG
+        ref = "docker.io/openstor/openstor-cli:" + TAG
         for error in ("ERROR: manifest unknown", "MANIFEST_UNKNOWN"):
             with self.subTest(error=error):
                 self.assertEqual(self.probe(ref, ref, error).returncode, 0)

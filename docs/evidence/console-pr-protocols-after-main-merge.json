@@ -82,7 +82,7 @@
       "elapsedSeconds": 1.501,
       "status": "passed",
       "reason": "named-test-ran-and-passed",
-      "test": "TestOtterIOSTSIntegration"
+      "test": "TestOpenStorSTSIntegration"
     }
   ],
   "passed": true,

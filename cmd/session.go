@@ -23,20 +23,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/soulteary/mc/pkg/probe"
+	"github.com/openstor/openstor-cli/pkg/probe"
 )
-
-// migrateSession migrates all previous migration to latest.
-func migrateSession() {
-	// We no longer support sessions older than v5. They will be removed.
-	migrateSessionV5ToV6()
-
-	// Migrate V6 to V7.
-	migrateSessionV6ToV7()
-
-	// Migrate V7 to V8
-	migrateSessionV7ToV8()
-}
 
 // createSessionDir - create session directory.
 func createSessionDir() *probe.Error {
@@ -53,7 +41,7 @@ func createSessionDir() *probe.Error {
 
 // getSessionDir - get session directory.
 func getSessionDir() (string, *probe.Error) {
-	configDir, err := getMcConfigDir()
+	configDir, err := getOpenStorCLIConfigDir()
 	if err != nil {
 		return "", err.Trace()
 	}

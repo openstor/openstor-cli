@@ -154,7 +154,7 @@ def main():
             report['harnesses'][name] = sha256(ROOT / 'buildscripts' / name)
         report['harnesses']['sts_integration_test.go'] = sha256(ROOT / 'internal/oidc/sts_integration_test.go')
         report['harnesses']['diagnostics_test.go'] = sha256(ROOT / 'internal/storageclient/diagnostics_test.go')
-        env = {k: v for k, v in os.environ.items() if not k.startswith(('OC_', 'OTTERIO_'))}
+        env = {k: v for k, v in os.environ.items() if not k.startswith(('OPENSTOR_CLI_', 'OPENSTOR_'))}
         env.update(NO_PROXY='*', no_proxy='*', PYTHONDONTWRITEBYTECODE='1')
         range_path = report_path.with_name(report_path.stem + '-range.json')
         range_path.unlink(missing_ok=True)
@@ -163,10 +163,10 @@ def main():
                        '--console', paths['console'], '--server', paths['server'], '--server-source',
                        args.server_source, '--output', str(range_path)], 240),
             ('diagnostics', [sys.executable, 'buildscripts/test-console-diagnostics.py', '--server', paths['server']], 120),
-            ('oidc-sts', ['go', 'test', '-json', './internal/oidc', '-run', '^TestOtterIOSTSIntegration$',
+            ('oidc-sts', ['go', 'test', '-json', './internal/oidc', '-run', '^TestOpenStorSTSIntegration$',
                           '-count=1', '-timeout=90s'], 120),
         ]
-        env.update(OC_OIDC_TEST_SERVER=paths['server'], OC_OIDC_TEST_SERVER_SOURCE=args.server_source)
+        env.update(OPENSTOR_CLI_OIDC_TEST_SERVER=paths['server'], OPENSTOR_CLI_OIDC_TEST_SERVER_SOURCE=args.server_source)
         for name, command, timeout in commands:
             code, output, elapsed = run(command, env, timeout)
             detail = {'name': name, 'exitCode': code, 'elapsedSeconds': elapsed,
@@ -183,7 +183,7 @@ def main():
                     except (OSError, ValueError, KeyError, TypeError):
                         pass
                 else:
-                    test = 'TestDiagnosticsRealServer' if name == 'diagnostics' else 'TestOtterIOSTSIntegration'
+                    test = 'TestDiagnosticsRealServer' if name == 'diagnostics' else 'TestOpenStorSTSIntegration'
                     if go_result(output, test):
                         detail.update(status='passed', reason='named-test-ran-and-passed', test=test)
                     else:

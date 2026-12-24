@@ -22,12 +22,12 @@ import (
 
 // Collection of mc flags currently supported
 var globalFlags = []cli.Flag{
-	&cli.StringFlag{Name: "admin-url", Usage: "explicit OtterIO management endpoint (OC_ADMIN_URL or OC_ADMIN_URL_<alias>)"},
-	&cli.StringFlag{Name: "admin-ca", Usage: "PEM CA file for the management endpoint (OC_ADMIN_CA or OC_ADMIN_CA_<alias>)"},
+	&cli.StringFlag{Name: "admin-url", Usage: "explicit OpenStor management endpoint (OPENSTOR_CLI_ADMIN_URL or OPENSTOR_CLI_ADMIN_URL_<alias>)"},
+	&cli.StringFlag{Name: "admin-ca", Usage: "PEM CA file for the management endpoint (OPENSTOR_CLI_ADMIN_CA or OPENSTOR_CLI_ADMIN_CA_<alias>)"},
 	&cli.StringFlag{
 		Name: "config-dir", Aliases: []string{"C"},
-		Sources: cli.EnvVars("OC_CONFIG_DIR", "MC_CONFIG_DIR"),
-		Value:   mustGetMcConfigDir(),
+		Sources: cli.EnvVars("OPENSTOR_CLI_CONFIG_DIR"),
+		Value:   mustGetOpenStorCLIConfigDir(),
 		Usage:   "path to configuration folder",
 	},
 	&cli.BoolFlag{

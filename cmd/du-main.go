@@ -25,9 +25,9 @@ import (
 
 	humanize "github.com/dustin/go-humanize"
 	"github.com/fatih/color"
-	json "github.com/soulteary/mc/pkg/colorjson"
-	"github.com/soulteary/mc/pkg/probe"
-	"github.com/soulteary/otterio/pkg/console"
+	json "github.com/openstor/openstor-cli/pkg/colorjson"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -71,7 +71,7 @@ FLAGS:
   {{range .VisibleFlags}}{{.}}
   {{end}}
 ENVIRONMENT VARIABLES:
-  OC_ENCRYPT_KEY (MC_ENCRYPT_KEY): list of comma delimited prefix=secret values
+  OPENSTOR_CLI_ENCRYPT_KEY (OPENSTOR_CLI_ENCRYPT_KEY): list of comma delimited prefix=secret values
 
 EXAMPLES:
   1. Summarize disk usage of 'jazz-songs' bucket recursively.

@@ -647,10 +647,10 @@
     },
     {
       "type": "library",
-      "name": "github.com/soulteary/otterio",
+      "name": "github.com/openstor/openstor",
       "version": "v0.0.0-20261004215341-be8596f0d69d",
-      "bom-ref": "pkg:golang/github.com/soulteary/otterio@v0.0.0-20261004215341-be8596f0d69d",
-      "purl": "pkg:golang/github.com/soulteary/otterio@v0.0.0-20261004215341-be8596f0d69d",
+      "bom-ref": "pkg:golang/github.com/openstor/openstor@v0.0.0-20261004215341-be8596f0d69d",
+      "purl": "pkg:golang/github.com/openstor/openstor@v0.0.0-20261004215341-be8596f0d69d",
       "properties": [
         {
           "name": "go:module:sum",

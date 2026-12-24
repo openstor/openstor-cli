@@ -30,17 +30,17 @@ import (
 
 func genLDFlags(version string) string {
 	var ldflagsStr string
-	ldflagsStr = "-s -w -X github.com/soulteary/mc/cmd.Version=" + version + " "
-	ldflagsStr = ldflagsStr + "-X github.com/soulteary/mc/cmd.ReleaseTag=" + releaseTag(version) + " "
-	ldflagsStr = ldflagsStr + "-X github.com/soulteary/mc/cmd.CommitID=" + commitID() + " "
-	ldflagsStr = ldflagsStr + "-X github.com/soulteary/mc/cmd.ShortCommitID=" + commitID()[:12]
+	ldflagsStr = "-s -w -X github.com/openstor/openstor-cli/cmd.Version=" + version + " "
+	ldflagsStr = ldflagsStr + "-X github.com/openstor/openstor-cli/cmd.ReleaseTag=" + releaseTag(version) + " "
+	ldflagsStr = ldflagsStr + "-X github.com/openstor/openstor-cli/cmd.CommitID=" + commitID() + " "
+	ldflagsStr = ldflagsStr + "-X github.com/openstor/openstor-cli/cmd.ShortCommitID=" + commitID()[:12]
 	return ldflagsStr
 }
 
 // genReleaseTag prints release tag to the console for easy git tagging.
 func releaseTag(version string) string {
 	relPrefix := "DEVELOPMENT"
-	if prefix := os.Getenv("MC_RELEASE"); prefix != "" {
+	if prefix := os.Getenv("OPENSTOR_CLI_RELEASE"); prefix != "" {
 		relPrefix = prefix
 	}
 

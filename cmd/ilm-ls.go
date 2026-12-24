@@ -23,11 +23,11 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/soulteary/mc/cmd/ilm"
-	json "github.com/soulteary/mc/pkg/colorjson"
-	"github.com/soulteary/mc/pkg/probe"
-	"github.com/soulteary/otterio-sdk/v7/pkg/lifecycle"
-	"github.com/soulteary/otterio/pkg/console"
+	"github.com/openstor/openstor-cli/cmd/ilm"
+	json "github.com/openstor/openstor-cli/pkg/colorjson"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor-sdk/v8/pkg/lifecycle"
+	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 

@@ -12,7 +12,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/soulteary/mc/internal/consoleapi"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
 )
 
 func (s *Server) isFeatureRoute(path string) bool {
@@ -60,7 +60,7 @@ func (s *Server) serveFeatures(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if sess.runtime.writer == nil {
-		writeError(w, 403, "writes_disabled", "Restart OC with writes explicitly enabled to manage buckets.")
+		writeError(w, 403, "writes_disabled", "Restart openstor-console with writes explicitly enabled to manage buckets.")
 		return
 	}
 	backend, ok := sess.runtime.backend.(consoleapi.BucketBackend)
@@ -163,7 +163,7 @@ func validShareName(name string) bool {
 
 func (s *Server) createShare(w http.ResponseWriter, r *http.Request, sess *session) {
 	if !s.allowSharing {
-		writeError(w, 403, "sharing_disabled", "Restart OC with sharing explicitly enabled to create download links.")
+		writeError(w, 403, "sharing_disabled", "Restart openstor-console with sharing explicitly enabled to create download links.")
 		return
 	}
 	backend, ok := sess.runtime.backend.(consoleapi.ShareBackend)

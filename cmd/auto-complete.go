@@ -123,8 +123,8 @@ func (adm adminConfigComplete) Predict(a complete.Args) (prediction []string) {
 		sort.Strings(prediction)
 	}()
 
-	loadMcConfig = loadMcConfigFactory()
-	conf, err := loadMcConfig()
+	loadOpenStorCLIConfig = loadOpenStorCLIConfigFactory()
+	conf, err := loadOpenStorCLIConfig()
 	if err != nil {
 		return
 	}
@@ -163,8 +163,8 @@ func (s3 s3Complete) Predict(a complete.Args) (prediction []string) {
 		sort.Strings(prediction)
 	}()
 
-	loadMcConfig = loadMcConfigFactory()
-	conf, err := loadMcConfig()
+	loadOpenStorCLIConfig = loadOpenStorCLIConfigFactory()
+	conf, err := loadOpenStorCLIConfig()
 	if err != nil {
 		return nil
 	}
@@ -203,8 +203,8 @@ func (al aliasComplete) Predict(a complete.Args) (prediction []string) {
 		sort.Strings(prediction)
 	}()
 
-	loadMcConfig = loadMcConfigFactory()
-	conf, err := loadMcConfig()
+	loadOpenStorCLIConfig = loadOpenStorCLIConfigFactory()
+	conf, err := loadOpenStorCLIConfig()
 	if err != nil {
 		return nil
 	}
@@ -227,8 +227,7 @@ var fsCompleter = fsComplete{}
 // The list of all commands supported by mc with their mapping
 // with their bash completer function
 var completeCmds = map[string]complete.Predictor{
-	"/config/import": fsCompleter,
-	"/doctor":        aliasCompleter,
+	"/doctor": aliasCompleter,
 	// S3 API level commands
 	"/ls":     complete.PredictOr(s3Completer, fsCompleter),
 	"/cp":     complete.PredictOr(s3Completer, fsCompleter),
@@ -255,8 +254,7 @@ var completeCmds = map[string]complete.Predictor{
 	"/legalhold/clear": s3Completer,
 	"/legalhold/info":  s3Completer,
 
-	"/sql": s3Completer,
-	"/mb":  aliasCompleter,
+	"/mb": aliasCompleter,
 
 	"/event/add":    s3Complete{deepLevel: 2},
 	"/event/list":   s3Complete{deepLevel: 2},
@@ -301,7 +299,6 @@ var completeCmds = map[string]complete.Predictor{
 	"/undo": s3Completer,
 
 	// Admin API commands MinIO only.
-	"/admin/heal": s3Completer,
 
 	"/admin/info": aliasCompleter,
 
@@ -315,7 +312,6 @@ var completeCmds = map[string]complete.Predictor{
 
 	"/admin/trace":     aliasCompleter,
 	"/admin/console":   aliasCompleter,
-	"/admin/update":    aliasCompleter,
 	"/admin/top/locks": aliasCompleter,
 
 	"/admin/service/stop":    aliasCompleter,
@@ -364,19 +360,9 @@ var completeCmds = map[string]complete.Predictor{
 	"/admin/bucket/remote/bandwidth": aliasCompleter,
 	"/admin/bucket/quota":            aliasCompleter,
 
-	"/admin/kms/key/create": aliasCompleter,
-	"/admin/kms/key/status": aliasCompleter,
-
-	"/admin/subnet/health": aliasCompleter,
-	"/admin/report":        aliasCompleter,
-	"/admin/health":        aliasCompleter,
-	"/admin/obd":           aliasCompleter,
-
 	"/alias/set":    nil,
 	"/alias/list":   aliasCompleter,
 	"/alias/remove": aliasCompleter,
-
-	"/update": nil,
 }
 
 // flagsToCompleteFlags transforms a cli.Flag to complete.Flags

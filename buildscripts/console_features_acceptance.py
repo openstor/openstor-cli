@@ -310,13 +310,13 @@ def verify_features(root, bucket, cli, readonly, session, viewer, start_console,
         admin_ca = config['aliases']['store'].get('adminCAFile')
         admin_context = ssl.create_default_context(cafile=admin_ca) if admin_ca else context
         status, capability_body, capability_headers = signed_request(
-            config['aliases']['store']['adminURL'], 'GET', '/otterio/admin/v3/iam-create', b'',
+            config['aliases']['store']['adminURL'], 'GET', '/openstor/admin/v3/iam-create', b'',
             manager, manager_secret, admin_context, query(kind='user', target=user))
         if iam_create_unsupported:
             # The current server lacks conditional creation. Verify that exact
             # boundary after exercising its native history/sharing/ZIP paths;
             # never turn arbitrary feature failures into an accepted skip.
-            assert status in (400, 404, 501) and not capability_headers.get('X-Otterio-IAM-Create'), {'status': status}
+            assert status in (400, 404, 501) and not capability_headers.get('X-OpenStor-IAM-Create'), {'status': status}
             refused = action(writer, headers, 'user.create', user, expected=501, user=user)
             assert refused['code'] == 'iam_create_unsupported'
             group = 'features-group-' + secrets.token_hex(4)
@@ -332,7 +332,7 @@ def verify_features(root, bucket, cli, readonly, session, viewer, start_console,
             checks.append('current server IAM reads enforce permissions; missing create-only protocol refuses user/group creation without creating targets')
             return metrics
         assert status == 200, {'status': status, 'reply': capability_body[:300]}
-        assert capability_headers.get('X-Otterio-IAM-Create') == 'v1'
+        assert capability_headers.get('X-OpenStor-IAM-Create') == 'v1'
         assert json.loads(capability_body) == {'kind': 'user', 'target': user, 'createOnly': True}
         created = action(writer, headers, 'user.create', user, user=user)
         assert created['credentials']['accessKey'] == user and created['credentials']['secretKey']

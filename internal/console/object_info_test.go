@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/soulteary/mc/internal/consoleapi"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
 )
 
 func TestObjectInfoUsesExactAuthenticatedScope(t *testing.T) {

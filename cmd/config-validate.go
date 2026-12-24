@@ -23,14 +23,14 @@ import (
 
 // Check if version of the config is valid
 func validateConfigVersion(config *configV10) (bool, string) {
-	if config.Version != globalMCConfigVersion {
+	if config.Version != globalOpenStorCLIConfigVersion {
 		return false, fmt.Sprintf("Config version '%s' does not match mc config version '%s', please update your binary.\n",
-			config.Version, globalMCConfigVersion)
+			config.Version, globalOpenStorCLIConfigVersion)
 	}
 	return true, ""
 }
 
-// Verifies the config file of the OC client
+// Verifies the config file of the OpenStor CLI client
 func validateConfigFile(config *configV10) (bool, []string) {
 	ok, err := validateConfigVersion(config)
 	var validationSuccessful = true

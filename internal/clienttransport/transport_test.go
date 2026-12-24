@@ -30,7 +30,7 @@ func TestNormalizeOnlySignedEmptyAdminBody(t *testing.T) {
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			body := &countedBody{ReadCloser: io.NopCloser(strings.NewReader(test.body))}
-			req, err := http.NewRequest(http.MethodPut, "http://localhost/otterio/admin/v3/test", body)
+			req, err := http.NewRequest(http.MethodPut, "http://localhost/openstor/admin/v3/test", body)
 			if err != nil {
 				t.Fatal(err)
 			}

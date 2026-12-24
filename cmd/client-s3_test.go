@@ -25,7 +25,6 @@ import (
 	"net/http/httptest"
 	"strconv"
 
-	minio "github.com/soulteary/otterio-sdk/v7"
 	. "gopkg.in/check.v1"
 )
 
@@ -236,30 +235,5 @@ func (s *TestSuite) TestObjectOperations(c *C) {
 		_, err := io.Copy(&buffer, reader)
 		c.Assert(err, IsNil)
 		c.Assert(buffer.Bytes(), DeepEquals, object.data)
-	}
-}
-
-var testSelectCompressionTypeCases = []struct {
-	opts            SelectObjectOpts
-	object          string
-	compressionType minio.SelectCompressionType
-}{
-	{SelectObjectOpts{CompressionType: minio.SelectCompressionNONE}, "a.gzip", minio.SelectCompressionNONE},
-	{SelectObjectOpts{CompressionType: minio.SelectCompressionBZIP}, "a.gz", minio.SelectCompressionBZIP},
-	{SelectObjectOpts{}, "t.parquet", minio.SelectCompressionNONE},
-	{SelectObjectOpts{}, "x.csv.gz", minio.SelectCompressionGZIP},
-	{SelectObjectOpts{}, "x.json.bz2", minio.SelectCompressionBZIP},
-	{SelectObjectOpts{}, "b.gz", minio.SelectCompressionGZIP},
-	{SelectObjectOpts{}, "k.bz2", minio.SelectCompressionBZIP},
-	{SelectObjectOpts{}, "a.csv", minio.SelectCompressionNONE},
-	{SelectObjectOpts{}, "a.json", minio.SelectCompressionNONE},
-}
-
-// TestSelectCompressionType - tests compression type returned
-// by method
-func (s *TestSuite) TestSelectCompressionType(c *C) {
-	for _, test := range testSelectCompressionTypeCases {
-		cType := selectCompressionType(test.opts, test.object)
-		c.Assert(cType, DeepEquals, test.compressionType)
 	}
 }

@@ -17,8 +17,8 @@
 package cmd
 
 import (
-	"github.com/soulteary/mc/pkg/probe"
-	"github.com/soulteary/otterio/pkg/madmin"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor/pkg/madmin"
 	"github.com/urfave/cli/v3"
 )
 
@@ -39,7 +39,7 @@ FLAGS:
   {{range .VisibleFlags}}{{.}}
   {{end}}
 EXAMPLES:
-  1. Enable the service account 'J123C4ZXEQN8RK6ND35I' in OtterIO server.
+  1. Enable the service account 'J123C4ZXEQN8RK6ND35I' in OpenStor server.
      {{Prompt}} {{.FullName}} store/ J123C4ZXEQN8RK6ND35I
 `,
 }

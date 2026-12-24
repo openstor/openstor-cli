@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/soulteary/mc/pkg/probe"
+	"github.com/openstor/openstor-cli/pkg/probe"
 )
 
 func TestMirrorWatchRecoveryTriggers(t *testing.T) {
@@ -61,9 +61,9 @@ func TestMirrorWatchRecoveryTriggers(t *testing.T) {
 }
 
 func TestMirrorReconcileEqualMetadata(t *testing.T) {
-	previous := loadMcConfig
-	loadMcConfig = func() (*configV10, *probe.Error) { return newConfigV10(), nil }
-	defer func() { loadMcConfig = previous }()
+	previous := loadOpenStorCLIConfig
+	loadOpenStorCLIConfig = func() (*configV10, *probe.Error) { return newConfigV10(), nil }
+	defer func() { loadOpenStorCLIConfig = previous }()
 	source, target := t.TempDir(), t.TempDir()
 	sourcePath, targetPath := filepath.Join(source, "file"), filepath.Join(target, "file")
 	if err := os.WriteFile(sourcePath, []byte("new"), 0600); err != nil {
@@ -99,7 +99,7 @@ func TestMirrorReconcileEqualMetadata(t *testing.T) {
 }
 
 func TestFSWatchCLIHelper(t *testing.T) {
-	raw := os.Getenv("OC_TEST_WATCH_CLI_ARGS")
+	raw := os.Getenv("OPENSTOR_CLI_TEST_WATCH_CLI_ARGS")
 	if raw == "" {
 		return
 	}
@@ -129,7 +129,7 @@ func TestMirrorPeriodicRecoveryCLI(t *testing.T) {
 	}
 	args, _ := json.Marshal([]string{"--config-dir", filepath.Join(root, "config"), "--json", "mirror", "--watch", "--overwrite", "--remove", "--watch-rescan-interval", "1s", "--watch-verify-interval", "1s", source, target})
 	command := exec.Command(executable, "-test.run=^TestFSWatchCLIHelper$")
-	command.Env = append(os.Environ(), "OC_TEST_WATCH_CLI_ARGS="+string(args))
+	command.Env = append(os.Environ(), "OPENSTOR_CLI_TEST_WATCH_CLI_ARGS="+string(args))
 	log, err := os.Create(filepath.Join(root, "output"))
 	if err != nil {
 		t.Fatal(err)

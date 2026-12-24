@@ -24,7 +24,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/soulteary/mc/pkg/ioutils"
+	"github.com/openstor/openstor-cli/pkg/ioutils"
 
 	. "gopkg.in/check.v1"
 )

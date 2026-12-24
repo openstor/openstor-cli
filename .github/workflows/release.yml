@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: oc-release-${{ inputs.tag || github.ref_name }}
+  group: openstor-cli-release-${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -78,27 +78,27 @@ jobs:
         with:
           go-version-file: go.mod
           cache: true
-      - name: Build eleven target archives with source identity and licenses
-        run: python3 buildscripts/build-release.py "$RELEASE_TAG" --output "$RUNNER_TEMP/oc-release"
+      - name: Build launch-target archives with source identity and licenses
+        run: python3 buildscripts/build-release.py "$RELEASE_TAG" --output "$RUNNER_TEMP/cli-release"
       - name: Smoke test the packaged Linux amd64 executable
         run: |
           set -euo pipefail
           smoke_dir="$(mktemp -d)"
-          tar -xzf "$RUNNER_TEMP/oc-release/oc-${RELEASE_TAG}-linux-amd64.tar.gz" -C "$smoke_dir"
-          binary="$smoke_dir/oc-${RELEASE_TAG}-linux-amd64/oc"
+          tar -xzf "$RUNNER_TEMP/cli-release/openstor-cli-${RELEASE_TAG}-linux-amd64.tar.gz" -C "$smoke_dir"
+          binary="$smoke_dir/openstor-cli-${RELEASE_TAG}-linux-amd64/openstor-cli"
           "$binary" --version | grep -F -- "$RELEASE_TAG"
           "$binary" --help >/dev/null
-          console="$smoke_dir/oc-${RELEASE_TAG}-linux-amd64/oc-console"
-          test "$("$console" --version)" = "oc-console $RELEASE_TAG"
+          console="$smoke_dir/openstor-cli-${RELEASE_TAG}-linux-amd64/openstor-console"
+          test "$("$console" --version)" = "openstor-console $RELEASE_TAG"
           "$console" --help >/dev/null
       - name: Prepare the image context from verified release archives
         env:
           RELEASE_SHA: ${{ steps.meta.outputs.sha }}
         run: |
           set -euo pipefail
-          (cd "$RUNNER_TEMP/oc-release" && sha256sum -c checksums.txt)
+          (cd "$RUNNER_TEMP/cli-release" && sha256sum -c checksums.txt)
           python3 buildscripts/release-images.py "$RELEASE_TAG" \
-            --artifacts "$RUNNER_TEMP/oc-release" --output "$RUNNER_TEMP/oc-image" \
+            --artifacts "$RUNNER_TEMP/cli-release" --output "$RUNNER_TEMP/cli-image" \
             --source-sha "$RELEASE_SHA"
       - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
@@ -123,7 +123,7 @@ jobs:
           echo "ghcr_repository=$GHCR_REPO" >> "$GITHUB_OUTPUT"
           dockerhub_published=false
           if [ -n "$DOCKERHUB_USERNAME" ] && [ -n "$DOCKERHUB_TOKEN" ]; then
-            TAGS="${TAGS},${DOCKERHUB_USERNAME}/oc:${RELEASE_TAG}"
+            TAGS="${TAGS},${DOCKERHUB_USERNAME}/openstor-cli:${RELEASE_TAG}"
             dockerhub_published=true
           fi
           IFS=',' read -ra references <<< "$TAGS"
@@ -134,8 +134,8 @@ jobs:
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         id: image
         with:
-          context: ${{ runner.temp }}/oc-image
-          file: ${{ runner.temp }}/oc-image/Dockerfile.release
+          context: ${{ runner.temp }}/cli-image
+          file: ${{ runner.temp }}/cli-image/Dockerfile.release
           platforms: linux/amd64,linux/arm64
           push: true
           build-args: |
@@ -146,13 +146,13 @@ jobs:
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
           provenance: false
-          cache-from: type=gha,scope=oc-release
-          cache-to: type=gha,scope=oc-release,mode=max
+          cache-from: type=gha,scope=openstor-cli-release
+          cache-to: type=gha,scope=openstor-cli-release,mode=max
       - name: Verify the pushed image by digest
         env:
           IMAGE_REF: ${{ steps.tags.outputs.ghcr_repository }}@${{ steps.image.outputs.digest }}
           RELEASE_SHA: ${{ steps.meta.outputs.sha }}
-        run: bash buildscripts/verify-release-image.sh "$IMAGE_REF" "$RELEASE_TAG" "$RELEASE_SHA" "https://github.com/$GITHUB_REPOSITORY" "$RUNNER_TEMP/oc-image"
+        run: bash buildscripts/verify-release-image.sh "$IMAGE_REF" "$RELEASE_TAG" "$RELEASE_SHA" "https://github.com/$GITHUB_REPOSITORY" "$RUNNER_TEMP/cli-image"
       - name: Verify registry identities and record the image digest
         env:
           IMAGE_DIGEST: ${{ steps.image.outputs.digest }}
@@ -167,17 +167,17 @@ jobs:
             test "$actual" = "$IMAGE_DIGEST" || { echo '::error::Registry digest differs from the verified image.'; exit 1; }
           done
           python3 buildscripts/release-promotion.py "$RELEASE_TAG" \
-            --write-manifest "$RUNNER_TEMP/oc-release/release-manifest.json" \
+            --write-manifest "$RUNNER_TEMP/cli-release/release-manifest.json" \
             --source-sha "$RELEASE_SHA" --repository "$GITHUB_REPOSITORY" \
             --digest "$IMAGE_DIGEST" --dockerhub-published "$DOCKERHUB_PUBLISHED" \
             --dockerhub-user "$DOCKERHUB_USERNAME"
-          (cd "$RUNNER_TEMP/oc-release" && sha256sum oc-* release-manifest.json > checksums.txt)
+          (cd "$RUNNER_TEMP/cli-release" && sha256sum openstor-cli-* release-manifest.json > checksums.txt)
       - name: Recheck the tag and checksums before draft upload
         run: |
           set -euo pipefail
           git fetch --no-tags --force origin "refs/tags/$RELEASE_TAG:refs/tags/$RELEASE_TAG"
           python3 buildscripts/release-preflight.py --existing "$RELEASE_TAG"
-          (cd "$RUNNER_TEMP/oc-release" && sha256sum -c checksums.txt)
+          (cd "$RUNNER_TEMP/cli-release" && sha256sum -c checksums.txt)
       - name: Upload to a stable draft and verify every downloaded asset
         env:
           RELEASE_SHA: ${{ steps.meta.outputs.sha }}
@@ -185,13 +185,13 @@ jobs:
           set -euo pipefail
           gh api --paginate "repos/${GITHUB_REPOSITORY}/releases?per_page=100" --jq '.[]' | jq -s --arg tag "$RELEASE_TAG" '[.[] | select(.tag_name == $tag)]' > "$RUNNER_TEMP/release-state.json"
           if jq -e 'length == 0' "$RUNNER_TEMP/release-state.json" >/dev/null; then
-            gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --draft --target "$RELEASE_SHA" --title "OC $RELEASE_TAG" --notes-file RELEASE_NOTES.md --latest=false
+            gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --draft --target "$RELEASE_SHA" --title "OpenStor CLI $RELEASE_TAG" --notes-file RELEASE_NOTES.md --latest=false
           else
             jq -e 'length == 1 and .[0].draft == true and .[0].prerelease == false' "$RUNNER_TEMP/release-state.json" >/dev/null
           fi
-          gh release upload "$RELEASE_TAG" "$RUNNER_TEMP/oc-release/"* --repo "$GITHUB_REPOSITORY" --clobber
+          gh release upload "$RELEASE_TAG" "$RUNNER_TEMP/cli-release/"* --repo "$GITHUB_REPOSITORY" --clobber
           verify_dir="$(mktemp -d)"
           gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --dir "$verify_dir"
-          diff <(find "$RUNNER_TEMP/oc-release" -maxdepth 1 -type f -printf '%f\n' | sort) <(find "$verify_dir" -maxdepth 1 -type f -printf '%f\n' | sort)
-          for asset in "$RUNNER_TEMP/oc-release/"*; do cmp "$asset" "$verify_dir/$(basename "$asset")"; done
+          diff <(find "$RUNNER_TEMP/cli-release" -maxdepth 1 -type f -printf '%f\n' | sort) <(find "$verify_dir" -maxdepth 1 -type f -printf '%f\n' | sort)
+          for asset in "$RUNNER_TEMP/cli-release/"*; do cmp "$asset" "$verify_dir/$(basename "$asset")"; done
           printf 'Verified stable draft prepared for %s. Fixed-version registry images were pushed; public release and latest promotion require separate manual workflows.\n' "$RELEASE_TAG" >> "$GITHUB_STEP_SUMMARY"

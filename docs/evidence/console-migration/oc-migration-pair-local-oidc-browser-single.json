@@ -19,7 +19,7 @@
     "Bob saved pre-expiry cookie is rejected after fixed TTL despite successful refresh",
     "Console protected log contains no fixture password, root credential or client secret"
   ],
-  "scope": "isolated HTTPS Keycloak + real OtterIO STS",
+  "scope": "isolated HTTPS Keycloak + real OpenStor STS",
   "harnessSha256": "1185de90e85dd607bce6d02d864e16f4689b8e5da159072bf9e70981c4a0e8b9",
   "programs": {
     "server": {

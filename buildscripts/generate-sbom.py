@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate a CycloneDX 1.6 compiled-module inventory from an OC binary."""
+"""Generate a CycloneDX 1.6 compiled-module inventory from an openstor-cli binary."""
 import argparse
 import hashlib
 import json
@@ -41,10 +41,10 @@ def inventory(binary, require_clean=False):
     with binary.open('rb') as source:
         checksum = hashlib.file_digest(source, 'sha256').hexdigest()
     return {'bomFormat': 'CycloneDX', 'specVersion': '1.6', 'version': 1,
-            'metadata': {'component': {'type': 'application', 'name': 'oc',
+            'metadata': {'component': {'type': 'application', 'name': 'openstor-cli',
                                       'version': info['Main']['Version'],
                                       'hashes': [{'alg': 'SHA-256', 'content': checksum}]},
-                         'properties': [{'name': 'oc:inventory:scope',
+                         'properties': [{'name': 'openstor-cli:inventory:scope',
                                          'value': 'Compiled Go modules; not a vulnerability report or package-level dependency graph'},
                                         {'name': 'go:version', 'value': info['GoVersion']},
                                         {'name': 'go:vcs:revision', 'value': settings.get('vcs.revision', 'unknown')},

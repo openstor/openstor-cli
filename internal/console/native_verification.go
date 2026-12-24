@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/soulteary/mc/internal/consoleapi"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
 )
 
 // Every new API request checks the session's own signed credentials. No shared

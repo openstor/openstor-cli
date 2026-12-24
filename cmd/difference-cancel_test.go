@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/soulteary/mc/pkg/probe"
+	"github.com/openstor/openstor-cli/pkg/probe"
 )
 
 type cancellationListClient struct {

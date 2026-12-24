@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/soulteary/mc/internal/notify"
-	"github.com/soulteary/mc/pkg/probe"
+	"github.com/openstor/openstor-cli/internal/notify"
+	"github.com/openstor/openstor-cli/pkg/probe"
 )
 
 func TestFSWatchWindowsLoss(t *testing.T) {

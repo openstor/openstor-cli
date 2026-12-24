@@ -3,18 +3,18 @@ FROM registry.access.redhat.com/ubi8/ubi-minimal:8.10
 ARG TARGETARCH
 ARG RELEASE
 ARG SOURCE_SHA
-ARG SOURCE_URL=https://github.com/soulteary/oc
+ARG SOURCE_URL=https://github.com/openstor/openstor-cli
 
-LABEL org.opencontainers.image.title="OC" \
+LABEL org.opencontainers.image.title="OpenStor CLI" \
       org.opencontainers.image.source="${SOURCE_URL}" \
       org.opencontainers.image.version="${RELEASE}" \
       org.opencontainers.image.revision="${SOURCE_SHA}" \
       org.opencontainers.image.licenses="Apache-2.0 AND MIT"
 
-COPY dist/oc-linux-${TARGETARCH} /usr/bin/oc
-COPY dist/oc-console-linux-${TARGETARCH} /usr/bin/oc-console
+COPY dist/openstor-cli-linux-${TARGETARCH} /usr/bin/openstor-cli
+COPY dist/openstor-console-linux-${TARGETARCH} /usr/bin/openstor-console
 COPY licenses/ /licenses/
 
 RUN microdnf install ca-certificates --nodocs && microdnf clean all
 
-ENTRYPOINT ["oc"]
+ENTRYPOINT ["openstor-cli"]

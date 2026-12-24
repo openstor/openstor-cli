@@ -20,7 +20,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/soulteary/mc/internal/consoleapi"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
 )
 
 func TestUploadSingleRequiresPerRequestConditionalCapability(t *testing.T) {
@@ -51,7 +51,7 @@ func TestUploadSingleRequiresPerRequestConditionalCapability(t *testing.T) {
 				}
 				if r.Method == http.MethodHead {
 					heads.Add(1)
-					w.Header().Set("X-Otterio-Conditional-Writes", test.capability)
+					w.Header().Set("X-OpenStor-Conditional-Writes", test.capability)
 					w.Header().Set("Last-Modified", "Thu, 08 Oct 2026 00:00:00 GMT")
 					w.Header().Set("ETag", `"existing"`)
 					w.Header().Set("Content-Length", "7")
@@ -140,7 +140,7 @@ func TestUploadMultipartUsesSequentialOwnedPartsAndOpaqueKeys(t *testing.T) {
 		query := r.URL.Query()
 		switch {
 		case r.Method == http.MethodHead:
-			w.Header().Set("X-Otterio-Conditional-Writes", "v1")
+			w.Header().Set("X-OpenStor-Conditional-Writes", "v1")
 			w.WriteHeader(404)
 		case r.Method == http.MethodPost && query.Has("uploads"):
 			initiates.Add(1)
@@ -412,7 +412,7 @@ func TestConditionalCapabilityDoesNotCrossConcurrentUploads(t *testing.T) {
 		}
 		if r.Method == http.MethodHead {
 			if strings.HasSuffix(r.URL.Path, "/supported") {
-				w.Header().Set("X-Otterio-Conditional-Writes", "v1")
+				w.Header().Set("X-OpenStor-Conditional-Writes", "v1")
 				close(gate)
 			} else {
 				<-gate
@@ -469,7 +469,7 @@ func TestUploadAtomicConditionRejectsConcurrentObjectCreation(t *testing.T) {
 				q := r.URL.Query()
 				switch {
 				case r.Method == http.MethodHead:
-					w.Header().Set("X-Otterio-Conditional-Writes", "v1")
+					w.Header().Set("X-OpenStor-Conditional-Writes", "v1")
 					w.WriteHeader(404)
 				case q.Has("uploads"):
 					fmt.Fprint(w, `<InitiateMultipartUploadResult><UploadId>owned</UploadId></InitiateMultipartUploadResult>`)

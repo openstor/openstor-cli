@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise durable tiering with independent, disposable OtterIO processes.
+"""Exercise durable tiering with independent, disposable OpenStor processes.
 
 Uses only synthetic credentials, isolated configuration and temporary disks.
 Actual scanners perform transitions; there are no production test endpoints.
@@ -38,9 +38,9 @@ def scenario(args, name, record):
         access, secret = 'tier-' + secrets.token_hex(6), secrets.token_hex(24)
         credentials = [access, secret]
         secret_values = [secret]
-        env = {key: value for key, value in os.environ.items() if not key.startswith(('OC_', 'MC_', 'OTTERIO_'))}
-        env.update(OTTERIO_ROOT_USER=access, OTTERIO_ROOT_PASSWORD=secret, OTTERIO_BROWSER='off',
-                   OTTERIO_SCANNER_CYCLE='1s', OTTERIO_SCANNER_DELAY='0', OTTERIO_SCANNER_MAX_WAIT='1ms',
+        env = {key: value for key, value in os.environ.items() if not key.startswith(('OPENSTOR_CLI_', 'OPENSTOR_CLI_', 'OPENSTOR_'))}
+        env.update(OPENSTOR_ROOT_USER=access, OPENSTOR_ROOT_PASSWORD=secret, OPENSTOR_BROWSER='off',
+                   OPENSTOR_SCANNER_CYCLE='1s', OPENSTOR_SCANNER_DELAY='0', OPENSTOR_SCANNER_MAX_WAIT='1ms',
                    NO_PROXY='*', no_proxy='*')
         scheme = 'https' if tls else 'http'
         ports = []
@@ -113,7 +113,7 @@ def scenario(args, name, record):
                 if processes[instance].poll() is not None:
                     raise RuntimeError(instance + ' exited during startup')
                 try:
-                    with fixture.local_urlopen(endpoint + '/otterio/health/ready', timeout=1, context=contexts[instance]) as response:
+                    with fixture.local_urlopen(endpoint + '/openstor/health/ready', timeout=1, context=contexts[instance]) as response:
                         if response.status == 200:
                             return
                 except (OSError, urllib.error.HTTPError):
@@ -132,7 +132,7 @@ def scenario(args, name, record):
             # Restart readiness is asynchronous for IAM/bucket metadata. Only
             # repeat reads that explicitly report uninitialized startup state.
             deadline = time.monotonic() + 20
-            while method in ('GET', 'HEAD') and code == 503 and (method == 'HEAD' or b'XOtterioServerNotInitialized' in data) and time.monotonic() < deadline:
+            while method in ('GET', 'HEAD') and code == 503 and (method == 'HEAD' or b'XOpenStorServerNotInitialized' in data) and time.monotonic() < deadline:
                 time.sleep(0.1)
                 code, data, result_headers = request(method, key, body, query, headers, **kwargs)
             if code != status:
@@ -150,7 +150,7 @@ def scenario(args, name, record):
             raise AssertionError('scanner did not reach expected state for ' + key + ': ' + str(dict(latest or {})))
 
         def put(key, payload, when):
-            _, headers = check('PUT', key, payload, headers={'x-otterio-source-mtime': when,
+            _, headers = check('PUT', key, payload, headers={'x-openstor-source-mtime': when,
                 'X-Amz-Meta-Owner': 'owned tier fixture', 'X-Amz-Tagging': 'environment=archive'})
             return headers['X-Amz-Version-Id']
 
@@ -172,14 +172,14 @@ def scenario(args, name, record):
                             '--service', 'ilm', '--label', label, '--path', 'on')
                 arns[label] = json.loads(reply)['RemoteARN']
             assert arns['CURRENT'] != arns['NONCURRENT']
-            unauthenticated = urllib.request.Request(source_admin + '/otterio/admin/v3/list-remote-targets?bucket=source-fixture&type=ilm')
+            unauthenticated = urllib.request.Request(source_admin + '/openstor/admin/v3/list-remote-targets?bucket=source-fixture&type=ilm')
             try:
                 unauthenticated_response = fixture.local_urlopen(unauthenticated, context=contexts['source'], timeout=10)
             except urllib.error.HTTPError as error:
                 unauthenticated_response = error
             with unauthenticated_response:
                 assert unauthenticated_response.status >= 400
-                assert unauthenticated_response.headers.get('X-Otterio-Lifecycle-Transition') is None
+                assert unauthenticated_response.headers.get('X-OpenStor-Lifecycle-Transition') is None
             record['checks'].append('OC registers two independent ILM labels and distinct ARNs on the remote service')
             old = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=12)).replace(microsecond=0)
             old_stamp = old.isoformat().replace('+00:00', 'Z')
@@ -293,7 +293,7 @@ def scenario(args, name, record):
             record['checks'].append('source restart, rule deletion and current-to-noncurrent changes retain exact remote versions, metadata and range reads')
             for arn in arns.values():
                 cli('--json', 'admin', 'bucket', 'remote', 'rm', 'store/source-fixture', '--arn', arn, expected=1,
-                    error_code='XOtterioAdminRemoteRemoveDisallowed')
+                    error_code='XOpenStorAdminRemoteRemoveDisallowed')
             record['checks'].append('durable target references prevent removing both destinations after lifecycle deletion and restart')
             restore = b'<RestoreRequest xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><Days>1</Days></RestoreRequest>'
             check('POST', 'versions/item.txt', restore, query={'restore': '', 'versionId': old_version}, status=202)
@@ -368,14 +368,14 @@ def main():
         if len(args.server_patch) == 1:
             report['serverPatchSHA256'] = report['serverPatches'][0]['sha256']
         report['binaries'] = {name: {'sha256': fixture.digest(path)} for name, path in
-                              [('oc', args.cli), ('oc-console', args.console), ('otterio', args.server)]}
+                              [('oc', args.cli), ('openstor-console', args.console), ('openstor', args.server)]}
         report['harnessSHA256'] = fixture.digest(__file__)
         report['harnesses'] = [{'name': path.name, 'sha256': fixture.digest(path)} for path in
                              [Path(__file__), Path(__file__).with_name('test-console-integration.py'),
                               Path(__file__).with_name('local_http.py')]]
-        sdk_pin = json.loads((Path(__file__).resolve().parents[1] / 'docs' / 'compatibility.json').read_text())['otterioSDK']
+        sdk_pin = json.loads((Path(__file__).resolve().parents[1] / 'docs' / 'compatibility.json').read_text())['openstorSDK']
         build_info = {name: json.loads(subprocess.check_output(['go', 'version', '-m', '-json', path], text=True))
-                      for name, path in [('oc', args.cli), ('oc-console', args.console), ('otterio', args.server)]}
+                      for name, path in [('oc', args.cli), ('openstor-console', args.console), ('openstor', args.server)]}
         for name, info in build_info.items():
             report['binaries'][name]['buildInfo'] = info
         report['sdkPin'] = sdk_pin

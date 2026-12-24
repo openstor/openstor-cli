@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/soulteary/mc/internal/consoleapi"
-	minio "github.com/soulteary/otterio-sdk/v7"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
+	minio "github.com/openstor/openstor-sdk/v8"
 )
 
 // OpenRange opens a closed byte interval against metadata obtained using this
@@ -38,7 +38,7 @@ func (c *Client) OpenRange(ctx context.Context, ref consoleapi.ObjectRef, expect
 	if err != nil {
 		return reject(featureReadError(err))
 	}
-	if ref.VersionID != "" && headers.Get("X-Otterio-Version-Authorization") != "v1" {
+	if ref.VersionID != "" && headers.Get("X-OpenStor-Version-Authorization") != "v1" {
 		return reject(versionAuthorizationUnsupported())
 	}
 	if body == nil || info.ETag != expected.ETag || !versionMatches(ref.VersionID, info.VersionID) || !sameRangeVersion(expected.VersionID, info.VersionID) || !expected.Modified.Equal(info.LastModified) || headers.Get("X-Amz-Delete-Marker") == "true" {
@@ -89,7 +89,7 @@ func (c *Client) OpenRangeFull(ctx context.Context, ref consoleapi.ObjectRef, ex
 	if err != nil {
 		return reject(featureReadError(err))
 	}
-	if ref.VersionID != "" && headers.Get("X-Otterio-Version-Authorization") != "v1" {
+	if ref.VersionID != "" && headers.Get("X-OpenStor-Version-Authorization") != "v1" {
 		return reject(versionAuthorizationUnsupported())
 	}
 	if body == nil || info.ETag != expected.ETag || info.Size != expected.Size || !versionMatches(ref.VersionID, info.VersionID) || !sameRangeVersion(expected.VersionID, info.VersionID) || !expected.Modified.Equal(info.LastModified) || headers.Get("X-Amz-Delete-Marker") == "true" || headers.Get("Content-Range") != "" {

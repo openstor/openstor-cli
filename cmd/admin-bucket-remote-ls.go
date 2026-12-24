@@ -22,9 +22,9 @@ import (
 	"path/filepath"
 
 	"github.com/fatih/color"
-	"github.com/soulteary/mc/pkg/probe"
-	"github.com/soulteary/otterio/pkg/console"
-	"github.com/soulteary/otterio/pkg/madmin"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor/pkg/console"
+	"github.com/openstor/openstor/pkg/madmin"
 	"github.com/urfave/cli/v3"
 )
 
@@ -52,13 +52,13 @@ FLAGS:
   {{range .VisibleFlags}}{{.}}
   {{end}}
 EXAMPLES:
-  1. Get remote bucket target for replication on OtterIO server for bucket 'srcbucket'.
+  1. Get remote bucket target for replication on OpenStor server for bucket 'srcbucket'.
      {{Prompt}} {{.FullName}} store/srcbucket --service "replication"
 
-  2. List all remote bucket target(s) on OtterIO server for bucket 'srcbucket'.
+  2. List all remote bucket target(s) on OpenStor server for bucket 'srcbucket'.
      {{Prompt}} {{.FullName}} store/srcbucket
 
-  3. List all remote bucket target(s) on OtterIO tenant.
+  3. List all remote bucket target(s) on OpenStor tenant.
      {{Prompt}} {{.FullName}} store
 `,
 }

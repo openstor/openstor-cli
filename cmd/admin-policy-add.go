@@ -23,10 +23,10 @@ import (
 	"os"
 
 	"github.com/fatih/color"
-	json "github.com/soulteary/mc/pkg/colorjson"
-	"github.com/soulteary/mc/pkg/probe"
-	"github.com/soulteary/otterio/pkg/console"
-	iampolicy "github.com/soulteary/otterio/pkg/iam/policy"
+	json "github.com/openstor/openstor-cli/pkg/colorjson"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor/pkg/console"
+	iampolicy "github.com/openstor/openstor/pkg/iam/policy"
 	"github.com/urfave/cli/v3"
 )
 
@@ -44,7 +44,7 @@ USAGE:
   {{.FullName}} TARGET POLICYNAME POLICYFILE
 
 POLICYNAME:
-  Name of the canned policy on OtterIO server.
+  Name of the canned policy on OpenStor server.
 
 POLICYFILE:
   Name of the policy file associated with the policy name.

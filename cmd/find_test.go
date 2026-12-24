@@ -424,7 +424,7 @@ func TestStringReplace(t *testing.T) {
 func TestGetExitStatus(t *testing.T) {
 	for _, expected := range []int{0, 1, 2, 127} {
 		cmd := exec.Command(os.Args[0], "-test.run=^TestExitStatusHelper$")
-		cmd.Env = append(os.Environ(), "OC_TEST_EXIT="+strconv.Itoa(expected))
+		cmd.Env = append(os.Environ(), "OPENSTOR_CLI_TEST_EXIT="+strconv.Itoa(expected))
 		if actual := getExitStatus(cmd.Run()); actual != expected {
 			t.Errorf("expected exit status %d, got %d", expected, actual)
 		}
@@ -436,7 +436,7 @@ func TestGetExitStatus(t *testing.T) {
 }
 
 func TestExitStatusHelper(t *testing.T) {
-	value := os.Getenv("OC_TEST_EXIT")
+	value := os.Getenv("OPENSTOR_CLI_TEST_EXIT")
 	if value == "" {
 		return
 	}

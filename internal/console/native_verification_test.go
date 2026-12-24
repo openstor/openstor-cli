@@ -12,7 +12,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/soulteary/mc/internal/consoleapi"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
 )
 
 func verificationFixture(t *testing.T, verify func(context.Context, NativeCredentials) error, reads *atomic.Int32) *Server {

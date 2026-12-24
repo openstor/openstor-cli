@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/soulteary/mc/internal/consoleapi"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
 )
 
 // iamUserMutationPlan captures parent and child scope before any write. No response can replace

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build OC timestamp releases; never create tags or publish artifacts."""
+"""Build OpenStor CLI timestamp releases; never create tags or publish artifacts."""
 import argparse
 import hashlib
 import importlib.util
@@ -18,7 +18,7 @@ SPEC.loader.exec_module(preflight)
 
 def package(root, destination, tag, target, binary, console):
     os_name, arch = target.split('/')
-    stem = f'oc-{tag}-{os_name}-{arch}'
+    stem = f'openstor-cli-{tag}-{os_name}-{arch}'
     assets = {
         binary.name: binary,
         console.name: console,
@@ -55,21 +55,21 @@ def build(root, destination, tag):
     if any(destination.iterdir()):
         raise ValueError('output directory must be empty')
     support = json.loads((root / 'docs/compatibility.json').read_text())
-    flags = ' '.join(['-s -w'] + [f'-X github.com/soulteary/mc/cmd.{key}={value}' for key, value in {
+    flags = ' '.join(['-s -w'] + [f'-X github.com/openstor/openstor-cli/cmd.{key}={value}' for key, value in {
         'Version': version, 'ReleaseTag': tag, 'CommitID': sha, 'ShortCommitID': sha[:12],
     }.items()])
     assets = []
     with tempfile.TemporaryDirectory() as temporary:
-        for target in support['crossCompileTargets']:
+        for target in support['launchTargets']:
             os_name, arch = target.split('/')
-            binary = Path(temporary) / ('oc.exe' if os_name == 'windows' else 'oc')
-            env = dict(os.environ, GOOS=os_name, GOARCH=arch, GOARM='7', CGO_ENABLED='0', GOTOOLCHAIN='local')
+            binary = Path(temporary) / ('openstor-cli.exe' if os_name == 'windows' else 'openstor-cli')
+            env = dict(os.environ, GOOS=os_name, GOARCH=arch, CGO_ENABLED='0', GOTOOLCHAIN='local')
             subprocess.run(['go', 'build', '-tags', 'kqueue', '-trimpath', '-ldflags', flags, '-o', str(binary), '.'], cwd=root, env=env, check=True)
-            console = Path(temporary) / ('oc-console.exe' if os_name == 'windows' else 'oc-console')
-            subprocess.run(['go', 'build', '-mod=readonly', '-trimpath', '-ldflags', f'-s -w -X main.version={tag}', '-o', str(console), './cmd/oc-console'], cwd=root, env=env, check=True)
+            console = Path(temporary) / ('openstor-console.exe' if os_name == 'windows' else 'openstor-console')
+            subprocess.run(['go', 'build', '-mod=readonly', '-trimpath', '-ldflags', f'-s -w -X main.version={tag}', '-o', str(console), './cmd/openstor-console'], cwd=root, env=env, check=True)
             archive = package(root, destination, tag, target, binary, console)
             assets.append({'name': archive.name, 'target': target, 'sha256': hashlib.sha256(archive.read_bytes()).hexdigest()})
-    manifest = {'schema_version': 1, 'release_tag': tag, 'source_commit': sha, 'go_toolchain': support['goToolchain'], 'otterio_sdk': support['otterioSDK'], 'otterio_source': support['otterioSource'], 'storage_sdk': support['storageSDK'], 'otterio_kits': support['otterioKits'], 'cli_framework': support['cliFramework'], 'assets': assets}
+    manifest = {'schema_version': 1, 'release_tag': tag, 'source_commit': sha, 'go_toolchain': support['goToolchain'], 'openstor_sdk': support['openstorSDK'], 'openstor_source': support['openstorSource'], 'storage_sdk': support['storageSDK'], 'openstor_kits': support['openstorKits'], 'cli_framework': support['cliFramework'], 'assets': assets}
     (destination / 'release-manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
     files = sorted(destination.iterdir())
     (destination / 'checksums.txt').write_text(''.join(f'{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n' for path in files))

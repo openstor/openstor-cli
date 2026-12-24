@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/soulteary/mc/internal/consoleapi"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
 )
 
 // serveDiagnostics runs after the standard runtime lease and native verification.

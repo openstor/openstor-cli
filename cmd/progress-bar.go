@@ -24,7 +24,7 @@ import (
 	"github.com/cheggaaa/pb"
 	"github.com/fatih/color"
 
-	"github.com/soulteary/otterio/pkg/console"
+	"github.com/openstor/openstor/pkg/console"
 )
 
 // progress extender.

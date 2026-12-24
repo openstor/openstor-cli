@@ -12,7 +12,7 @@ PREPARE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(PREPARE)
 SHA = "a" * 40
 TAG = "RELEASE.2026-10-22T06-00-00Z"
-REPOSITORY = "soulteary/oc"
+REPOSITORY = "openstor/openstor-cli"
 
 
 class PrepareTagTests(unittest.TestCase):

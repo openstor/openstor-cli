@@ -27,13 +27,13 @@ import (
 	"time"
 
 	humanize "github.com/dustin/go-humanize"
-	json "github.com/soulteary/mc/pkg/colorjson"
-	"github.com/soulteary/mc/pkg/probe"
-	minio "github.com/soulteary/otterio-sdk/v7"
-	"github.com/soulteary/otterio-sdk/v7/pkg/lifecycle"
-	"github.com/soulteary/otterio-sdk/v7/pkg/notification"
-	"github.com/soulteary/otterio-sdk/v7/pkg/replication"
-	"github.com/soulteary/otterio/pkg/console"
+	json "github.com/openstor/openstor-cli/pkg/colorjson"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	minio "github.com/openstor/openstor-sdk/v8"
+	"github.com/openstor/openstor-sdk/v8/pkg/lifecycle"
+	"github.com/openstor/openstor-sdk/v8/pkg/notification"
+	"github.com/openstor/openstor-sdk/v8/pkg/replication"
+	"github.com/openstor/openstor/pkg/console"
 )
 
 // contentMessage container for content message structure.
@@ -268,7 +268,6 @@ type BucketInfo struct {
 	} `json:"Versioning,omitempty"`
 	Encryption struct {
 		Algorithm string `json:"algorithm,omitempty"`
-		KeyID     string `json:"keyId,omitempty"`
 	} `json:"Encryption,omitempty"`
 	Locking struct {
 		Enabled  string              `json:"enabled"`
@@ -353,8 +352,6 @@ func (v bucketInfoMessage) String() string {
 		fmt.Fprintf(&b, "%2s%s", placeHolder, "Encryption: ")
 		fmt.Fprint(&b, console.Colorize("Key", "\n\tAlgorithm: "))
 		fmt.Fprint(&b, console.Colorize("Value", info.Encryption.Algorithm))
-		fmt.Fprint(&b, console.Colorize("Key", "\n\tKey ID: "))
-		fmt.Fprint(&b, console.Colorize("Value", info.Encryption.KeyID))
 		fmt.Fprintln(&b)
 	}
 	fmt.Fprintf(&b, "%2s%s", placeHolder, "Versioning: ")

@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/soulteary/mc/internal/notify"
-	"github.com/soulteary/mc/pkg/probe"
+	"github.com/openstor/openstor-cli/internal/notify"
+	"github.com/openstor/openstor-cli/pkg/probe"
 	"github.com/urfave/cli/v3"
 )
 
@@ -204,7 +204,7 @@ func TestFSWatchQueueSaturation(t *testing.T) {
 func TestFSWatchNativeBurst(t *testing.T) {
 	// FSEvents may exclude OS temporary directories; use a private directory
 	// in the checkout and resolve symlinks before registering the watcher.
-	dir, createErr := os.MkdirTemp(".", ".oc-watch-test-")
+	dir, createErr := os.MkdirTemp(".", ".openstor-cli-watch-test-")
 	if createErr != nil {
 		t.Fatal(createErr)
 	}
@@ -341,14 +341,14 @@ func TestFSWatchForwarderKeepsSourceModificationTime(t *testing.T) {
 }
 
 func TestFSWatchBlockedStatHelper(t *testing.T) {
-	if os.Getenv("OC_TEST_BLOCKING_STAT") != "1" {
+	if os.Getenv("OPENSTOR_CLI_TEST_BLOCKING_STAT") != "1" {
 		return
 	}
 	var path string
 	if err := json.NewDecoder(os.Stdin).Decode(&path); err != nil {
 		os.Exit(2)
 	}
-	if err := os.WriteFile(os.Getenv("OC_TEST_STAT_SIGNAL"), []byte("ready"), 0600); err != nil {
+	if err := os.WriteFile(os.Getenv("OPENSTOR_CLI_TEST_STAT_SIGNAL"), []byte("ready"), 0600); err != nil {
 		os.Exit(3)
 	}
 	time.Sleep(time.Hour)
@@ -366,7 +366,7 @@ func TestFSWatchBlockedStatCancellation(t *testing.T) {
 			}
 			signal := filepath.Join(t.TempDir(), "ready")
 			command := exec.Command(executable, "-test.run=^TestFSWatchBlockedStatHelper$")
-			command.Env = append(os.Environ(), "OC_TEST_BLOCKING_STAT=1", "OC_TEST_STAT_SIGNAL="+signal)
+			command.Env = append(os.Environ(), "OPENSTOR_CLI_TEST_BLOCKING_STAT=1", "OPENSTOR_CLI_TEST_STAT_SIGNAL="+signal)
 			input, err := command.StdinPipe()
 			if err != nil {
 				t.Fatal(err)

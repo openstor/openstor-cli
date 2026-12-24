@@ -21,8 +21,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/soulteary/mc/pkg/probe"
-	"github.com/soulteary/otterio-sdk/v7/pkg/notification"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor-sdk/v8/pkg/notification"
 )
 
 // EventInfo contains the information of the event that occurred and the source

@@ -9,8 +9,8 @@ fi
 image="$1"
 tag="$2"
 source_sha="$3"
-source_url="${4:-https://github.com/soulteary/oc}"
-context="${5:-${OC_IMAGE_CONTEXT:-}}"
+source_url="${4:-https://github.com/openstor/openstor-cli}"
+context="${5:-${OPENSTOR_CLI_IMAGE_CONTEXT:-}}"
 if [[ ! "$image" =~ ^[^[:space:]@]+@sha256:[a-f0-9]{64}$ ]] || [[ ! "$source_sha" =~ ^[a-f0-9]{40}$ ]]; then
   echo 'Require an immutable image digest and a full source commit SHA.' >&2
   exit 1
@@ -24,8 +24,8 @@ if not re.fullmatch(r'RELEASE\.[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}-[0-9]{2}-[0-9
     raise SystemExit('Invalid timestamp release tag')
 datetime.datetime.strptime(tag, 'RELEASE.%Y-%m-%dT%H-%M-%SZ')
 PY
-if [ -z "$context" ] || [ ! -f "$context/dist/oc-linux-amd64" ]; then
-  echo 'Supply the verified image context as the fifth argument or OC_IMAGE_CONTEXT.' >&2
+if [ -z "$context" ] || [ ! -f "$context/dist/openstor-cli-linux-amd64" ]; then
+  echo 'Supply the verified image context as the fifth argument or OPENSTOR_CLI_IMAGE_CONTEXT.' >&2
   exit 1
 fi
 for license in LICENSE NOTICE CREDITS notify-LICENSE; do
@@ -57,23 +57,23 @@ if sorted(platforms) != [('linux', 'amd64'), ('linux', 'arm64')]:
 PY
 docker pull --platform linux/amd64 "$image"
 label() { docker image inspect "$image" --format "{{ index .Config.Labels \"$1\" }}"; }
-test "$(label org.opencontainers.image.title)" = OC
+test "$(label org.opencontainers.image.title)" = "OpenStor CLI"
 test "$(label org.opencontainers.image.source)" = "$source_url"
 test "$(label org.opencontainers.image.version)" = "$tag"
 test "$(label org.opencontainers.image.revision)" = "$source_sha"
 test "$(label org.opencontainers.image.licenses)" = 'Apache-2.0 AND MIT'
-test "$(docker image inspect "$image" --format '{{json .Config.Entrypoint}}')" = '["oc"]'
+test "$(docker image inspect "$image" --format '{{json .Config.Entrypoint}}')" = '["openstor-cli"]'
 version="$(docker run --rm --platform linux/amd64 "$image" --version)"
-test "$version" = "oc version $tag"
+test "$version" = "openstor-cli version $tag"
 docker run --rm --platform linux/amd64 "$image" --help >/dev/null
-test "$(docker run --rm --platform linux/amd64 --entrypoint oc-console "$image" --version)" = "oc-console $tag"
-docker run --rm --platform linux/amd64 --entrypoint oc-console "$image" --help >/dev/null
+test "$(docker run --rm --platform linux/amd64 --entrypoint openstor-console "$image" --version)" = "openstor-console $tag"
+docker run --rm --platform linux/amd64 --entrypoint openstor-console "$image" --help >/dev/null
 
 container="$(docker create --platform linux/amd64 "$image")"
-docker cp "$container:/usr/bin/oc" "$temporary/oc"
-cmp "$temporary/oc" "$context/dist/oc-linux-amd64"
-docker cp "$container:/usr/bin/oc-console" "$temporary/oc-console"
-cmp "$temporary/oc-console" "$context/dist/oc-console-linux-amd64"
+docker cp "$container:/usr/bin/openstor-cli" "$temporary/openstor-cli"
+cmp "$temporary/openstor-cli" "$context/dist/openstor-cli-linux-amd64"
+docker cp "$container:/usr/bin/openstor-console" "$temporary/openstor-console"
+cmp "$temporary/openstor-console" "$context/dist/openstor-console-linux-amd64"
 for license in LICENSE NOTICE CREDITS notify-LICENSE; do
   docker cp "$container:/licenses/$license" "$temporary/$license"
   cmp "$temporary/$license" "$context/licenses/$license"
@@ -82,9 +82,9 @@ docker cp -L "$container:/etc/pki/tls/certs/ca-bundle.crt" "$temporary/ca-bundle
 test -s "$temporary/ca-bundle.crt"
 
 mkdir "$temporary/data"
-printf 'OC release image local filesystem smoke test\n' > "$temporary/data/input"
+printf 'OpenStor CLI release image local filesystem smoke test\n' > "$temporary/data/input"
 docker run --rm --platform linux/amd64 \
   --mount "type=bind,src=$temporary/data,dst=/smoke" \
-  "$image" --config-dir /oc-config cp /smoke/input /smoke/output
+  "$image" --config-dir /tmp/openstor-cli-acceptance cp /smoke/input /smoke/output
 cmp "$temporary/data/input" "$temporary/data/output"
 echo "Verified $image for $tag ($source_sha)"

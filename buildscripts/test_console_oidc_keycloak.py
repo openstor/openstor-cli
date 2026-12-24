@@ -47,7 +47,7 @@ class KeycloakProfileTests(unittest.TestCase):
         self.assertEqual(form.fields, {'csrf': 'protected'})
 
     def test_refresh_nonce_may_be_absent_but_present_nonce_and_identity_must_match(self):
-        initial = {'sub': 'alice', 'iss': 'https://idp.invalid', 'aud': 'oc-console', 'iat': 10, 'nonce': 'bound'}
+        initial = {'sub': 'alice', 'iss': 'https://idp.invalid', 'aud': 'openstor-console', 'iat': 10, 'nonce': 'bound'}
         refreshed = {**initial, 'iat': 11}
         del refreshed['nonce']
         self.assertTrue(check_refresh_claims(initial, refreshed, 'bound')['nonceAbsentAllowed'])

@@ -20,8 +20,8 @@ import (
 	"io"
 	"sync/atomic"
 
-	"github.com/soulteary/mc/pkg/probe"
-	"github.com/soulteary/otterio/pkg/console"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor/pkg/console"
 )
 
 // Status implements a interface that can be used in quit mode or with progressbar.

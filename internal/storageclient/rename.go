@@ -7,14 +7,14 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/soulteary/mc/internal/consoleapi"
-	minio "github.com/soulteary/otterio-sdk/v7"
-	"github.com/soulteary/otterio-sdk/v7/pkg/credentials"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
+	minio "github.com/openstor/openstor-sdk/v8"
+	"github.com/openstor/openstor-sdk/v8/pkg/credentials"
 )
 
 const (
-	conditionalCopyHeader   = "X-Otterio-Conditional-Copy"
-	conditionalDeleteHeader = "X-Otterio-Conditional-Delete"
+	conditionalCopyHeader   = "X-OpenStor-Conditional-Copy"
+	conditionalDeleteHeader = "X-OpenStor-Conditional-Delete"
 )
 
 func renameUnsupported() *consoleapi.Error {

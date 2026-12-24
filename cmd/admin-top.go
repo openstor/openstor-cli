@@ -24,7 +24,7 @@ var adminTopSubcommands = []*cli.Command{
 
 var adminTopCmd = &cli.Command{
 	Name:            "top",
-	Usage:           "provide top like statistics for OtterIO",
+	Usage:           "provide top like statistics for OpenStor",
 	Action:          commandAction(mainAdminTop),
 	Before:          commandBefore(setGlobalsFromContext),
 	Flags:           globalFlags,

@@ -19,13 +19,13 @@ package cmd
 import (
 	"net/url"
 
-	json "github.com/soulteary/mc/pkg/colorjson"
-	"github.com/soulteary/mc/pkg/probe"
-	"github.com/soulteary/otterio/pkg/console"
+	json "github.com/openstor/openstor-cli/pkg/colorjson"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
-//   Configure an alias in OC client
+//   Configure an alias in OpenStor CLI client
 //
 //   ----
 //   NOTE: that the alias command only writes values to the config file.
@@ -56,7 +56,7 @@ var aliasCmd = &cli.Command{
 	Commands:        aliasSubcommands,
 }
 
-// mainAlias is the handle for "mc alias" command. provides sub-commands which write configuration data in json format to config file.
+// mainAlias handles the alias command group, whose subcommands maintain the configuration file.
 func mainAlias(ctx *cli.Command) error {
 	commandNotFound(ctx, aliasSubcommands)
 	return nil
@@ -76,8 +76,6 @@ type aliasMessage struct {
 	SecretKey   string `json:"secretKey,omitempty"`
 	API         string `json:"api,omitempty"`
 	Path        string `json:"path,omitempty"`
-	// Deprecated field, replaced by Path
-	Lookup string `json:"lookup,omitempty"`
 }
 
 // Print the config information of one alias, when prettyPrint flag
@@ -98,16 +96,9 @@ func (h aliasMessage) String() string {
 			Row{"API", "API"},
 			Row{"Path", "Path"},
 		)
-		// Handle deprecated lookup
-		path := h.Path
-		if path == "" {
-			path = h.Lookup
-		}
-		return t.buildRecord(h.Alias, h.URL, h.AdminURL, h.AdminCAFile, h.AccessKey, h.SecretKey, h.API, path)
+		return t.buildRecord(h.Alias, h.URL, h.AdminURL, h.AdminCAFile, h.AccessKey, h.SecretKey, h.API, h.Path)
 	case "remove":
 		return console.Colorize("AliasMessage", "Removed `"+h.Alias+"` successfully.")
-	case "add": // add is deprecated
-		fallthrough
 	case "set":
 		return console.Colorize("AliasMessage", "Added `"+h.Alias+"` successfully.")
 	default:

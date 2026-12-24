@@ -4,7 +4,7 @@
 
 ## 接入方式
 
-OC 继续使用固定的独立 SDK 和服务端依赖，没有修改 `go.mod`、`go.sum` 或模块缓存。固定服务端 `6f6d0835ddff68020f1491c403b958fade22841f` 尚不包含新运行时；可使用已包含 P3 的 OtterIO 当前源码 HEAD，或在固定版本的独立源码副本先应用
+OC 继续使用固定的独立 SDK 和服务端依赖，没有修改 `go.mod`、`go.sum` 或模块缓存。固定服务端 `6f6d0835ddff68020f1491c403b958fade22841f` 尚不包含新运行时；可使用已包含 P3 的 OpenStor 当前源码 HEAD，或在固定版本的独立源码副本先应用
 [基础协议](../buildscripts/console-server-base.patch)，再应用
 [生命周期存储](../buildscripts/lifecycle-storage.patch)，再应用必带的
 [生命周期存储加固](../buildscripts/lifecycle-storage-hardening.patch)。基础协议独立提供设置比较交换和自身改密；
@@ -25,7 +25,7 @@ oc admin bucket remote add store/source \
 oc admin bucket remote ls store/source --service ilm
 ```
 
-CLI 的 ILM 添加、编辑、移除会先发送签名的只读管理请求，要求服务端明确返回 `X-Otterio-Lifecycle-Transition: v1`，再执行修改；缺失、未知、重复标识、重定向和不完整回复均拒绝。此检查需要 `admin:GetBucketTarget` 权限，修改仍需原管理权限。默认配置 CA 与已有管理客户端一致，显式管理 CA 独立覆盖。复制目标管理保留原流程；固定的旧服务端没有原生目标列举路由，不能把旧服务端列举失败当作无目标的证明。
+CLI 的 ILM 添加、编辑、移除会先发送签名的只读管理请求，要求服务端明确返回 `X-OpenStor-Lifecycle-Transition: v1`，再执行修改；缺失、未知、重复标识、重定向和不完整回复均拒绝。此检查需要 `admin:GetBucketTarget` 权限，修改仍需原管理权限。默认配置 CA 与已有管理客户端一致，显式管理 CA 独立覆盖。复制目标管理保留原流程；固定的旧服务端没有原生目标列举路由，不能把旧服务端列举失败当作无目标的证明。
 
 ```xml
 <LifecycleConfiguration>
@@ -75,8 +75,8 @@ CLI 的 ILM 添加、编辑、移除会先发送签名的只读管理请求，�
 
 ```sh
 python3 buildscripts/test-lifecycle-transition-integration.py \
-  --cli /path/to/oc --console /path/to/oc-console \
-  --server /path/to/otterio-with-lifecycle-storage \
+  --cli /path/to/oc --console /path/to/openstor-console \
+  --server /path/to/openstor-with-lifecycle-storage \
   --server-source 6f6d0835ddff68020f1491c403b958fade22841f \
   --server-patch buildscripts/console-server-base.patch \
   --server-patch buildscripts/lifecycle-storage.patch \
@@ -90,7 +90,7 @@ python3 buildscripts/test-lifecycle-transition-integration.py \
 在HTTP/TLS各9组通过。旧[core-only报告](lifecycle-storage-core-results.json)保留原
 二进制的HTTP/TLS各9组通过身份；[完整五层组合报告](console-combined-lifecycle-results.json)同样在独立归档端的HTTP/TLS各9组通过。
 
-OtterIO `docs/console-server-split-results.json` 的逐字等价只比较固定pin的base + storage
+OpenStor `docs/console-server-split-results.json` 的逐字等价只比较固定pin的base + storage
 core与冻结P3。`docs/console-server-hardening-results.json` 另验证必带hardening后的
 独立build及cmd、lifecycle、storageclass native race；最终组合对“current + IAM”
 projection的Go/根module等价见 `docs/console-hardening-equivalence.json`，不包含嵌套
@@ -99,9 +99,9 @@ Mint module差异，也不把缺独立IAM的实际current称为完整组合。
 runtime报告的 `serverPatches` 保存真实应用顺序。三层部署采用base、storage、hardening；
 完整真实程序采用base、storage、versions、IAM、hardening，而CI先加hardening。版本
 native证明核对两顺序内容相同。所有runtime记录程序buildInfo和传递helper摘要；模块
-副本服务端来源仍是声明值，不能由缺VCS的程序推导Git revision。最终汇总为OtterIO
+副本服务端来源仍是声明值，不能由缺VCS的程序推导Git revision。最终汇总为OpenStor
 `docs/console-server-acceptance-results.json`，五个独立profile均已通过。
 
 历史P3、core-only报告和原中间失败保留原二进制与补丁摘要，不能移作当前三层部署
-的通过证据。完整OtterIO测试、分布式、外部提供者、磁盘耗尽、长期soak及远程CI
+的通过证据。完整OpenStor测试、分布式、外部提供者、磁盘耗尽、长期soak及远程CI
 仍需独立结果；交叉编译不代表目标平台原生运行通过。

@@ -9,10 +9,10 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/soulteary/mc/internal/clienttransport"
-	"github.com/soulteary/mc/internal/consoleapi"
-	"github.com/soulteary/otterio-sdk/v7/pkg/credentials"
-	"github.com/soulteary/otterio-sdk/v7/pkg/signer"
+	"github.com/openstor/openstor-cli/internal/clienttransport"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
+	"github.com/openstor/openstor-sdk/v8/pkg/credentials"
+	"github.com/openstor/openstor-sdk/v8/pkg/signer"
 )
 
 const maxDiagnosticsReply = 1 << 20
@@ -32,7 +32,7 @@ func (c *Client) ServerDiagnostics(ctx context.Context) (consoleapi.ServerDiagno
 	if credential.SignerType != credentials.SignatureV4 {
 		return result, &consoleapi.Error{Status: 501, Code: "diagnostics_unsupported", Message: "Diagnostics require signature V4."}
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.adminEndpoint+"/otterio/admin/v3/info", nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.adminEndpoint+"/openstor/admin/v3/info", nil)
 	if err != nil {
 		return result, configError()
 	}

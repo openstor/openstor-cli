@@ -129,7 +129,7 @@ def verify_writes(root, bucket, cli, base, request, session, viewer, viewer_sess
     uri = '/' + bucket + '/write/direct-condition'
     status, _, headers = signed_request(endpoint, 'PUT', uri, b'first', access, secret, context,
                                          extra_headers={'If-None-Match': '*'})
-    assert status == 200 and headers['X-Otterio-Conditional-Writes'] == 'v1'
+    assert status == 200 and headers['X-OpenStor-Conditional-Writes'] == 'v1'
     status, _, _ = signed_request(endpoint, 'PUT', uri, b'second', access, secret, context,
                                   extra_headers={'If-None-Match': '*'})
     assert status == 412 and download('write/direct-condition') == b'first'
@@ -298,7 +298,7 @@ def verify_writes(root, bucket, cli, base, request, session, viewer, viewer_sess
     status, original, _ = signed_request(endpoint, 'GET', '/' + locked_bucket + '/locked', b'', access, secret, context, query=version_query)
     assert status == 200 and original == b'locked version'
     status, retention_error, _ = signed_request(endpoint, 'DELETE', '/' + locked_bucket + '/locked', b'', access, secret, context, query=version_query)
-    # This pinned OtterIO API represents WORM rejection as 400 InvalidRequest.
+    # This pinned OpenStor API represents WORM rejection as 400 InvalidRequest.
     # Verify the protected bytes again rather than treating any 4xx as proof.
     assert status == 400 and ET.fromstring(retention_error).findtext('{*}Code') == 'InvalidRequest', {'permanentRetainedDeleteStatus': status}
     status, original, _ = signed_request(endpoint, 'GET', '/' + locked_bucket + '/locked', b'', access, secret, context, query=version_query)
@@ -312,7 +312,7 @@ def verify_writes(root, bucket, cli, base, request, session, viewer, viewer_sess
     assert status == 200
     foreign_id = ET.fromstring(payload).findtext('{*}UploadId')
     assert foreign_id
-    # OtterIO's erasure implementation lists incomplete sessions for an exact
+    # OpenStor's erasure implementation lists incomplete sessions for an exact
     # object prefix; an unprefixed bucket list is not evidence of cleanup.
     multipart_query = 'prefix=' + urllib.parse.quote(foreign_key, safe='') + '&uploads='
     status, payload, _ = signed_request(endpoint, 'GET', '/' + bucket + '/', b'', access, secret, context, query=multipart_query)

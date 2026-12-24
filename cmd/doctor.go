@@ -9,7 +9,7 @@ import (
 	"runtime/debug"
 	"time"
 
-	"github.com/soulteary/mc/pkg/probe"
+	"github.com/openstor/openstor-cli/pkg/probe"
 	"github.com/urfave/cli/v3"
 )
 
@@ -60,7 +60,7 @@ func mainDoctor(ctx *cli.Command) error {
 		Online: ctx.Bool("online")}
 	if build, ok := debug.ReadBuildInfo(); ok {
 		for _, dep := range build.Deps {
-			if dep.Path == "github.com/soulteary/otterio" {
+			if dep.Path == "github.com/openstor/openstor" {
 				report.AdminSDK = dep.Version
 			}
 		}

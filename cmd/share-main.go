@@ -17,11 +17,6 @@
 package cmd
 
 import (
-	"os"
-	"path/filepath"
-
-	"github.com/soulteary/mc/pkg/probe"
-	"github.com/soulteary/otterio/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -44,22 +39,6 @@ var shareCmd = &cli.Command{
 	Flags:           append(shareFlags, globalFlags...),
 	HideHelpCommand: true,
 	Commands:        shareSubcommands,
-}
-
-// migrateShare migrate to newest version sequentially.
-func migrateShare() {
-	if !isShareDirExists() {
-		return
-	}
-
-	// Shared URLs are now managed by sub-commands. So delete any old URLs file if found.
-	oldShareFile := filepath.Join(mustGetShareDir(), "urls.json")
-	if _, e := os.Stat(oldShareFile); e == nil {
-		// Old file exits.
-		e := os.Remove(oldShareFile)
-		fatalIf(probe.NewError(e), "Unable to delete old `"+oldShareFile+"`.")
-		console.Infof("Removed older version of share `%s` file.\n", oldShareFile)
-	}
 }
 
 // mainShare - main handler for mc share command.

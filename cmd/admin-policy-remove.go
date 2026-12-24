@@ -20,8 +20,8 @@ import (
 	"context"
 
 	"github.com/fatih/color"
-	"github.com/soulteary/mc/pkg/probe"
-	"github.com/soulteary/otterio/pkg/console"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -39,13 +39,13 @@ USAGE:
   {{.FullName}} TARGET POLICYNAME
 
 POLICYNAME:
-  Name of the canned policy on OtterIO server.
+  Name of the canned policy on OpenStor server.
 
 FLAGS:
   {{range .VisibleFlags}}{{.}}
   {{end}}
 EXAMPLES:
-  1. Remove 'writeonly' policy on OtterIO server.
+  1. Remove 'writeonly' policy on OpenStor server.
      {{Prompt}} {{.FullName}} store writeonly
 `,
 }

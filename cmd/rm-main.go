@@ -27,10 +27,10 @@ import (
 	"time"
 
 	"github.com/fatih/color"
-	json "github.com/soulteary/mc/pkg/colorjson"
-	"github.com/soulteary/mc/pkg/probe"
-	minio "github.com/soulteary/otterio-sdk/v7"
-	"github.com/soulteary/otterio/pkg/console"
+	json "github.com/openstor/openstor-cli/pkg/colorjson"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	minio "github.com/openstor/openstor-sdk/v8"
+	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -106,7 +106,7 @@ FLAGS:
   {{range .VisibleFlags}}{{.}}
   {{end}}
 ENVIRONMENT VARIABLES:
-  OC_ENCRYPT_KEY (MC_ENCRYPT_KEY): list of comma delimited prefix=secret values
+  OPENSTOR_CLI_ENCRYPT_KEY (OPENSTOR_CLI_ENCRYPT_KEY): list of comma delimited prefix=secret values
 
 EXAMPLES:
   01. Remove a file.

@@ -22,20 +22,19 @@ import (
 	"time"
 
 	"github.com/fatih/color"
-	"github.com/soulteary/mc/pkg/probe"
-	"github.com/soulteary/otterio/pkg/console"
-	"github.com/soulteary/otterio/pkg/madmin"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor/pkg/console"
+	"github.com/openstor/openstor/pkg/madmin"
 	"github.com/urfave/cli/v3"
 
 	jwtgo "github.com/dgrijalva/jwt-go"
-	json "github.com/soulteary/mc/pkg/colorjson"
+	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	yaml "gopkg.in/yaml.v2"
 )
 
 const (
-	defaultJobName     = "otterio-job"
-	legacyMetricsPath  = "/otterio/prometheus/metrics"
-	defaultMetricsPath = "/otterio/v2/metrics/cluster"
+	defaultJobName     = "openstor-job"
+	defaultMetricsPath = "/openstor/v2/metrics/cluster"
 )
 
 var adminPrometheusGenerateCmd = &cli.Command{
@@ -45,7 +44,7 @@ var adminPrometheusGenerateCmd = &cli.Command{
 	OnUsageError: onUsageError,
 	Before:       commandBefore(setGlobalsFromContext),
 	Flags: append([]cli.Flag{
-		&cli.StringFlag{Name: "metrics-type", Value: "cluster", Usage: "metrics endpoint: cluster, node or legacy"},
+		&cli.StringFlag{Name: "metrics-type", Value: "cluster", Usage: "metrics endpoint: cluster or node"},
 		&cli.BoolFlag{Name: "public", Usage: "omit bearer token for an explicitly public metrics deployment"},
 		&cli.StringFlag{Name: "metrics-ca", Usage: "metrics CA file path on the Prometheus host (HTTPS only)"},
 	}, globalFlags...),
@@ -162,11 +161,9 @@ func buildPrometheusConfig(cfg *aliasConfigV10, info madmin.InfoMessage, metrics
 	switch metricsType {
 	case "", "cluster":
 	case "node":
-		path = "/otterio/v2/metrics/node"
-	case "legacy":
-		path = legacyMetricsPath
+		path = "/openstor/v2/metrics/node"
 	default:
-		return PrometheusConfig{}, fmt.Errorf("metrics type must be cluster, node or legacy")
+		return PrometheusConfig{}, fmt.Errorf("metrics type must be cluster or node")
 	}
 	token := ""
 	if !public {

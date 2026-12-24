@@ -19,7 +19,7 @@ package cmd
 import (
 	"fmt"
 
-	"github.com/soulteary/otterio/pkg/console"
+	"github.com/openstor/openstor/pkg/console"
 )
 
 // Row specifies row description and theme

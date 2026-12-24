@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	minio "github.com/soulteary/otterio-sdk/v7"
+	minio "github.com/openstor/openstor-sdk/v8"
 )
 
 type ObjectLockTestRoundTripper func(*http.Request) (*http.Response, error)

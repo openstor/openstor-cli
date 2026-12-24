@@ -26,9 +26,9 @@ import (
 	"time"
 
 	humanize "github.com/dustin/go-humanize"
-	json "github.com/soulteary/mc/pkg/colorjson"
-	"github.com/soulteary/mc/pkg/probe"
-	"github.com/soulteary/otterio/pkg/console"
+	json "github.com/openstor/openstor-cli/pkg/colorjson"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor/pkg/console"
 )
 
 // printDate - human friendly formatted date.

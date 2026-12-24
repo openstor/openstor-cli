@@ -22,7 +22,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/soulteary/mc/pkg/probe"
+	"github.com/openstor/openstor-cli/pkg/probe"
 )
 
 type copyURLsType uint8

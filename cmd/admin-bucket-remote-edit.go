@@ -25,10 +25,10 @@ import (
 	"time"
 
 	"github.com/fatih/color"
-	"github.com/soulteary/mc/pkg/probe"
-	"github.com/soulteary/otterio/pkg/auth"
-	"github.com/soulteary/otterio/pkg/console"
-	"github.com/soulteary/otterio/pkg/madmin"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor/pkg/auth"
+	"github.com/openstor/openstor/pkg/console"
+	"github.com/openstor/openstor/pkg/madmin"
 	"github.com/urfave/cli/v3"
 )
 
@@ -92,13 +92,13 @@ EXAMPLES:
   1. Edit credentials for existing remote target with arn where a remote target has been configured between sourcebucket on sitea to targetbucket on siteb.
     {{DisableHistory}}
   {{"\t"}}{{Prompt}} {{.FullName}} sitea/sourcebucket \
-                 https://foobar:newpassword@minio.siteb.example.com/targetbucket \
-				 --arn "arn:minio:replication:us-west-1:993bc6b6-accd-45e3-884f-5f3e652aed2a:dest1"
+                 https://foobar:newpassword@s3.siteb.example.com/targetbucket \
+				 --arn "arn:openstor:replication:us-west-1:993bc6b6-accd-45e3-884f-5f3e652aed2a:dest1"
     {{EnableHistory}}
 
   2. Edit remote target for sourceBucket on sitea with specified ARN to enable synchronous replication
 	   {{Prompt}} {{.FullName}} sitea/sourcebucket --sync "enable" \
-				--arn "arn:minio:replication:us-west-1:993bc6b6-accd-45e3-884f-5f3e652aed2a:dest1"
+				--arn "arn:openstor:replication:us-west-1:993bc6b6-accd-45e3-884f-5f3e652aed2a:dest1"
 `,
 }
 

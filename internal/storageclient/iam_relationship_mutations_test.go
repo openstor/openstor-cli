@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/soulteary/mc/internal/consoleapi"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
 )
 
 func TestIAMRelationshipMutationSingleDispatchSignedConditions(t *testing.T) {
@@ -24,17 +24,17 @@ func TestIAMRelationshipMutationSingleDispatchSignedConditions(t *testing.T) {
 			binding := consoleapi.IAMBindings{Kind: "user", Target: "native-parent", Conditional: true, Revision: revision, Policies: []string{}}
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				if r.Method == http.MethodGet {
-					w.Header().Set("X-Otterio-IAM-Relationships", "v1")
-					w.Header().Set("X-Otterio-IAM-Impact-Revision", revision)
+					w.Header().Set("X-OpenStor-IAM-Relationships", "v1")
+					w.Header().Set("X-OpenStor-IAM-Impact-Revision", revision)
 					json.NewEncoder(w).Encode(relation)
 					return
 				}
 				writes.Add(1)
-				if r.URL.Path != "/otterio/admin/v3/iam-relationship-bindings" || r.Header.Get("X-Otterio-IAM-Impact-If-Match") != revision || r.Header.Get(iamBindingsCondition) != revision {
+				if r.URL.Path != "/openstor/admin/v3/iam-relationship-bindings" || r.Header.Get("X-OpenStor-IAM-Impact-If-Match") != revision || r.Header.Get(iamBindingsCondition) != revision {
 					t.Error("wrong coupled protocol")
 				}
 				authorization := r.Header.Get("Authorization")
-				for _, name := range []string{"x-otterio-iam-impact-if-match", "x-otterio-iam-impact-expires", strings.ToLower(iamBindingsCondition)} {
+				for _, name := range []string{"x-openstor-iam-impact-if-match", "x-openstor-iam-impact-expires", strings.ToLower(iamBindingsCondition)} {
 					if !strings.Contains(authorization, name) {
 						t.Error("unsigned mutation condition", name)
 					}
@@ -61,8 +61,8 @@ func TestIAMRelationshipMutationSingleDispatchSignedConditions(t *testing.T) {
 				if scenario == "changed-policy" {
 					afterBinding.Policies = []string{"admin-policy"}
 				}
-				w.Header().Set("X-Otterio-IAM-Relationships", "v1")
-				w.Header().Set("X-Otterio-IAM-Impact-Revision", after.Revision)
+				w.Header().Set("X-OpenStor-IAM-Relationships", "v1")
+				w.Header().Set("X-OpenStor-IAM-Impact-Revision", after.Revision)
 				w.Header().Set(iamBindingsCapability, "v1")
 				w.Header().Set(iamBindingsRevision, afterBinding.Revision)
 				json.NewEncoder(w).Encode(consoleapi.IAMRelationshipMutationResult{Outcome: "confirmed", Bindings: afterBinding, Impact: after})

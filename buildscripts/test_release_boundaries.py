@@ -9,8 +9,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = (
-    'cmd/update-main.go', 'cmd/main.go', 'cmd/admin-subnet-health.go',
-    '.goreleaser.yml', 'Makefile', 'Dockerfile', 'Dockerfile.dev',
+    'cmd/main.go', 'Makefile', 'Dockerfile', 'Dockerfile.dev',
     'Dockerfile.release', 'docker-buildx.sh', 'go.mod',
     'docs/compatibility.json', 'buildscripts/cross-compile.sh',
     'buildscripts/check_budgets.py', 'buildscripts/verify-release-boundaries.py',
@@ -40,20 +39,20 @@ class ReleaseBoundaryTests(unittest.TestCase):
             path.write_text(json.dumps(support))
         return modify
 
-    def test_reviewed_independent_sdk_and_server_baselines_pass(self):
+    def test_canonical_manifest_and_go_mod_pass(self):
         result = self.check()
         self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_server_version_cannot_label_the_independent_sdk(self):
         support = json.loads((ROOT / 'docs/compatibility.json').read_text())
-        sdk = dict(support['storageSDK'], version=support['otterioSDK'])
+        sdk = dict(support['storageSDK'], version=support['openstorSDK'])
         result = self.check(self.manifest_change('storageSDK', sdk))
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('storage SDK differs', result.stderr)
 
     def test_full_sdk_source_must_match_the_reviewed_release(self):
         support = json.loads((ROOT / 'docs/compatibility.json').read_text())
-        sdk = dict(support['storageSDK'], source='6f6d0835ddff68020f1491c403b958fade22841f')
+        sdk = dict(support['storageSDK'], source='a' * 40)
         result = self.check(self.manifest_change('storageSDK', sdk))
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('storage SDK source does not match the reviewed release', result.stderr)
@@ -62,7 +61,7 @@ class ReleaseBoundaryTests(unittest.TestCase):
         support = json.loads((ROOT / 'docs/compatibility.json').read_text())
         cases = (
             ('storageSDK', dict(support['storageSDK'], source='c11549d'), 'full storage SDK source SHA'),
-            ('otterioKits', dict(support['otterioKits'], **{'github.com/soulteary/otterio-kits/md5-simd': 'v1.1.2'}), 'OtterIO kits differ'),
+            ('openstorKits', dict(support['openstorKits'], **{'github.com/openstor/openstor-kits/md5-simd': 'v1.1.2'}), 'OpenStor kits differ'),
         )
         for field, value, message in cases:
             with self.subTest(field=field):
@@ -75,7 +74,16 @@ class ReleaseBoundaryTests(unittest.TestCase):
             (root / 'legacy.go').write_text('package fixture\nimport _ "github.com/minio/minio-go/v7/pkg/credentials"\n')
         result = self.check(modify)
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn('imports a retired storage SDK or kit', result.stderr)
+        self.assertIn('imports a retired module', result.stderr)
+
+    def test_legacy_identity_and_manifest_keys_are_rejected(self):
+        result = self.check(lambda root: (root / 'legacy.go').write_text('package fixture\nconst bad = "X-Otterio-Test"\n'))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('retains a legacy runtime identity', result.stderr)
+        support = json.loads((ROOT / 'docs/compatibility.json').read_text())
+        result = self.check(self.manifest_change('otterioSDK', 'legacy'))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('legacy otterio keys', result.stderr)
 
 
 if __name__ == '__main__':

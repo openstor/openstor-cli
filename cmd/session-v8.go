@@ -27,10 +27,10 @@ import (
 	"sync"
 	"time"
 
-	json "github.com/soulteary/mc/pkg/colorjson"
-	"github.com/soulteary/mc/pkg/probe"
-	"github.com/soulteary/otterio/pkg/console"
-	"github.com/soulteary/otterio/pkg/quick"
+	json "github.com/openstor/openstor-cli/pkg/colorjson"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor-cli/pkg/quick"
+	"github.com/openstor/openstor/pkg/console"
 )
 
 // sessionV8Header for resumable sessions.
@@ -127,7 +127,7 @@ func loadSessionV8(sid string) (*sessionV8, *probe.Error) {
 	}
 
 	// Initialize session config loader.
-	qs, e := quick.NewConfig(s.Header, nil)
+	qs, e := quick.NewConfig(s.Header)
 	if e != nil {
 		return nil, probe.NewError(e).Trace(sid, s.Header.Version)
 	}
@@ -227,7 +227,7 @@ func (s *sessionV8) Save() *probe.Error {
 		s.DataFP.dirty = false
 	}
 
-	qs, e := quick.NewConfig(s.Header, nil)
+	qs, e := quick.NewConfig(s.Header)
 	if e != nil {
 		return probe.NewError(e).Trace(s.SessionID)
 	}
@@ -256,13 +256,13 @@ func (s *sessionV8) setGlobals() {
 // IsModified - returns if in memory session header has changed from
 // its on disk value.
 func (s *sessionV8) isModified(sessionFile string) (bool, *probe.Error) {
-	qs, e := quick.NewConfig(s.Header, nil)
+	qs, e := quick.NewConfig(s.Header)
 	if e != nil {
 		return false, probe.NewError(e).Trace(s.SessionID)
 	}
 
 	var currentHeader = &sessionV8Header{}
-	currentQS, e := quick.LoadConfig(sessionFile, nil, currentHeader)
+	currentQS, e := quick.LoadConfig(sessionFile, currentHeader)
 	if e != nil {
 		// If session does not exist for the first, return modified to
 		// be true.
@@ -297,7 +297,7 @@ func (s *sessionV8) save() *probe.Error {
 	}
 	// Header is modified, we save it.
 	if modified {
-		qs, e := quick.NewConfig(s.Header, nil)
+		qs, e := quick.NewConfig(s.Header)
 		if e != nil {
 			return probe.NewError(e).Trace(s.SessionID)
 		}

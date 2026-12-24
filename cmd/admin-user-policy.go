@@ -23,9 +23,9 @@ import (
 
 	"github.com/fatih/color"
 	jsoniter "github.com/json-iterator/go"
-	"github.com/soulteary/mc/pkg/probe"
-	"github.com/soulteary/otterio/pkg/console"
-	iampolicy "github.com/soulteary/otterio/pkg/iam/policy"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor/pkg/console"
+	iampolicy "github.com/openstor/openstor/pkg/iam/policy"
 	"github.com/urfave/cli/v3"
 )
 

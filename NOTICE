@@ -7,3 +7,5 @@ The MinIO project contains unmodified/modified subcomponents too with
 separate copyright notices and license terms. Your use of the source
 code for the these subcomponents is subject to the terms and conditions
 of the following licenses.
+
+OpenStor modifications: independently maintained under https://github.com/openstor/openstor-cli, derived from the historical Apache-licensed MinIO Client / soulteary/mc codebase at baseline commit b57d253f54ea3cba122105b35693338ef842cd63. Prior notices and licenses remain unchanged.

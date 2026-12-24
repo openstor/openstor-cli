@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""Run OC against disposable real OtterIO servers; never use a user's aliases."""
+"""Run openstor-cli against disposable real OpenStor servers; never use user aliases."""
 import argparse
 from stability_checks import stability_checks
 from local_http import local_urlopen
 import hashlib
 import hmac
 import datetime
-import gzip
 import zipfile
 import json
 import os
@@ -46,66 +45,9 @@ def digest(path):
         return hashlib.file_digest(source, 'sha256').hexdigest()
 
 
-def migration_checks(oc):
-    checks = 0
-    with tempfile.TemporaryDirectory(prefix='oc-migrate-') as temp:
-        root = Path(temp)
-        legacy = root / 'mc' / 'config.json'
-        legacy.parent.mkdir()
-        original = json.dumps({'version': '10', 'aliases': {'migrated': {
-            'url': 'http://127.0.0.1:9000', 'accessKey': 'migration-key',
-            'secretKey': 'migration-secret', 'api': 'S3v4', 'path': 'on',
-            'adminURL': 'https://127.0.0.1:9001', 'adminCAFile': 'ca.pem'}}})
-        legacy.write_text(original)
-        config = root / 'oc'
-        env = {k: v for k, v in os.environ.items() if not k.startswith(('OC_', 'MC_'))}
-        env.update(OC_CONFIG_DIR=str(config), MC_CONFIG_DIR=str(root / 'unused'), NO_PROXY='*')
-        def run(*args, failure=False):
-            nonlocal checks
-            result = subprocess.run([oc, '--json', '--no-color', *args], env=env,
-                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=15)
-            checks += 1
-            if (result.returncode != 0) != failure:
-                raise RuntimeError('migration command failed: ' + str(args[:2]))
-            return result.stdout
-        run('alias', 'list')
-        invalid_timeout = json.loads(run('admin', 'service', 'restart', '--timeout', '0s', 'local', failure=True))
-        assert invalid_timeout['status'] == 'error'
-        checks += 1
-        before = (config / 'config.json').read_bytes()
-        imported = json.loads(run('config', 'import', str(legacy)))
-        assert imported == {'status': 'success', 'aliases': 1}
-        assert legacy.read_text() == original and not (root / 'unused').exists()
-        checks += 2
-        backups = list(config.glob('config.json.backup-*'))
-        assert len(backups) == 1 and backups[0].read_bytes() == before
-        checks += 1
-        saved = json.loads((config / 'config.json').read_text())
-        assert saved['aliases']['migrated']['adminCAFile'] == str(legacy.parent / 'ca.pem')
-        checks += 1
-        listed = [json.loads(line) for line in run('alias', 'list', 'migrated').splitlines()]
-        assert listed[0]['alias'] == 'migrated'
-        checks += 1
-        explicit = root / 'explicit'
-        run('--config-dir', str(explicit), 'alias', 'list')
-        assert (explicit / 'config.json').exists()
-        checks += 1
-        invalid = root / 'invalid.json'
-        invalid.write_text('{"version":"9","aliases":{}}')
-        error = json.loads(run('config', 'import', str(invalid), failure=True))
-        assert error['status'] == 'error' and json.loads((config / 'config.json').read_text()) == saved
-        checks += 1
-        for endpoint in ['http://localhost:badport', 'http://bad host', 'http://localhost?x=1', 'http://localhost#fragment']:
-            invalid.write_text(json.dumps({'version': '10', 'aliases': {'bad': {'url': endpoint, 'api': 'S3v4'}}}))
-            run('config', 'import', str(invalid), failure=True)
-            assert json.loads((config / 'config.json').read_text()) == saved
-            assert len(list(config.glob('config.json.backup-*'))) == 1
-            checks += 1
-    print(f'migration: {checks} checks passed', flush=True)
-    return {'scenario': 'migration', 'checks': checks, 'status': 'passed'}
 
 
-def scenario(oc, otterio, split, tls, public, extended=False, stability=False, soak_seconds=0, record=None, artifacts=None):
+def scenario(oc, openstor, split, tls, public, extended=False, stability=False, soak_seconds=0, record=None, artifacts=None):
     record = record if record is not None else {}
     name = ('dual' if split else 'single') + ('-tls' if tls else '-http') + ('-public' if public else '')
     if extended:
@@ -130,18 +72,18 @@ def scenario(oc, otterio, split, tls, public, extended=False, stability=False, s
         restricted_secret = secrets.token_hex(24)
         secrets_to_redact = [access, secret, restricted_secret]
         env = {k: v for k, v in os.environ.items()
-               if not k.startswith(('MC_', 'OC_', 'OTTERIO_'))}
-        env.update(OTTERIO_ROOT_USER=access, OTTERIO_ROOT_PASSWORD=secret,
-                   OTTERIO_BROWSER='off', NO_PROXY='*', no_proxy='*')
+               if not k.startswith('OPENSTOR_')}
+        env.update(OPENSTOR_ROOT_USER=access, OPENSTOR_ROOT_PASSWORD=secret,
+                   OPENSTOR_BROWSER='off', NO_PROXY='*', no_proxy='*')
         if public:
-            env['OTTERIO_PROMETHEUS_AUTH_TYPE'] = 'public'
+            env['OPENSTOR_PROMETHEUS_AUTH_TYPE'] = 'public'
         ports = [free_port(), free_port()] if split else [free_port()]
         while split and ports[0] == ports[1]:
             ports[1] = free_port()
         scheme = 'https' if tls else 'http'
         s3 = f'{scheme}://127.0.0.1:{ports[0]}'
         admin = f'{scheme}://127.0.0.1:{ports[-1]}'
-        command = [otterio, 'server', '--address', f'127.0.0.1:{ports[0]}', '--certs-dir', str(certs)]
+        command = [openstor, 'server', '--address', f'127.0.0.1:{ports[0]}', '--certs-dir', str(certs)]
         if split:
             command += ['--console-address', f'127.0.0.1:{ports[1]}']
             if tls:
@@ -162,7 +104,7 @@ def scenario(oc, otterio, split, tls, public, extended=False, stability=False, s
                     if server.poll() is not None:
                         raise RuntimeError('server exited: ' + log_path.read_text().replace(secret, 'REDACTED').replace(access, 'REDACTED'))
                     try:
-                        with local_urlopen(s3 + '/otterio/health/ready', context=context, timeout=1) as response:
+                        with local_urlopen(s3 + '/openstor/health/ready', context=context, timeout=1) as response:
                             if response.status == 200:
                                 break
                     except (OSError, urllib.error.HTTPError):
@@ -203,12 +145,12 @@ def scenario(oc, otterio, split, tls, public, extended=False, stability=False, s
 
                 def emit_console_error():
                     # A signed malformed encrypted body generates a real
-                    # OtterIO log without creating or changing a user.
+                    # OpenStor log without creating or changing a user.
                     payload = b'console-compatibility-invalid-ciphertext'
                     now = datetime.datetime.now(datetime.timezone.utc)
                     stamp, day = now.strftime('%Y%m%dT%H%M%SZ'), now.strftime('%Y%m%d')
                     endpoint = urllib.parse.urlsplit(admin)
-                    path, query = '/otterio/admin/v3/add-user', 'accessKey=console-probe'
+                    path, query = '/openstor/admin/v3/add-user', 'accessKey=console-probe'
                     body_hash = hashlib.sha256(payload).hexdigest()
                     headers = {'host': endpoint.netloc, 'x-amz-content-sha256': body_hash, 'x-amz-date': stamp}
                     signed = ';'.join(sorted(headers))
@@ -259,7 +201,7 @@ def scenario(oc, otterio, split, tls, public, extended=False, stability=False, s
                 files = root / 'files'
                 files.mkdir()
                 (files / 'empty').write_bytes(b'')
-                (files / 'small').write_bytes(b'otterio-core-check\n' * 4096)
+                (files / 'small').write_bytes(b'openstor-core-check\n' * 4096)
                 with (files / 'large').open('wb') as large:
                     block = bytes(range(256)) * 4096
                     for _ in range(65):
@@ -299,18 +241,18 @@ def scenario(oc, otterio, split, tls, public, extended=False, stability=False, s
 
                 # Overrides are transient and use the same authenticated admin endpoint.
                 run('--admin-url', admin, 'admin', 'info', 'test',
-                    extra_env={'OC_ADMIN_URL': 'http://127.0.0.1:1'})
+                    extra_env={'OPENSTOR_CLI_ADMIN_URL': 'http://127.0.0.1:1'})
                 run('admin', 'info', 'test',
-                    extra_env={'OC_ADMIN_URL': 'http://127.0.0.1:1', 'OC_ADMIN_URL_test': admin})
-                run('admin', 'info', 'test', extra_env={'OC_ADMIN_URL': admin})
+                    extra_env={'OPENSTOR_CLI_ADMIN_URL': 'http://127.0.0.1:1', 'OPENSTOR_CLI_ADMIN_URL_test': admin})
+                run('admin', 'info', 'test', extra_env={'OPENSTOR_CLI_ADMIN_URL': admin})
                 run('admin', 'info', 'test',
-                    extra_env={'MC_HOST_test': f'{scheme}://{access}:{secret}@127.0.0.1:{ports[0]}'})
+                    extra_env={'OPENSTOR_CLI_HOST_test': f'{scheme}://{access}:{secret}@127.0.0.1:{ports[0]}'})
                 if tls:
                     run('--admin-ca', str(adminca), 'admin', 'info', 'test',
-                        extra_env={'OC_ADMIN_CA': str(root / 'missing-ca')})
+                        extra_env={'OPENSTOR_CLI_ADMIN_CA': str(root / 'missing-ca')})
                     run('admin', 'info', 'test',
-                        extra_env={'OC_ADMIN_CA': str(root / 'missing-ca'), 'OC_ADMIN_CA_test': str(adminca)})
-                    run('admin', 'info', 'test', extra_env={'OC_ADMIN_CA': str(adminca)})
+                        extra_env={'OPENSTOR_CLI_ADMIN_CA': str(root / 'missing-ca'), 'OPENSTOR_CLI_ADMIN_CA_test': str(adminca)})
+                    run('admin', 'info', 'test', extra_env={'OPENSTOR_CLI_ADMIN_CA': str(adminca)})
                 run('--admin-url', admin + '/unsupported', 'admin', 'info', 'test', failure=True)
                 if split:
                     wrong_endpoint = ['--admin-url', s3]
@@ -339,7 +281,7 @@ def scenario(oc, otterio, split, tls, public, extended=False, stability=False, s
                     checks += 1
                 if not public:
                     try:
-                        with local_urlopen(s3 + '/otterio/v2/metrics/cluster', context=context, timeout=5) as response:
+                        with local_urlopen(s3 + '/openstor/v2/metrics/cluster', context=context, timeout=5) as response:
                             response.read()
                     except urllib.error.HTTPError as error:
                         with error:
@@ -487,23 +429,19 @@ def scenario(oc, otterio, split, tls, public, extended=False, stability=False, s
                     run('ilm', 'rm', '--all', '--force', 'test/advanced-check')
                     run('rm', '--recursive', '--force', '--versions', '--bypass', 'test/advanced-check')
                     run('rb', 'test/advanced-check')
-                    # Plain CSV Select verifies event-stream decoding and SQL semantics.
-                    csv = root / 'data.csv'
-                    csv.write_text('name,value\none,1\ntwo,2\n')
-                    run('cp', str(csv), 'test/core-check/data.csv')
-                    result = run('sql', '--query', 'select * from S3Object', 'test/core-check/data.csv')
-                    assert b'one' in result and b'two' in result
+                    # Removed SQL Select command is rejected before any request.
+                    run('sql', '--query', 'select * from S3Object', 'test/core-check/data.csv', failure=True)
                     checks += 1
                     # Customer-provided encryption over TLS, including the OC environment name.
                     customer_key = secrets.token_hex(16)
                     secrets_to_redact.append(customer_key)
-                    encryption = {'OC_ENCRYPT_KEY': 'test/core-check/=' + customer_key}
+                    encryption = {'OPENSTOR_CLI_ENCRYPT_KEY': 'test/core-check/=' + customer_key}
                     run('cp', str(files / 'small'), 'test/core-check/encrypted', extra_env=encryption)
                     assert run('cat', 'test/core-check/encrypted', extra_env=encryption) == (files / 'small').read_bytes()
                     checks += 1
                     run('cat', 'test/core-check/encrypted', failure=True)
                     run('cat', 'test/core-check/encrypted', failure=True,
-                        extra_env={'OC_ENCRYPT_KEY': 'test/core-check/=' + secrets.token_hex(16)})
+                        extra_env={'OPENSTOR_CLI_ENCRYPT_KEY': 'test/core-check/=' + secrets.token_hex(16)})
                     # Real event streaming: start a listener, upload, and require a matching event.
                     watcher = subprocess.Popen([oc, '--config-dir', str(config), '--json', '--no-color',
                                                 'watch', 'test/core-check'], env=env, stdout=subprocess.PIPE,
@@ -548,7 +486,7 @@ def scenario(oc, otterio, split, tls, public, extended=False, stability=False, s
                             data = data[end:]
                         return records
 
-                    for log_type in ['otterio', 'minio']:
+                    for log_type in ['openstor']:
                         stream_file = root / ('console-' + log_type + '.json')
                         with stream_file.open('wb') as output:
                             stream = subprocess.Popen([oc, '--config-dir', str(config), '--json', '--no-color',
@@ -559,12 +497,12 @@ def scenario(oc, otterio, split, tls, public, extended=False, stability=False, s
                                 while time.monotonic() < end:
                                     emit_console_error()
                                     records = json_records(stream_file.read_text())
-                                    if any(record.get('errKind') == 'OTTERIO' and record.get('api', {}).get('name') == 'AddUser' for record in records):
+                                    if any(record.get('errKind') == 'OPENSTOR' and record.get('api', {}).get('name') == 'AddUser' for record in records):
                                         break
                                     assert stream.poll() is None, 'console stream exited before receiving logs'
                                     time.sleep(0.1)
                                 else:
-                                    raise AssertionError('console stream received no OtterIO logs')
+                                    raise AssertionError('console stream received no OpenStor logs')
                                 assert all(record.get('status') == 'success' for record in records)
                                 checks += 1
                             finally:
@@ -608,18 +546,8 @@ def scenario(oc, otterio, split, tls, public, extended=False, stability=False, s
                         assert archive.testzip() is None and archive.namelist()
                         assert any(b'goroutine' in archive.read(item) for item in archive.namelist())
                     checks += 1
-                    run('admin', 'heal', 'test')
-                    run('admin', 'subnet', 'health', '--test', 'otterioinfo', '--deadline', '10s', 'test', working_dir=root)
-                    reports = list(root.glob('test-health_*.json.gz'))
-                    assert len(reports) == 1
-                    with gzip.open(reports[0], 'rt') as report:
-                        records = [json.loads(line) for line in report if line.strip()]
-                    assert len(records) == 2 and records[1]['status'] == 'Success'
-                    assert records[1]['software']['minio']['info']['servers']
-                    checks += 1
                     # Environment override works without losing separate admin settings.
-                    run('admin', 'info', 'test', extra_env={'OC_HOST_test': f'{scheme}://{access}:{secret}@127.0.0.1:{ports[0]}',
-                                                           'MC_HOST_test': 'http://bad:bad@127.0.0.1:1'})
+                    run('admin', 'info', 'test', extra_env={'OPENSTOR_CLI_HOST_test': f'{scheme}://{access}:{secret}@127.0.0.1:{ports[0]}'})
                 if stability:
                     stability_result = stability_checks(oc, config, env, root, run, files, soak_seconds, record.setdefault("stability", {}), emit_console_error)
                     checks += stability_result['checks']
@@ -635,7 +563,7 @@ def scenario(oc, otterio, split, tls, public, extended=False, stability=False, s
                     deadline = time.monotonic() + 30
                     while True:
                         try:
-                            with local_urlopen(s3 + '/otterio/health/ready', context=context, timeout=1) as response:
+                            with local_urlopen(s3 + '/openstor/health/ready', context=context, timeout=1) as response:
                                 if response.status == 200:
                                     break
                         except (OSError, urllib.error.HTTPError):
@@ -679,7 +607,7 @@ def scenario(oc, otterio, split, tls, public, extended=False, stability=False, s
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--oc', required=True)
-    parser.add_argument('--otterio', required=True)
+    parser.add_argument('--openstor', required=True)
     parser.add_argument('--report')
     parser.add_argument('--artifacts-dir')
     parser.add_argument('--extended', action='store_true', help='also run management and advanced S3 checks on four-drive erasure storage')
@@ -691,7 +619,7 @@ def main():
     if args.soak_seconds < 0 or args.soak_seconds > 3600 or args.soak_seconds and not (args.stability or args.stability_only):
         parser.error('--soak-seconds must be 0..3600 and requires --stability or --stability-only')
     oc = str(Path(args.oc).resolve())
-    otterio = str(Path(args.otterio).resolve())
+    openstor = str(Path(args.openstor).resolve())
     results = []
     artifacts = Path(args.artifacts_dir or ((args.report + '.artifacts') if args.report else tempfile.mkdtemp(prefix='oc-evidence-')))
     artifacts.mkdir(parents=True, exist_ok=True)
@@ -705,22 +633,21 @@ def main():
             (artifacts / 'failure-summary.json').write_text(json.dumps({'scenario': record.get('scenario'), 'lastCommand': record.get('lastCommand'), 'errorType': type(error).__name__, 'errorMessage': record.get('errorMessage'), 'diagnosticLog':record.get('diagnosticLog')}, indent=2)+'\n')
             raise
     try:
-        results.append(migration_checks(oc))
         if not args.extended_only and not args.stability_only:
             for split, tls, public in [(False, False, False), (True, False, False),
                                        (False, True, False), (True, True, False), (True, False, True)]:
-                execute(oc, otterio, split, tls, public)
+                execute(oc, openstor, split, tls, public)
         if args.stability or args.stability_only:
-            execute(oc, otterio, True, True, False, stability=True, soak_seconds=args.soak_seconds)
+            execute(oc, openstor, True, True, False, stability=True, soak_seconds=args.soak_seconds)
         if args.extended or args.extended_only:
-            execute(oc, otterio, True, True, False, extended=True)
+            execute(oc, openstor, True, True, False, extended=True)
     except Exception as error:
         results.append({'scenario': 'incomplete', 'status': 'failed', 'errorType': type(error).__name__})
         raise
     finally:
         if args.report:
             context_info = {'platform': platform.system(), 'architecture': platform.machine(),
-                            'ocSHA256': digest(Path(oc)), 'otterioSHA256': digest(Path(otterio)),
+                            'ocSHA256': digest(Path(oc)), 'openstorSHA256': digest(Path(openstor)),
                             'asyncPreemptionDisabled': 'asyncpreemptoff=1' in os.environ.get('GODEBUG', '').split(',')}
             Path(args.report).write_text(json.dumps({'testContext': context_info, 'results': results}, indent=2) + '\n')
 

@@ -23,9 +23,9 @@ import (
 	"strings"
 
 	"github.com/fatih/color"
-	json "github.com/soulteary/mc/pkg/colorjson"
-	"github.com/soulteary/mc/pkg/probe"
-	"github.com/soulteary/otterio/pkg/console"
+	json "github.com/openstor/openstor-cli/pkg/colorjson"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 	"golang.org/x/term"
 )
@@ -53,15 +53,15 @@ FLAGS:
   {{range .VisibleFlags}}{{.}}
   {{end}}
 EXAMPLES:
-  1. Add a new user 'foobar' to OtterIO server.
+  1. Add a new user 'foobar' to OpenStor server.
      {{DisableHistory}}
      {{Prompt}} {{.FullName}} store foobar foo12345
      {{EnableHistory}}
-  2. Add a new user 'foobar' to OtterIO server, prompting for keys.
+  2. Add a new user 'foobar' to OpenStor server, prompting for keys.
      {{Prompt}} {{.FullName}} store
      Enter Access Key: foobar
      Enter Secret Key: foobar12345
-  3. Add a new user 'foobar' to OtterIO server using piped keys.
+  3. Add a new user 'foobar' to OpenStor server using piped keys.
      {{DisableHistory}}
      {{Prompt}} echo -e "foobar\nfoobar12345" | {{.FullName}} store
      {{EnableHistory}}

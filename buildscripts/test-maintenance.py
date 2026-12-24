@@ -25,7 +25,7 @@ class MaintenanceTests(unittest.TestCase):
         integration = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(integration)
         secret = 'synthetic-secret-for-redaction-regression'
-        command = ['oc', 'admin', 'user', 'add', 'store', secret]
+        command = ['openstor-cli', 'admin', 'user', 'add', 'store', secret]
         timeout = subprocess.TimeoutExpired(command, 30, output=secret.encode())
         with patch.object(integration.subprocess, 'run', side_effect=timeout):
             try:
@@ -54,8 +54,8 @@ class MaintenanceTests(unittest.TestCase):
             report = Path(temp) / 'results.json'
             argv = ['integration', '--cli', __file__, '--console', __file__, '--server', __file__,
                     '--server-source', 'fixture', '--output', str(report)]
-            sdk = json.loads((Path(__file__).resolve().parents[1] / 'docs' / 'compatibility.json').read_text())['otterioSDK']
-            build_info = {'Deps': [{'Path': 'github.com/soulteary/otterio', 'Version': sdk}],
+            sdk = json.loads((Path(__file__).resolve().parents[1] / 'docs' / 'compatibility.json').read_text())['openstorSDK']
+            build_info = {'Deps': [{'Path': 'github.com/openstor/openstor', 'Version': sdk}],
                           'Settings': [{'Key': 'vcs.revision', 'Value': 'fixture'},
                                        {'Key': 'vcs.modified', 'Value': 'false'}]}
             with patch.object(sys, 'argv', argv), patch.object(integration, 'scenario', side_effect=fail), \
@@ -93,7 +93,7 @@ class MaintenanceTests(unittest.TestCase):
 
     def test_release_provenance(self):
         with tempfile.TemporaryDirectory() as temp:
-            binary = Path(temp)/'oc'
+            binary = Path(temp)/'openstor-cli'
             binary.write_bytes(b'fixture')
             clean = {'vcs':'git', 'vcs.modified':'false','vcs.revision':'abc123','vcs.time':'2026-10-07T00:00:00Z'}
             variants = [{k:v for k,v in clean.items() if k != 'vcs'}, {}, {'vcs.modified':'false'}, dict(clean, **{'vcs.modified':'true'}), clean]
@@ -110,7 +110,7 @@ class MaintenanceTests(unittest.TestCase):
 
     def test_compiled_cli_boundary(self):
         sbom.validate_cli_modules([{'Path': 'github.com/urfave/cli/v3', 'Version': 'v3.14.0'},
-                                   {'Path': 'github.com/soulteary/otterio-sdk/v7', 'Version': 'v7.0.0'}], True)
+                                   {'Path': 'github.com/openstor/openstor-sdk/v8', 'Version': 'v7.0.0'}], True)
         for modules in ([], [{'Path': 'github.com/urfave/cli/v3', 'Version': 'v3.13.0'}],
                         [{'Path': 'github.com/minio/cli', 'Version': 'v1.24.2'}],
                         [{'Path': 'github.com/minio/cli/v2', 'Version': 'v2.0.0'}]):
@@ -126,9 +126,9 @@ class MaintenanceTests(unittest.TestCase):
             raise ValueError('intentional failure')
         with tempfile.TemporaryDirectory() as temp:
             report = Path(temp)/'results.json'
-            with patch.object(sys,'argv',['integration','--oc',__file__,'--otterio',__file__,'--stability-only','--report',str(report)]), patch.object(integration,'migration_checks',return_value={'scenario':'migration'}), patch.object(integration,'scenario',side_effect=fail):
+            with patch.object(sys,'argv',['integration','--oc',__file__,'--openstor',__file__,'--stability-only','--report',str(report)]), patch.object(integration,'scenario',side_effect=fail):
                 with self.assertRaises(ValueError): integration.main()
-            failed = json.loads(report.read_text())['results'][1]
+            failed = json.loads(report.read_text())['results'][0]
             self.assertEqual(failed['checks'],7)
             self.assertEqual(failed['stability']['transferMetrics'][0]['wallSeconds'],1.5)
             self.assertEqual(failed['status'],'failed')
@@ -283,9 +283,9 @@ class MaintenanceTests(unittest.TestCase):
         return outcome
 
     def test_timeout_stack_retains_only_function_names(self):
-        raw = b"secret-output\nnet/http.(*persistConn).readLoop(0x123)\n\t/private/secret.go:8\ngithub.com/soulteary/mc/cmd.doCopy(0x123)\nruntime.gopark(0x1)\n"
+        raw = b"secret-output\nnet/http.(*persistConn).readLoop(0x123)\n\t/private/secret.go:8\ngithub.com/openstor/openstor-cli/cmd.doCopy(0x123)\nruntime.gopark(0x1)\n"
         result = stability.timeout_stack_functions(raw)
-        self.assertIn('github.com/soulteary/mc/cmd.doCopy', result)
+        self.assertIn('github.com/openstor/openstor-cli/cmd.doCopy', result)
         self.assertIn('net/http.(*persistConn).readLoop', result)
         self.assertIn('runtime.gopark', result)
         self.assertNotIn('secret-output', str(result))

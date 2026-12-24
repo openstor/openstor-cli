@@ -18,9 +18,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/soulteary/mc/internal/consoleapi"
-	minio "github.com/soulteary/otterio-sdk/v7"
-	"github.com/soulteary/otterio-sdk/v7/pkg/s3utils"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
+	minio "github.com/openstor/openstor-sdk/v8"
+	"github.com/openstor/openstor-sdk/v8/pkg/s3utils"
 )
 
 var (
@@ -80,7 +80,7 @@ func (c *Client) StatReference(ctx context.Context, ref consoleapi.ObjectRef) (c
 	if err != nil {
 		return consoleapi.ObjectInfo{}, featureReadError(err)
 	}
-	if ref.VersionID != "" && info.Headers.Get("X-Otterio-Version-Authorization") != "v1" {
+	if ref.VersionID != "" && info.Headers.Get("X-OpenStor-Version-Authorization") != "v1" {
 		return consoleapi.ObjectInfo{}, versionAuthorizationUnsupported()
 	}
 	if !versionMatches(ref.VersionID, info.VersionID) || !validETag(info.ETag) || info.Size < 0 {
@@ -114,7 +114,7 @@ func (c *Client) OpenReference(ctx context.Context, ref consoleapi.ObjectRef, ex
 		}
 		return consoleapi.Object{}, featureReadError(err)
 	}
-	if ref.VersionID != "" && headers.Get("X-Otterio-Version-Authorization") != "v1" {
+	if ref.VersionID != "" && headers.Get("X-OpenStor-Version-Authorization") != "v1" {
 		if body != nil {
 			_ = body.Close()
 		}
@@ -328,7 +328,7 @@ func (c *Client) ListVersions(ctx context.Context, bucket, key, cursor string, l
 		_ = xml.NewDecoder(io.LimitReader(resp.Body, 64*1024)).Decode(&upstream)
 		return result, normalizeError(minio.ErrorResponse{Code: upstream.Code, StatusCode: resp.StatusCode})
 	}
-	if resp.Header.Get("X-Otterio-Version-Authorization") != "v1" {
+	if resp.Header.Get("X-OpenStor-Version-Authorization") != "v1" {
 		return result, versionAuthorizationUnsupported()
 	}
 	bounded := &io.LimitedReader{R: resp.Body, N: 4<<20 + 1}
@@ -360,7 +360,7 @@ func (c *Client) ListVersions(ctx context.Context, bucket, key, cursor string, l
 		}
 	}
 	// Prefix listing may include neighboring keys. Stop after encountering one,
-	// but preserve the server's complete opaque marker: OtterIO may append a
+	// but preserve the server's complete opaque marker: OpenStor may append a
 	// cache identity to it, so it cannot be compared to the literal object key.
 	if page.IsTruncated && !sawNeighbor {
 		if page.NextKeyMarker == "" || len(page.NextKeyMarker) > 16*1024 || !utf8.ValidString(page.NextKeyMarker) || strings.ContainsRune(page.NextKeyMarker, 0) || page.NextVersionIDMarker == "" || !validVersionID(page.NextVersionIDMarker) || (cursor != "" && marker.Marker == page.NextKeyMarker && marker.Version == page.NextVersionIDMarker) {
@@ -460,7 +460,7 @@ func (c *Client) VersionSupported(ctx context.Context, bucket string) (bool, err
 		}
 		return false, normalizeError(minio.ErrorResponse{Code: upstream.Code, StatusCode: resp.StatusCode})
 	}
-	if resp.Header.Get("X-Otterio-Version-Authorization") != "v1" {
+	if resp.Header.Get("X-OpenStor-Version-Authorization") != "v1" {
 		return false, nil
 	}
 	var page versionXML

@@ -15,7 +15,7 @@ spec.loader.exec_module(h)
 
 class EvidenceTests(unittest.TestCase):
     def test_named_test_must_run_and_pass(self):
-        name = 'TestOtterIOSTSIntegration'
+        name = 'TestOpenStorSTSIntegration'
         events = lambda actions: '\n'.join(json.dumps({'Action': action, 'Test': name}) for action in actions)
         self.assertTrue(h.go_result(events(['run', 'pass']), name))
         for actions in ([], ['pass'], ['run', 'skip'], ['run', 'fail'], ['run', 'skip', 'pass']):

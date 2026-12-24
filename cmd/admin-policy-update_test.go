@@ -22,11 +22,11 @@ func TestAdminPolicyUpdateRejectsInvalidInputBeforeReplacingBindings(t *testing.
 				var writes atomic.Int32
 				server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 					switch {
-					case r.Method == http.MethodGet && r.URL.Path == "/otterio/admin/v3/user-info":
+					case r.Method == http.MethodGet && r.URL.Path == "/openstor/admin/v3/user-info":
 						_, _ = w.Write([]byte(`{"policyName":"readonly","status":"enabled"}`))
-					case r.Method == http.MethodGet && r.URL.Path == "/otterio/admin/v3/group":
+					case r.Method == http.MethodGet && r.URL.Path == "/openstor/admin/v3/group":
 						_, _ = w.Write([]byte(`{"name":"alice","policy":"readonly","status":"enabled"}`))
-					case r.Method == http.MethodPut && r.URL.Path == "/otterio/admin/v3/set-user-or-group-policy":
+					case r.Method == http.MethodPut && r.URL.Path == "/openstor/admin/v3/set-user-or-group-policy":
 						writes.Add(1)
 						if r.URL.Query().Get("policyName") != "readonly,readwrite" || r.URL.Query().Get("isGroup") != map[string]string{"user": "false", "group": "true"}[entity] {
 							t.Errorf("unsafe binding replacement: %s", r.URL.RawQuery)
@@ -55,7 +55,7 @@ func TestAdminPolicyUpdateRejectsInvalidInputBeforeReplacingBindings(t *testing.
 				ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 				defer cancel()
 				command := exec.CommandContext(ctx, executable, "-test.run=^TestFSWatchCLIHelper$")
-				command.Env = append(os.Environ(), "OC_TEST_WATCH_CLI_ARGS="+string(raw))
+				command.Env = append(os.Environ(), "OPENSTOR_CLI_TEST_WATCH_CLI_ARGS="+string(raw))
 				output, err := command.CombinedOutput()
 				if policy == "readwrite" {
 					if err != nil || writes.Load() != 1 {

@@ -23,8 +23,8 @@ import (
 	"sync"
 
 	"github.com/fatih/color"
-	"github.com/soulteary/mc/pkg/probe"
-	"github.com/soulteary/otterio/pkg/console"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -88,45 +88,45 @@ FLAGS:
   {{range .VisibleFlags}}{{.}}
   {{end}}
 ENVIRONMENT VARIABLES:
-  OC_ENCRYPT (MC_ENCRYPT):      list of comma delimited prefixes
-  OC_ENCRYPT_KEY (MC_ENCRYPT_KEY):  list of comma delimited prefix=secret values
+  OPENSTOR_CLI_ENCRYPT (OPENSTOR_CLI_ENCRYPT):      list of comma delimited prefixes
+  OPENSTOR_CLI_ENCRYPT_KEY (OPENSTOR_CLI_ENCRYPT_KEY):  list of comma delimited prefix=secret values
 
 EXAMPLES:
   01. Move a list of objects from local file system to Amazon S3 cloud storage.
       {{Prompt}} {{.FullName}} Music/*.ogg s3/jukebox/
 
-  02. Move a folder recursively from OtterIO cloud storage to Amazon S3 cloud storage.
+  02. Move a folder recursively from OpenStor cloud storage to Amazon S3 cloud storage.
       {{Prompt}} {{.FullName}} --recursive store/mybucket/burningman2011/ s3/mybucket/
 
-  03. Move multiple local folders recursively to OtterIO cloud storage.
+  03. Move multiple local folders recursively to OpenStor cloud storage.
       {{Prompt}} {{.FullName}} --recursive backup/2014/ backup/2015/ store/archive/
 
   04. Move a bucket recursively from aliased Amazon S3 cloud storage to local filesystem on Windows.
       {{Prompt}} {{.FullName}} --recursive s3\documents\2014\ C:\Backups\2014
 
-  05. Move files older than 7 days and 10 hours from OtterIO cloud storage to Amazon S3 cloud storage.
+  05. Move files older than 7 days and 10 hours from OpenStor cloud storage to Amazon S3 cloud storage.
       {{Prompt}} {{.FullName}} --older-than 7d10h store/mybucket/burningman2011/ s3/mybucket/
 
-  06. Move files newer than 7 days and 10 hours from OtterIO cloud storage to a local path.
+  06. Move files newer than 7 days and 10 hours from OpenStor cloud storage to a local path.
       {{Prompt}} {{.FullName}} --newer-than 7d10h store/mybucket/burningman2011/ ~/latest/
 
   07. Move an object with name containing unicode characters to Amazon S3 cloud storage.
       {{Prompt}} {{.FullName}} 本語 s3/andoria/
 
   08. Move a local folder with space separated characters to Amazon S3 cloud storage.
-      {{Prompt}} {{.FullName}} --recursive 'workdir/documents/May 2014/' s3/miniocloud
+      {{Prompt}} {{.FullName}} --recursive 'workdir/documents/May 2014/' s3/openstor-bucket
 
-  09. Move a folder with encrypted objects recursively from Amazon S3 to OtterIO cloud storage.
+  09. Move a folder with encrypted objects recursively from Amazon S3 to OpenStor cloud storage.
       {{Prompt}} {{.FullName}} --recursive --encrypt-key "s3/documents/=32byteslongsecretkeymustbegiven1,store/documents/=32byteslongsecretkeymustbegiven2" s3/documents/ store/documents/
 
-  10. Move a folder with encrypted objects recursively from Amazon S3 to OtterIO cloud storage. In case the encryption key contains non-printable character like tab, pass the
+  10. Move a folder with encrypted objects recursively from Amazon S3 to OpenStor cloud storage. In case the encryption key contains non-printable character like tab, pass the
       base64 encoded string as key.
       {{Prompt}} {{.FullName}} --recursive --encrypt-key "s3/documents/=MzJieXRlc2xvbmdzZWNyZWFiY2RlZmcJZ2l2ZW5uMjE=,store/documents/=MzJieXRlc2xvbmdzZWNyZWFiY2RlZmcJZ2l2ZW5uMjE=" s3/documents/ store/documents/
 
-  11. Move a list of objects from local file system to OtterIO cloud storage with specified metadata, separated by ";"
+  11. Move a list of objects from local file system to OpenStor cloud storage with specified metadata, separated by ";"
       {{Prompt}} {{.FullName}} --attr "key1=value1;key2=value2" Music/*.mp4 store/mybucket/
 
-  12. Move a folder recursively from OtterIO cloud storage to Amazon S3 cloud storage with Cache-Control and custom metadata, separated by ";".
+  12. Move a folder recursively from OpenStor cloud storage to Amazon S3 cloud storage with Cache-Control and custom metadata, separated by ";".
       {{Prompt}} {{.FullName}} --attr "Cache-Control=max-age=90000,min-fresh=9000;key1=value1;key2=value2" --recursive store/mybucket/burningman2011/ s3/mybucket/
 
   13. Move a text file to an object storage and assign REDUCED_REDUNDANCY storage-class to the uploaded object.
@@ -260,7 +260,7 @@ func mainMove(cliCtx *cli.Command) error {
 	olderThan := cliCtx.String("older-than")
 	newerThan := cliCtx.String("newer-than")
 	storageClass := cliCtx.String("storage-class")
-	sseKeys := clientEnv("MC_ENCRYPT_KEY")
+	sseKeys := clientEnv("OPENSTOR_CLI_ENCRYPT_KEY")
 	if key := cliCtx.String("encrypt-key"); key != "" {
 		sseKeys = key
 	}

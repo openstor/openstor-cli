@@ -15,8 +15,8 @@ def run_browser(config):
     payload = {key: config[key] for key in ('public', 'issuer', 'passwords', 'session_ttl_seconds', 'refresh_wait_seconds')}
     if payload['session_ttl_seconds'] <= payload['refresh_wait_seconds']:
         raise RuntimeError('browser acceptance requires refresh before fixed deadline')
-    node = os.environ.get('OC_BROWSER_NODE', '/Users/soulteary/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node')
-    for env, key in [('OC_BROWSER_EXECUTABLE','browserExecutable'), ('OC_BROWSER_PLAYWRIGHT_MODULE','playwrightModule')]:
+    node = os.environ.get('OPENSTOR_CLI_BROWSER_NODE', '/Users/soulteary/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node')
+    for env, key in [('OPENSTOR_CLI_BROWSER_EXECUTABLE','browserExecutable'), ('OPENSTOR_CLI_BROWSER_PLAYWRIGHT_MODULE','playwrightModule')]:
         if os.environ.get(env):
             payload[key] = os.environ[env]
     process = subprocess.Popen([node, str(Path(__file__).with_suffix('.cjs'))], stdin=subprocess.PIPE,

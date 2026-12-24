@@ -8,16 +8,16 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/soulteary/mc/internal/consoleapi"
-	"github.com/soulteary/otterio-sdk/v7/pkg/credentials"
-	"github.com/soulteary/otterio-sdk/v7/pkg/signer"
-	iampolicy "github.com/soulteary/otterio/pkg/iam/policy"
-	"github.com/soulteary/otterio/pkg/madmin"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
+	"github.com/openstor/openstor-sdk/v8/pkg/credentials"
+	"github.com/openstor/openstor-sdk/v8/pkg/signer"
+	iampolicy "github.com/openstor/openstor/pkg/iam/policy"
+	"github.com/openstor/openstor/pkg/madmin"
 )
 
 var _ consoleapi.IAMRelationshipServiceCreationBackend = (*Client)(nil)
 
-const nativeServiceCreationHeader = "X-Otterio-IAM-Service-Creation"
+const nativeServiceCreationHeader = "X-OpenStor-IAM-Service-Creation"
 
 func (c *Client) IAMCreateRelationshipServiceAccount(ctx context.Context, args consoleapi.IAMActionRequest, relation consoleapi.IAMRelationships) (consoleapi.IAMActionResult, error) {
 	var result consoleapi.IAMActionResult
@@ -31,8 +31,8 @@ func (c *Client) IAMCreateRelationshipServiceAccount(ctx context.Context, args c
 	}
 	snapshot, _ := json.Marshal(relation)
 	headers := http.Header{}
-	headers.Set("X-Otterio-IAM-Relationships", "v1")
-	headers.Set("X-Otterio-IAM-Impact-Revision", relation.Revision)
+	headers.Set("X-OpenStor-IAM-Relationships", "v1")
+	headers.Set("X-OpenStor-IAM-Impact-Revision", relation.Revision)
 	if _, err := decodeIAMRelationships(snapshot, headers, "user", args.User, time.Now().UTC()); err != nil {
 		return result, err
 	}
@@ -56,15 +56,15 @@ func (c *Client) IAMCreateRelationshipServiceAccount(ctx context.Context, args c
 	if err != nil || len(body) > 32*1024 {
 		return result, invalidRequest()
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPut, c.adminEndpoint+"/otterio/admin/v3/add-service-account", bytes.NewReader(body))
+	req, err := http.NewRequestWithContext(ctx, http.MethodPut, c.adminEndpoint+"/openstor/admin/v3/add-service-account", bytes.NewReader(body))
 	if err != nil {
 		return result, configError()
 	}
 	req.Header.Set("Content-Type", "application/octet-stream")
 	req.Header.Set("User-Agent", c.appName+"/"+c.appVersion)
 	req.Header.Set(nativeServiceCreationHeader, "v1")
-	req.Header.Set("X-Otterio-IAM-Impact-If-Match", relation.Revision)
-	req.Header.Set("X-Otterio-IAM-Impact-Expires", relation.ExpiresAt.UTC().Format(time.RFC3339Nano))
+	req.Header.Set("X-OpenStor-IAM-Impact-If-Match", relation.Revision)
+	req.Header.Set("X-OpenStor-IAM-Impact-Expires", relation.ExpiresAt.UTC().Format(time.RFC3339Nano))
 	setPayloadHash(req, body)
 	req = signer.SignV4(*req, credential.AccessKeyID, credential.SecretAccessKey, credential.SessionToken, "")
 	response, err := c.adminTransport.RoundTrip(req)

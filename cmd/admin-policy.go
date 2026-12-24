@@ -30,7 +30,7 @@ var adminPolicySubcommands = []*cli.Command{
 
 var adminPolicyCmd = &cli.Command{
 	Name:            "policy",
-	Usage:           "manage policies defined in the OtterIO server",
+	Usage:           "manage policies defined in the OpenStor server",
 	Action:          commandAction(mainAdminPolicy),
 	Before:          commandBefore(setGlobalsFromContext),
 	Flags:           globalFlags,

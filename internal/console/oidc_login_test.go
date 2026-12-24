@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/soulteary/mc/internal/consoleapi"
-	"github.com/soulteary/mc/internal/oidc"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
+	"github.com/openstor/openstor-cli/internal/oidc"
 )
 
 func oidcTestServer(t *testing.T) *Server {

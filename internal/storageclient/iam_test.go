@@ -13,9 +13,9 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/soulteary/mc/internal/consoleapi"
-	"github.com/soulteary/otterio/pkg/auth"
-	"github.com/soulteary/otterio/pkg/madmin"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
+	"github.com/openstor/openstor/pkg/auth"
+	"github.com/openstor/openstor/pkg/madmin"
 )
 
 const iamTestSecret = "selected-secret-key"
@@ -48,17 +48,17 @@ func TestIAMListsRedactCredentialsAndPreservePolicies(t *testing.T) {
 			t.Error("IAM changed selected identity")
 		}
 		switch r.URL.Path {
-		case "/otterio/admin/v3/list-users":
+		case "/openstor/admin/v3/list-users":
 			iamEncrypted(t, w, map[string]madmin.UserInfo{"alice": {SecretKey: "server-secret-never-browser", Status: madmin.AccountEnabled, PolicyName: "readwrite,readonly", MemberOf: []string{"team"}}})
-		case "/otterio/admin/v3/groups":
+		case "/openstor/admin/v3/groups":
 			fmt.Fprint(w, `["team"]`)
-		case "/otterio/admin/v3/group":
+		case "/openstor/admin/v3/group":
 			fmt.Fprint(w, `{"name":"team","status":"enabled","members":["alice"],"policy":"readonly"}`)
-		case "/otterio/admin/v3/list-service-accounts":
+		case "/openstor/admin/v3/list-service-accounts":
 			iamEncrypted(t, w, madmin.ListServiceAccountsResp{Accounts: []string{"service-key"}})
-		case "/otterio/admin/v3/info-service-account":
+		case "/openstor/admin/v3/info-service-account":
 			iamEncrypted(t, w, madmin.InfoServiceAccountResp{ParentUser: "alice", AccountStatus: "on", ImpliedPolicy: true})
-		case "/otterio/admin/v3/list-canned-policies":
+		case "/openstor/admin/v3/list-canned-policies":
 			fmt.Fprint(w, `{"readonly":{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":["s3:GetObject"],"Resource":["arn:aws:s3:::bucket/*"]}]}}`)
 		default:
 			t.Error("unexpected IAM path", r.URL.Path)
@@ -99,12 +99,12 @@ func TestIAMSecretRotationSendsOnlyEncryptedSecret(t *testing.T) {
 			iamEncrypted(t, w, map[string]madmin.UserInfo{"alice": {Status: madmin.AccountDisabled}})
 			return
 		}
-		if r.URL.Path != "/otterio/admin/v3/iam-user-secret" || r.URL.Query().Get("target") != "alice" {
+		if r.URL.Path != "/openstor/admin/v3/iam-user-secret" || r.URL.Query().Get("target") != "alice" {
 			t.Error("rotation used an unsafe upsert", r.URL)
 			w.WriteHeader(404)
 			return
 		}
-		w.Header().Set("X-Otterio-IAM-User-Secret", "v1")
+		w.Header().Set("X-OpenStor-IAM-User-Secret", "v1")
 		if r.Method == http.MethodGet {
 			fmt.Fprint(w, `{"kind":"user","target":"alice","secretOnly":true}`)
 			return
@@ -211,7 +211,7 @@ func TestIAMLostAndMalformedAcknowledgementsNeverRetryOrLeakSecrets(t *testing.T
 					return
 				}
 				if r.Method == http.MethodGet && strings.HasSuffix(r.URL.Path, "/iam-user-secret") {
-					w.Header().Set("X-Otterio-IAM-User-Secret", "v1")
+					w.Header().Set("X-OpenStor-IAM-User-Secret", "v1")
 					fmt.Fprint(w, `{"kind":"user","target":"alice","secretOnly":true}`)
 					return
 				}
@@ -270,7 +270,7 @@ func TestIAMCreationRequiresNativeCapabilityAndNeverUpserts(t *testing.T) {
 						fmt.Fprint(w, `{"Code":"AccessDenied"}`)
 						return
 					}
-					if r.URL.Path != "/otterio/admin/v3/iam-create" {
+					if r.URL.Path != "/openstor/admin/v3/iam-create" {
 						t.Error("creation used an unsafe SDK upsert", r.URL.Path)
 						w.WriteHeader(500)
 						return
@@ -283,7 +283,7 @@ func TestIAMCreationRequiresNativeCapabilityAndNeverUpserts(t *testing.T) {
 							w.WriteHeader(404)
 							return
 						}
-						w.Header().Set("X-Otterio-IAM-Create", "v1")
+						w.Header().Set("X-OpenStor-IAM-Create", "v1")
 						fmt.Fprintf(w, `{"kind":%q,"target":"new-target","createOnly":true}`, kind)
 						return
 					}
@@ -310,7 +310,7 @@ func TestIAMCreationRequiresNativeCapabilityAndNeverUpserts(t *testing.T) {
 						fmt.Fprint(w, `{"Code":"PreconditionFailed","Message":"secret-never-echo"}`)
 						return
 					}
-					w.Header().Set("X-Otterio-IAM-Create", "v1")
+					w.Header().Set("X-OpenStor-IAM-Create", "v1")
 					w.WriteHeader(204)
 				}))
 				defer server.Close()
@@ -364,7 +364,7 @@ func TestIAMBindingWritesSignLoadedRevisionAndRejectStaleDrafts(t *testing.T) {
 				if iamDiscovery(w, r) {
 					return
 				}
-				if r.URL.Path != "/otterio/admin/v3/iam-policy-bindings" {
+				if r.URL.Path != "/openstor/admin/v3/iam-policy-bindings" {
 					t.Error("unexpected binding path", r.URL.Path)
 					w.WriteHeader(404)
 					return
@@ -380,7 +380,7 @@ func TestIAMBindingWritesSignLoadedRevisionAndRejectStaleDrafts(t *testing.T) {
 					return
 				}
 				writes.Add(1)
-				if r.Method != http.MethodPut || r.Header.Get(iamBindingsCondition) != revision || !strings.Contains(r.Header.Get("Authorization"), "x-otterio-iam-if-match") {
+				if r.Method != http.MethodPut || r.Header.Get(iamBindingsCondition) != revision || !strings.Contains(r.Header.Get("Authorization"), "x-openstor-iam-if-match") {
 					t.Error("revision missing or unsigned")
 				}
 				data, _ := io.ReadAll(r.Body)
@@ -593,7 +593,7 @@ func TestIAMUserListsKeepOmittedMembershipUnknownWithoutAdditionalPermissions(t 
 	var requests atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		requests.Add(1)
-		if r.URL.Path != "/otterio/admin/v3/list-users" {
+		if r.URL.Path != "/openstor/admin/v3/list-users" {
 			t.Error("list required additional per-user permission", r.URL.Path)
 			w.WriteHeader(403)
 			return

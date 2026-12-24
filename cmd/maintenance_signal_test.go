@@ -39,7 +39,7 @@ func TestPipeAndMirrorSignalCleanup(t *testing.T) {
 				ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 				defer cancel()
 				command := exec.CommandContext(ctx, executable, "-test.run=^TestFSWatchCLIHelper$")
-				command.Env = append(os.Environ(), "OC_TEST_WATCH_CLI_ARGS="+string(raw))
+				command.Env = append(os.Environ(), "OPENSTOR_CLI_TEST_WATCH_CLI_ARGS="+string(raw))
 				var output bytes.Buffer
 				command.Stdout = &output
 				command.Stderr = &output
@@ -58,7 +58,7 @@ func TestPipeAndMirrorSignalCleanup(t *testing.T) {
 				ready := false
 				for end := time.Now().Add(8 * time.Second); time.Now().Before(end); {
 					if kind == "pipe" {
-						stages, _ := filepath.Glob(filepath.Join(root, ".oc-part-*"))
+						stages, _ := filepath.Glob(filepath.Join(root, ".openstor-cli-part-*"))
 						ready = len(stages) > 0
 					} else {
 						_, err := os.Stat(filepath.Join(target, "file"))
@@ -81,7 +81,7 @@ func TestPipeAndMirrorSignalCleanup(t *testing.T) {
 					t.Fatalf("want exit %d, got %v: %s", sig.code, err, output.String())
 				}
 				if kind == "pipe" {
-					stages, _ := filepath.Glob(filepath.Join(root, ".oc-part-*"))
+					stages, _ := filepath.Glob(filepath.Join(root, ".openstor-cli-part-*"))
 					if len(stages) > 0 {
 						t.Fatalf("staging leaked: %v", stages)
 					}

@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/soulteary/mc/internal/consoleapi"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
 )
 
 func TestFeatureBucketsUseSingleS3WriteAndPreserveNonemptyBucket(t *testing.T) {
@@ -58,14 +58,14 @@ func TestFeatureBucketsUseSingleS3WriteAndPreserveNonemptyBucket(t *testing.T) {
 
 func TestFeatureVersionsPreserveExactKeyOrderNullAndBothMarkers(t *testing.T) {
 	key, version := "folder/a+中文.txt", "v+/?=%"
-	marker := key + "[otterio_cache:v1,id:opaque]"
+	marker := key + "[openstor_cache:v1,id:opaque]"
 	var pages atomic.Int32
 	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if locationResponse(w, r) {
 			return
 		}
 		q := r.URL.Query()
-		w.Header().Set("X-Otterio-Version-Authorization", "v1")
+		w.Header().Set("X-OpenStor-Version-Authorization", "v1")
 		if !q.Has("versions") || q.Get("prefix") != key || q.Get("max-keys") != "2" || q.Get("encoding-type") != "url" {
 			t.Error("version query altered exact prefix/limit")
 		}
@@ -148,7 +148,7 @@ func TestFeatureReferenceCarriesVersionAndConditionalReadWithoutFallback(t *test
 			t.Error("version was dropped")
 		}
 		w.Header().Set("ETag", `"etag"`)
-		w.Header().Set("X-Otterio-Version-Authorization", "v1")
+		w.Header().Set("X-OpenStor-Version-Authorization", "v1")
 		w.Header().Set("X-Amz-Version-Id", "old+version")
 		w.Header().Set("Content-Length", "3")
 		w.Header().Set("Last-Modified", "Thu, 08 Oct 2026 00:00:00 GMT")
@@ -198,7 +198,7 @@ func TestFeatureReferenceRejectsMissingOrChangedVersion(t *testing.T) {
 					return
 				}
 				etag := "etag"
-				w.Header().Set("X-Otterio-Version-Authorization", "v1")
+				w.Header().Set("X-OpenStor-Version-Authorization", "v1")
 				if scenario == "changed" {
 					etag = "new-etag"
 					w.Header().Set("X-Amz-Version-Id", "old")
@@ -233,7 +233,7 @@ func TestFeaturePresignSignsPublicHostAndVersionWithoutPublicNetworkRequest(t *t
 		}
 		heads.Add(1)
 		w.Header().Set("X-Amz-Version-Id", "null")
-		w.Header().Set("X-Otterio-Version-Authorization", "v1")
+		w.Header().Set("X-OpenStor-Version-Authorization", "v1")
 		w.Header().Set("ETag", `"etag"`)
 		w.Header().Set("Content-Length", "3")
 		w.Header().Set("Last-Modified", "Thu, 08 Oct 2026 00:00:00 GMT")
@@ -355,7 +355,7 @@ func TestVersionSupportProbeUsesZeroEntryReadAndServerAcknowledgement(t *testing
 				if r.Method != "GET" || !r.URL.Query().Has("versions") || r.URL.Query().Get("max-keys") != "0" {
 					t.Errorf("non-probe request: %s %s", r.Method, r.URL)
 				}
-				w.Header().Set("X-Otterio-Version-Authorization", tc.header)
+				w.Header().Set("X-OpenStor-Version-Authorization", tc.header)
 				w.WriteHeader(tc.status)
 				fmt.Fprint(w, tc.body)
 			}))
@@ -384,7 +384,7 @@ func TestRenameCopiesConditionallyBeforeDeletingAndPreservesSourceOnFailure(t *t
 					w.Header().Set(conditionalCopyHeader, "v1")
 					w.Header().Set(conditionalDeleteHeader, "v1")
 					if strings.HasSuffix(r.URL.Path, "/new.txt") {
-						w.Header().Set("X-Otterio-Conditional-Writes", "v1")
+						w.Header().Set("X-OpenStor-Conditional-Writes", "v1")
 						w.WriteHeader(404)
 						return
 					}

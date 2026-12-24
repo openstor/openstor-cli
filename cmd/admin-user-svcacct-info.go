@@ -19,7 +19,7 @@ package cmd
 import (
 	"fmt"
 
-	"github.com/soulteary/mc/pkg/probe"
+	"github.com/openstor/openstor-cli/pkg/probe"
 	"github.com/urfave/cli/v3"
 )
 

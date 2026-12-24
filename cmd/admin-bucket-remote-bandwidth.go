@@ -25,10 +25,10 @@ import (
 
 	"github.com/dustin/go-humanize"
 	"github.com/fatih/color"
-	json "github.com/soulteary/mc/pkg/colorjson"
-	"github.com/soulteary/mc/pkg/probe"
-	"github.com/soulteary/otterio/pkg/console"
-	"github.com/soulteary/otterio/pkg/madmin"
+	json "github.com/openstor/openstor-cli/pkg/colorjson"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor/pkg/console"
+	"github.com/openstor/openstor/pkg/madmin"
 	"github.com/urfave/cli/v3"
 )
 
@@ -42,7 +42,7 @@ var adminBandwidthInfoCmdFlags = []cli.Flag{
 
 var adminBwInfoCmd = &cli.Command{
 	Name:         "bandwidth",
-	Usage:        "Show bandwidth info for buckets on the OtterIO server in bits or bytes per second. Ki,Bi,Mi,Gi represent IEC units.",
+	Usage:        "Show bandwidth info for buckets on the OpenStor server in bits or bytes per second. Ki,Bi,Mi,Gi represent IEC units.",
 	Action:       commandAction(mainAdminBwInfo),
 	Before:       commandBefore(setGlobalsFromContext),
 	OnUsageError: onUsageError,
@@ -57,9 +57,9 @@ FLAGS:
   {{range .VisibleFlags}}{{.}}
   {{end}}
 EXAMPLES:
-  1. Show the bandwidth usage for all the buckets in a OtterIO server setup
+  1. Show the bandwidth usage for all the buckets in a OpenStor server setup
      {{Prompt}} {{.FullName}} store/
-  2. Show the bandwidth usage for the bucket 'source-bucket' in a OtterIO server setup
+  2. Show the bandwidth usage for the bucket 'source-bucket' in a OpenStor server setup
      {{Prompt}} {{.FullName}} store/source-bucket
 `,
 }

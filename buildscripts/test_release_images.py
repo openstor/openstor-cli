@@ -43,13 +43,13 @@ class Fixture:
         self.manifest = {'schema_version': 1, 'release_tag': TAG, 'source_commit': SHA, 'assets': []}
         self.binaries = {}
         for target in ('linux/amd64', 'linux/arm64', 'darwin/amd64', 'windows/amd64'):
-            binary = Path(temporary) / ('oc.exe' if target.startswith('windows') else 'oc')
+            binary = Path(temporary) / ('openstor-cli.exe' if target.startswith('windows') else 'openstor-cli')
             # These stamped bytes distinguish both platform and source identity;
             # the context must copy the release executable without rebuilding it.
             payload = f'OC {TAG} commit={SHA} target={target}\n'.encode()
             binary.write_bytes(payload)
             self.binaries[target] = payload
-            console = Path(temporary) / ('oc-console.exe' if target.startswith('windows') else 'oc-console')
+            console = Path(temporary) / ('openstor-console.exe' if target.startswith('windows') else 'openstor-console')
             console.write_bytes(payload + b'console')
             archive = build.package(self.root, self.artifacts, TAG, target, binary, console)
             self.manifest['assets'].append({'name': archive.name, 'target': target, 'sha256': images.sha256(archive)})
@@ -89,15 +89,15 @@ class ReleaseImageTests(unittest.TestCase):
             fixture = Fixture(temporary)
             fixture.output.mkdir()  # An explicitly supplied empty context is supported.
             self.assertEqual(fixture.prepare(), fixture.output.resolve())
-            expected = {'Dockerfile.release', 'dist/oc-linux-amd64', 'dist/oc-linux-arm64', 'dist/oc-console-linux-amd64', 'dist/oc-console-linux-arm64',
+            expected = {'Dockerfile.release', 'dist/openstor-cli-linux-amd64', 'dist/openstor-cli-linux-arm64', 'dist/openstor-console-linux-amd64', 'dist/openstor-console-linux-arm64',
                         'licenses/LICENSE', 'licenses/NOTICE', 'licenses/CREDITS', 'licenses/notify-LICENSE'}
             self.assertEqual({path.relative_to(fixture.output).as_posix() for path in fixture.output.rglob('*') if path.is_file()}, expected)
             for arch in ('amd64', 'arm64'):
-                binary = fixture.output / 'dist' / f'oc-linux-{arch}'
+                binary = fixture.output / 'dist' / f'openstor-cli-linux-{arch}'
                 self.assertEqual(binary.read_bytes(), fixture.binaries[f'linux/{arch}'])
                 if os.name != 'nt':
                     self.assertEqual(binary.stat().st_mode & 0o777, 0o755)
-                console = fixture.output / 'dist' / f'oc-console-linux-{arch}'
+                console = fixture.output / 'dist' / f'openstor-console-linux-{arch}'
                 self.assertEqual(console.read_bytes(), fixture.binaries[f'linux/{arch}'] + b'console')
                 if os.name != 'nt':
                     self.assertEqual(console.stat().st_mode & 0o777, 0o755)
@@ -141,7 +141,7 @@ class ReleaseImageTests(unittest.TestCase):
                 self.assert_rejected(fixture, {'hash': 'SHA-256', 'missing': 'No such file|cannot find|system cannot', 'invalid': 'gzip'}[problem])
 
     def test_required_binary_and_license_contents(self):
-        for relative in ('oc', 'oc-console', *images.LICENSES):
+        for relative in ('openstor-cli', 'openstor-console', *images.LICENSES):
             with self.subTest(missing=relative), tempfile.TemporaryDirectory() as temporary:
                 fixture = Fixture(temporary)
                 suffix = '/' + relative
@@ -161,9 +161,9 @@ class ReleaseImageTests(unittest.TestCase):
             self.assert_rejected(fixture, 'differs from the source license')
 
     def test_unsafe_or_unexpected_members(self):
-        stem = f'oc-{TAG}-linux-amd64'
+        stem = f'openstor-cli-{TAG}-linux-amd64'
         bad_names = ['/tmp/outside', f'{stem}/../outside', f'{stem}/licenses/../../outside',
-                     f'{stem}\\oc', f'{stem}//oc', f'{stem}/./oc', f'{stem}/unexpected']
+                     f'{stem}\\openstor-cli', f'{stem}//openstor-cli', f'{stem}/./openstor-cli', f'{stem}/unexpected']
         for name in bad_names:
             with self.subTest(name=name), tempfile.TemporaryDirectory() as temporary:
                 fixture = Fixture(temporary)
@@ -180,7 +180,7 @@ class ReleaseImageTests(unittest.TestCase):
                 fixture = Fixture(temporary)
 
                 def append_link(entries):
-                    member = tarfile.TarInfo(stem + '/oc')
+                    member = tarfile.TarInfo(stem + '/openstor-cli')
                     member.type = kind
                     member.linkname = '/tmp/outside'
                     return entries + [(member, b'')]
@@ -238,9 +238,9 @@ elif args[:1] == ['pull']:
 elif args[:2] == ['image', 'inspect']:
     template = args[-1]
     if '.Config.Entrypoint' in template:
-        print('["oc"]')
+        print('["openstor-cli"]')
     else:
-        labels = {'title': 'OC', 'source': os.environ['MOCK_SOURCE'],
+        labels = {'title': 'OpenStor CLI', 'source': os.environ['MOCK_SOURCE'],
                   'version': os.environ['MOCK_TAG'], 'revision': os.environ['MOCK_SHA'],
                   'licenses': 'Apache-2.0 AND MIT'}
         label = next(key for key in labels if 'org.opencontainers.image.' + key + '"' in template)
@@ -248,14 +248,14 @@ elif args[:2] == ['image', 'inspect']:
 elif args[:1] == ['run']:
     assert args[1:4] == ['--rm', '--platform', 'linux/amd64']
     if args[-1] == '--version':
-        if 'oc-console' in args:
-            print('oc-console ' + os.environ['MOCK_TAG'])
+        if 'openstor-console' in args:
+            print('openstor-console ' + os.environ['MOCK_TAG'])
         else:
-            print('oc version ' + ('WRONG' if failure == 'version' else os.environ['MOCK_TAG']))
+            print('openstor-cli version ' + ('WRONG' if failure == 'version' else os.environ['MOCK_TAG']))
     elif args[-1] == '--help':
-        print('OC help')
+        print('OpenStor CLI help')
     else:
-        assert args[-5:] == ['--config-dir', '/oc-config', 'cp', '/smoke/input', '/smoke/output']
+        assert args[-5:] == ['--config-dir', '/tmp/openstor-cli-acceptance', 'cp', '/smoke/input', '/smoke/output']
         mount = args[args.index('--mount') + 1]
         source = next(part[4:] for part in mount.split(',') if part.startswith('src='))
         shutil.copyfile(Path(source) / 'input', Path(source) / 'output')
@@ -269,10 +269,10 @@ elif args[:1] == ['cp']:
     if source.endswith('/ca-bundle.crt'):
         assert args[1] == '-L', 'CA bundle must follow the UBI absolute symlink'
         destination.write_bytes(b'CA bundle contents')
-    elif source.endswith('/usr/bin/oc-console'):
-        destination.write_bytes((context / 'dist/oc-console-linux-amd64').read_bytes())
-    elif source.endswith('/usr/bin/oc'):
-        destination.write_bytes(b'wrong binary' if failure == 'binary' else (context / 'dist/oc-linux-amd64').read_bytes())
+    elif source.endswith('/usr/bin/openstor-console'):
+        destination.write_bytes((context / 'dist/openstor-console-linux-amd64').read_bytes())
+    elif source.endswith('/usr/bin/openstor-cli'):
+        destination.write_bytes(b'wrong binary' if failure == 'binary' else (context / 'dist/openstor-cli-linux-amd64').read_bytes())
     else:
         license = source.rsplit('/', 1)[-1]
         destination.write_bytes(b'wrong license' if failure == 'license' else (context / 'licenses' / license).read_bytes())
@@ -287,11 +287,11 @@ else:
             log = mock / 'docker.log'
             capture = mock / 'temporary-path'
             env = dict(os.environ, MOCK_DOCKER_PROGRAM=str(program), MOCK_LOG=str(log), MOCK_CONTEXT=str(fixture.output),
-                       MOCK_TAG=TAG, MOCK_SHA=SHA, MOCK_SOURCE='https://github.com/example/oc',
+                       MOCK_TAG=TAG, MOCK_SHA=SHA, MOCK_SOURCE='https://github.com/example/openstor-cli',
                        MOCK_FAILURE=failure, MOCK_TEMP_CAPTURE=str(capture))
             env['PATH'] = str(mock) + os.pathsep + env.get('PATH', '')
             result = subprocess.run(['bash', str(Path(__file__).with_name('verify-release-image.sh')),
-                                     'ghcr.io/example/oc@sha256:' + 'b' * 64, TAG, SHA,
+                                     'ghcr.io/example/openstor-cli@sha256:' + 'b' * 64, TAG, SHA,
                                      env['MOCK_SOURCE'], str(fixture.output)], env=env, text=True,
                                     capture_output=True, timeout=20)
             commands = [json.loads(line) for line in log.read_text(encoding='utf-8').splitlines()]

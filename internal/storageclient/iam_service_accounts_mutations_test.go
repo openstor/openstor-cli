@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/soulteary/mc/internal/consoleapi"
-	"github.com/soulteary/otterio/pkg/madmin"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
+	"github.com/openstor/openstor/pkg/madmin"
 )
 
 func TestServiceAccountMutationEncryptedSingleDispatchAndExactParentScope(t *testing.T) {
@@ -36,10 +36,10 @@ func TestServiceAccountMutationEncryptedSingleDispatchAndExactParentScope(t *tes
 			}
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				writes.Add(1)
-				if r.Method != "PUT" || r.URL.Path != "/otterio/admin/v3/iam-relationship-service-accounts" || r.URL.Query().Get("kind") != "service-account" || r.URL.Query().Get("target") != "service-key" {
+				if r.Method != "PUT" || r.URL.Path != "/openstor/admin/v3/iam-relationship-service-accounts" || r.URL.Query().Get("kind") != "service-account" || r.URL.Query().Get("target") != "service-key" {
 					t.Error("wrong service account protocol")
 				}
-				for _, header := range []string{"x-otterio-iam-impact-if-match", "x-otterio-iam-impact-expires"} {
+				for _, header := range []string{"x-openstor-iam-impact-if-match", "x-openstor-iam-impact-expires"} {
 					if !strings.Contains(r.Header.Get("Authorization"), header) {
 						t.Error("unsigned graph condition")
 					}
@@ -63,7 +63,7 @@ func TestServiceAccountMutationEncryptedSingleDispatchAndExactParentScope(t *tes
 				if secret != "" && args["newSecretKey"] != secret {
 					t.Error("rotation secret not encrypted")
 				}
-				if r.Header.Get("X-Otterio-IAM-Impact-If-Match") != relation.Revision {
+				if r.Header.Get("X-OpenStor-IAM-Impact-If-Match") != relation.Revision {
 					t.Error("wrong graph revision")
 				}
 				switch scenario {
@@ -97,8 +97,8 @@ func TestServiceAccountMutationEncryptedSingleDispatchAndExactParentScope(t *tes
 				case "wrong-state":
 					account.Status = "on"
 				}
-				w.Header().Set("X-Otterio-IAM-Relationships", "v1")
-				w.Header().Set("X-Otterio-IAM-Impact-Revision", impact.Revision)
+				w.Header().Set("X-OpenStor-IAM-Relationships", "v1")
+				w.Header().Set("X-OpenStor-IAM-Impact-Revision", impact.Revision)
 				json.NewEncoder(w).Encode(consoleapi.IAMServiceAccountMutationResult{Outcome: "confirmed", ServiceAccount: account, Impact: impact})
 			}))
 			defer server.Close()

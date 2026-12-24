@@ -10,11 +10,11 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/soulteary/mc/internal/clienttransport"
-	"github.com/soulteary/otterio-sdk/v7/pkg/signer"
+	"github.com/openstor/openstor-cli/internal/clienttransport"
+	"github.com/openstor/openstor-sdk/v8/pkg/signer"
 )
 
-const lifecycleTargetProtocolHeader = "X-Otterio-Lifecycle-Transition"
+const lifecycleTargetProtocolHeader = "X-OpenStor-Lifecycle-Transition"
 
 // requireLifecycleTargetProtocol keeps labeled targets from mutating a server
 // whose older target implementation replaces every destination of the same type.
@@ -49,7 +49,7 @@ func checkLifecycleTargetProtocol(ctx context.Context, config *Config, bucket st
 	defer transport.CloseIdleConnections()
 	client := &http.Client{Transport: transport, Timeout: 15 * time.Second,
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
-	endpoint.Path = "/otterio/admin/v3/list-remote-targets"
+	endpoint.Path = "/openstor/admin/v3/list-remote-targets"
 	endpoint.RawQuery = url.Values{"bucket": {bucket}, "type": {"ilm"}}.Encode()
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint.String(), nil)
 	if err != nil {

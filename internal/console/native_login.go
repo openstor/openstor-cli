@@ -7,7 +7,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/soulteary/mc/internal/consoleapi"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
 )
 
 func validNativeCredentials(c NativeCredentials) bool {
@@ -35,5 +35,5 @@ func (s *Server) loginPrompt() string {
 	if s.nativeLogin != nil || s.oidc != nil {
 		return "Sign in with your IAM credentials."
 	}
-	return "Sign in with the code printed by OC."
+	return "Sign in with the code printed by OpenStor CLI."
 }

@@ -20,13 +20,13 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/soulteary/mc/pkg/probe"
-	"github.com/soulteary/otterio/pkg/certs"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor/pkg/certs"
 )
 
 // getCertsDir - return the full path of certs dir
 func getCertsDir() (string, *probe.Error) {
-	p, err := getMcConfigDir()
+	p, err := getOpenStorCLIConfigDir()
 	if err != nil {
 		return "", err.Trace()
 	}
@@ -43,7 +43,7 @@ func isCertsDirExists() bool {
 	return true
 }
 
-// createCertsDir - create OC client certs folder
+// createCertsDir - create OpenStor CLI client certs folder
 func createCertsDir() *probe.Error {
 	p, err := getCertsDir()
 	if err != nil {
@@ -83,7 +83,7 @@ func isCAsDirExists() bool {
 	return true
 }
 
-// createCAsDir - create OC client CAs folder
+// createCAsDir - create OpenStor CLI client CAs folder
 func createCAsDir() *probe.Error {
 	p, err := getCAsDir()
 	if err != nil {

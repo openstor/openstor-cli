@@ -24,7 +24,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/soulteary/mc/internal/consoleapi"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
 )
 
 func testClient(t *testing.T, cfg Config) *Client {
@@ -384,7 +384,7 @@ func TestOpenObjectReportsHeadAndGetFailuresBeforeBody(t *testing.T) {
 
 func TestAccountMapsOnlyVisibleBucketFields(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/otterio/admin/v3/accountinfo" || !strings.HasPrefix(r.Header.Get("Authorization"), "AWS4-HMAC-SHA256 ") {
+		if r.URL.Path != "/openstor/admin/v3/accountinfo" || !strings.HasPrefix(r.Header.Get("Authorization"), "AWS4-HMAC-SHA256 ") {
 			t.Error("account request did not use signed admin API")
 		}
 		w.Header().Set("Content-Type", "application/json")

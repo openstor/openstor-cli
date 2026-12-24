@@ -25,8 +25,8 @@ import (
 	"time"
 
 	"github.com/fatih/color"
-	"github.com/soulteary/mc/pkg/probe"
-	"github.com/soulteary/otterio/pkg/console"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -56,7 +56,7 @@ func (t treeMessage) String() string {
 // JSON'ified message for scripting.
 // Does No-op. JSON requests are redirected to `ls -r --json`
 func (t treeMessage) JSON() string {
-	fatalIf(probe.NewError(errors.New("JSON() should never be called here")), "Unable to list in tree format. Please report this issue at https://github.com/soulteary/mc/issues")
+	fatalIf(probe.NewError(errors.New("JSON() should never be called here")), "Unable to list in tree format. Please report this issue at https://github.com/openstor/openstor-cli/issues")
 	return ""
 }
 
@@ -94,16 +94,16 @@ FLAGS:
   {{range .VisibleFlags}}{{.}}
   {{end}}
 EXAMPLES:
-   1. List all buckets and directories on OtterIO object storage server in tree format.
+   1. List all buckets and directories on OpenStor object storage server in tree format.
       {{Prompt}} {{.FullName}} store
 
-   2. List all directories in "mybucket" on OtterIO object storage server in tree format.
+   2. List all directories in "mybucket" on OpenStor object storage server in tree format.
       {{Prompt}} {{.FullName}} store/mybucket/
 
-   3. List all directories in "mybucket" on OtterIO object storage server hosted on Microsoft Windows in tree format.
+   3. List all directories in "mybucket" on OpenStor object storage server hosted on Microsoft Windows in tree format.
       {{Prompt}} {{.FullName}} store\mybucket\
 
-   4. List all directories and objects in "mybucket" on OtterIO object storage server in tree format.
+   4. List all directories and objects in "mybucket" on OpenStor object storage server in tree format.
       {{Prompt}} {{.FullName}} --files store/mybucket/
 
    5. List all directories upto depth level '2' in tree format.

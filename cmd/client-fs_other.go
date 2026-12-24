@@ -19,7 +19,7 @@
 
 package cmd
 
-import "github.com/soulteary/mc/internal/notify"
+import "github.com/openstor/openstor-cli/internal/notify"
 
 var (
 	// EventTypePut contains the notify events that will cause a put (writer)

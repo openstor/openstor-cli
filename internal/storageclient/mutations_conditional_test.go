@@ -13,11 +13,11 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/soulteary/mc/internal/consoleapi"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
 )
 
 // Exercise the actual SDK requests against a server that rejects destination
-// conditions on non-committing multipart operations, as OtterIO does. In
+// conditions on non-committing multipart operations, as OpenStor does. In
 // particular, this must pass with the released SDK pinned in go.mod.
 func TestUploadConditionOnlyOnCommit(t *testing.T) {
 	for _, test := range []struct {
@@ -74,7 +74,7 @@ func TestUploadConditionOnlyOnCommit(t *testing.T) {
 				switch {
 				case r.Method == http.MethodHead:
 					heads.Add(1)
-					w.Header().Set("X-Otterio-Conditional-Writes", "v1")
+					w.Header().Set("X-OpenStor-Conditional-Writes", "v1")
 					w.WriteHeader(http.StatusNotFound)
 				case r.Method == http.MethodPost && query.Has("uploads"):
 					initiates.Add(1)

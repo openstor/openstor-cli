@@ -18,7 +18,7 @@ package cmd
 
 import (
 	"github.com/fatih/color"
-	"github.com/soulteary/otterio/pkg/console"
+	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 

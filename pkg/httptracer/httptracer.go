@@ -22,7 +22,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/soulteary/otterio/pkg/console"
+	"github.com/openstor/openstor/pkg/console"
 )
 
 // HTTPTracer provides callback hook mechanism for HTTP transport.

@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/soulteary/otterio/pkg/madmin"
+	"github.com/openstor/openstor/pkg/madmin"
 )
 
 func TestTraceStreamOwnsDecodeAndTermination(t *testing.T) {

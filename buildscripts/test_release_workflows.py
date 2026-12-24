@@ -59,9 +59,9 @@ def acceptance_boundary_errors(text):
     if mapping_keys(section(text, 'on'), 2) != ['workflow_dispatch']:
         errors.append('acceptance must be manual only')
     inputs = section(section(section(text, 'on'), 'workflow_dispatch', 2), 'inputs', 4)
-    if set(mapping_keys(inputs, 6)) != {'oc_tag', 'otterio_tag'}:
+    if set(mapping_keys(inputs, 6)) != {'openstor_cli_tag', 'openstor_tag'}:
         errors.append('acceptance must require both candidate tags')
-    for name in ('oc_tag', 'otterio_tag'):
+    for name in ('openstor_cli_tag', 'openstor_tag'):
         field = section(inputs, name, 6)
         if not re.search(r'^\s+required:\s*true$', field, re.MULTILINE) or not re.search(r'^\s+type:\s*string$', field, re.MULTILINE):
             errors.append('acceptance tag must be a required string: ' + name)
@@ -92,7 +92,7 @@ def acceptance_boundary_errors(text):
     else:
         _, own = checkouts[0]
         own_with = section(own, 'with', 8)
-        if ('          ref: ${{ github.sha }}' not in own_with or '          path: oc' not in own_with or
+        if ('          ref: ${{ github.sha }}' not in own_with or '          path: openstor-cli' not in own_with or
                 '          persist-credentials: false' not in own_with or 'repository:' in own_with):
             errors.append('acceptance own source must be the exact github.sha without persisted credentials')
     validators = [(index, step_run(step)) for index, step in enumerate(job_steps)
@@ -106,28 +106,19 @@ def acceptance_boundary_errors(text):
     wrappers = [(index, step_run(step)) for index, step in enumerate(job_steps)
                 if 'python3 buildscripts/console_release_acceptance.py' in step_run(step)]
     if len(wrappers) != 1 or not all(value in wrappers[0][1] for value in (
-            '--download-drafts --oc-tag "$OC_TAG" --otterio-tag "$OTTERIO_TAG"',
-            '--previous-oc "$RUNNER_TEMP/release-previous/oc"',
-            '--previous-otterio "$RUNNER_TEMP/release-previous/otterio"',
+            '--download-drafts --oc-tag "$OPENSTOR_CLI_TAG" --openstor-tag "$OPENSTOR_TAG"',
             '--output "$RUNNER_TEMP/console-release-acceptance"')) or any(
-            value in wrappers[0][1] for value in ('--oc-assets', '--otterio-assets', '--otterio-source-dir', '|| true')):
+            value in wrappers[0][1] for value in ('--oc-assets', '--openstor-assets', '--openstor-source-dir', '--previous-oc', '--previous-openstor', '|| true')):
         errors.append('acceptance must run the actual draft wrapper and retain its exit status')
     if len(validators) != 1 or len(checkouts) != 1 or len(wrappers) != 1 or not (
             checkouts[0][0] < validators[0][0] < wrappers[0][0]) or not all(
-                value in validators[0][1] for value in ("stage.tag_valid(os.environ['OC_TAG'])",
-                    "stage.tag_valid(os.environ['OTTERIO_TAG'])", "'buildscripts/release-stage.py'")):
+                value in validators[0][1] for value in ("stage.tag_valid(os.environ['OPENSTOR_CLI_TAG'])",
+                    "stage.tag_valid(os.environ['OPENSTOR_TAG'])", "'buildscripts/release-stage.py'")):
         errors.append('both tags must be validated by the trusted helper before packaged acceptance')
     if len(validators) != 1 or "stage.require(bool(os.environ.get('GH_TOKEN'))," not in validators[0][1]:
         errors.append('acceptance must reject a missing draft reader before draft lookups')
-    old = [step_run(step) for step in job_steps if 'gh release download RELEASE.2026-10-10T16-38-05Z' in step_run(step)]
-    expected = '2fe6f658e2c0b757ff44962041ff3575adab1620109b40f848654530697f2ba3'
-    if len(old) != 1 or not all(value in old[0] for value in (
-            'gh release download RELEASE.2026-10-10T16-38-05Z --repo soulteary/otterio',
-            'gh release download RELEASE.2026-10-10T11-42-18Z --repo soulteary/oc',
-            'gh api repos/soulteary/otterio/releases/tags/RELEASE.2026-10-10T16-38-05Z',
-            'select(.name == "release-manifest.json") | .digest',
-            'test "$digest" = sha256:' + expected)):
-        errors.append('acceptance must pin both previous releases and independently verify the official manifest digest')
+    if any('gh release download' in step_run(step) or 'RELEASE.2026-10-10' in step_run(step) for step in job_steps):
+        errors.append('acceptance must not download fixed historical releases')
     uploads = [(index, step) for index, step in enumerate(job_steps)
                if step_field(step, 'uses').startswith('actions/upload-artifact@')]
     if len(uploads) != 1 or not wrappers or uploads[0][0] <= wrappers[0][0] or step_field(uploads[0][1], 'if') != 'always()' or not all(
@@ -161,7 +152,7 @@ def boundary_errors(workflows):
         errors.append('draft creation must remain stable draft without latest')
     if '.draft == true and .[0].prerelease == false' not in draft:
         errors.append('existing upload target must be a stable draft')
-    if 'gh release download "$RELEASE_TAG"' not in draft or 'for asset in "$RUNNER_TEMP/oc-release/"*; do cmp' not in draft:
+    if 'gh release download "$RELEASE_TAG"' not in draft or 'for asset in "$RUNNER_TEMP/cli-release/"*; do cmp' not in draft:
         errors.append('draft bytes must be downloaded and verified')
     if set(mapping_keys(section(draft, 'jobs'), 2)) != {'release'}:
         errors.append('draft build may not have a second publication job')
@@ -239,8 +230,8 @@ class ReleaseWorkflowBoundaryTests(unittest.TestCase):
         self.assertIn('draft build may not have a second publication job', boundary_errors(self.workflows))
 
     def test_draft_requires_downloaded_bytes_before_acceptance(self):
-        self.reject_change('release.yml', 'for asset in "$RUNNER_TEMP/oc-release/"*; do cmp',
-                           'for asset in "$RUNNER_TEMP/oc-release/"*; do echo', 'downloaded and verified')
+        self.reject_change('release.yml', 'for asset in "$RUNNER_TEMP/cli-release/"*; do cmp',
+                           'for asset in "$RUNNER_TEMP/cli-release/"*; do echo', 'downloaded and verified')
 
     def test_publication_and_promotion_reject_automatic_triggers(self):
         for name in ('publish-release.yml', 'promote-release.yml'):
@@ -319,12 +310,12 @@ class ReleaseWorkflowBoundaryTests(unittest.TestCase):
     def test_acceptance_rejects_optional_tags_and_validation_after_execution(self):
         name = 'console-release-acceptance.yml'
         original = self.workflows[name]
-        for key in ('oc_tag', 'otterio_tag'):
+        for key in ('openstor_cli_tag', 'openstor_tag'):
             with self.subTest(tag=key):
                 block = section(original, key, 6)
                 self.reject_change(name, block, block.replace('required: true', 'required: false'), 'required string: ' + key)
                 self.workflows[name] = original
-        for tag in ('OC_TAG', 'OTTERIO_TAG'):
+        for tag in ('OPENSTOR_CLI_TAG', 'OPENSTOR_TAG'):
             with self.subTest(validation=tag):
                 self.reject_change(name, "stage.tag_valid(os.environ['" + tag + "'])", 'pass', 'before packaged acceptance')
                 self.workflows[name] = original
@@ -344,8 +335,8 @@ class ReleaseWorkflowBoundaryTests(unittest.TestCase):
                 self.reject_change(name, before, after, message)
                 self.workflows[name] = original
         partner = ('      - uses: actions/checkout@v7.0.1\n        with:\n'
-                   '          repository: soulteary/otterio\n          ref: ${{ inputs.otterio_tag }}\n'
-                   '          path: otterio-candidate\n          persist-credentials: false\n')
+                   '          repository: openstor/openstor\n          ref: ${{ inputs.openstor_tag }}\n'
+                   '          path: openstor-candidate\n          persist-credentials: false\n')
         self.workflows[name] = original.replace('      - uses: actions/setup-go@', partner + '      - uses: actions/setup-go@', 1)
         self.assertIn('acceptance must check out only its exact trusted OC workflow source', boundary_errors(self.workflows))
 
@@ -374,7 +365,7 @@ class ReleaseWorkflowBoundaryTests(unittest.TestCase):
         for command in ('gh release edit TAG --draft=false', 'gh release upload TAG rebuilt.tar.gz',
                         'python3 buildscripts/release-stage.py publish', 'git push origin TAG',
                         'docker buildx imagetools create --tag repo:latest repo@sha256:hash',
-                        'gh api repos/soulteary/oc/releases/1 --method PATCH'):
+                        'gh api repos/openstor/openstor-cli/releases/1 --method PATCH'):
             with self.subTest(command=command):
                 self.reject_change(name, '          python3 buildscripts/console_release_acceptance.py',
                                    '          ' + command + '\n          python3 buildscripts/console_release_acceptance.py',
@@ -395,8 +386,8 @@ class ReleaseWorkflowBoundaryTests(unittest.TestCase):
         name = 'console-release-acceptance.yml'
         original = self.workflows[name]
         for before, after in (
-                ('--download-drafts', '--oc-assets candidate-oc --otterio-assets candidate-otterio'),
-                ('--output "$RUNNER_TEMP/console-release-acceptance"', '--otterio-source-dir candidate --output "$RUNNER_TEMP/console-release-acceptance"'),
+                ('--download-drafts', '--oc-assets candidate-oc --openstor-assets candidate-openstor'),
+                ('--output "$RUNNER_TEMP/console-release-acceptance"', '--openstor-source-dir candidate --output "$RUNNER_TEMP/console-release-acceptance"'),
                 ('--output "$RUNNER_TEMP/console-release-acceptance"', '--output "$RUNNER_TEMP/console-release-acceptance" || true')):
             with self.subTest(change=before):
                 self.reject_change(name, before, after, 'actual draft wrapper')
@@ -406,13 +397,14 @@ class ReleaseWorkflowBoundaryTests(unittest.TestCase):
         name = 'console-release-acceptance.yml'
         original = self.workflows[name]
         for before, after in (
-                ('gh release download RELEASE.2026-10-10T16-38-05Z', 'gh release download latest'),
-                ('gh release download RELEASE.2026-10-10T11-42-18Z', 'gh release download latest'),
-                ('gh api repos/soulteary/otterio/releases/tags/RELEASE.2026-10-10T16-38-05Z', 'cat "$previous/otterio/release-manifest.json"'),
-                ('test "$digest" = sha256:2fe6f658e2c0b757ff44962041ff3575adab1620109b40f848654530697f2ba3', 'test -n "$digest"')):
+                ('--download-drafts', '--oc-assets candidate-oc'),
+                ('--output "$RUNNER_TEMP/console-release-acceptance"', '--output "$RUNNER_TEMP/console-release-acceptance" || true')):
             with self.subTest(change=before):
-                self.reject_change(name, before, after, 'independently verify')
+                self.reject_change(name, before, after, 'actual draft wrapper')
                 self.workflows[name] = original
+        self.workflows[name] = original.replace('      - name: Accept the actual draft programs and immutable image digests\n',
+            '      - name: Accept the actual draft programs and immutable image digests\n        run: gh release download RELEASE.2026-10-10T16-38-05Z\n')
+        self.assertTrue(any('fixed historical releases' in error for error in boundary_errors(self.workflows)))
 
     def test_acceptance_always_preserves_raw_reports_even_after_failure(self):
         name = 'console-release-acceptance.yml'

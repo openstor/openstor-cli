@@ -24,8 +24,8 @@ import (
 
 	// golang does not support flat keys for path matching, find does
 
-	"github.com/soulteary/mc/pkg/probe"
-	minio "github.com/soulteary/otterio-sdk/v7"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	minio "github.com/openstor/openstor-sdk/v8"
 	"golang.org/x/text/unicode/norm"
 )
 

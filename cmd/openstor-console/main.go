@@ -1,6 +1,6 @@
 // Copyright 2026 soulteary. Licensed under the Apache License, Version 2.0.
 
-// oc-console provides local alias access or independent native IAM/OIDC login over HTTPS.
+// openstor-console provides local alias access or independent native IAM/OIDC login over HTTPS.
 package main
 
 import (
@@ -20,9 +20,9 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/soulteary/mc/internal/console"
-	"github.com/soulteary/mc/internal/consoleapi"
-	"github.com/soulteary/mc/internal/storageclient"
+	"github.com/openstor/openstor-cli/internal/console"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
+	"github.com/openstor/openstor-cli/internal/storageclient"
 )
 
 var version = "development"
@@ -31,13 +31,13 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	if err := run(ctx, os.Args[1:], os.Stdout, os.Stderr); err != nil {
-		fmt.Fprintln(os.Stderr, "oc-console:", err)
+		fmt.Fprintln(os.Stderr, "openstor-console:", err)
 		os.Exit(1)
 	}
 }
 
 func run(ctx context.Context, args []string, output, errorOutput io.Writer) error {
-	flags := flag.NewFlagSet("oc-console", flag.ContinueOnError)
+	flags := flag.NewFlagSet("openstor-console", flag.ContinueOnError)
 	flags.SetOutput(errorOutput)
 	var opts options
 	flags.StringVar(&opts.oidcIssuer, "oidc-issuer", "", "fixed HTTPS identity provider issuer")
@@ -49,14 +49,14 @@ func run(ctx context.Context, args []string, output, errorOutput io.Writer) erro
 	flags.StringVar(&opts.s3URL, "s3-url", "", "fixed HTTPS storage root URL for native or OIDC login")
 	flags.StringVar(&opts.tlsCert, "tls-cert", "", "browser HTTPS certificate PEM for native or OIDC login")
 	flags.StringVar(&opts.tlsKey, "tls-key", "", "browser HTTPS private key PEM for native or OIDC login")
-	flags.StringVar(&opts.configDir, "config-dir", "", "OC configuration directory (default OC_CONFIG_DIR, MC_CONFIG_DIR, or user profile)")
-	flags.StringVar(&opts.alias, "alias", "", "one S3 alias from OC config.json (required in local mode)")
+	flags.StringVar(&opts.configDir, "config-dir", "", "OpenStor CLI configuration directory (default OPENSTOR_CLI_CONFIG_DIR or user profile)")
+	flags.StringVar(&opts.alias, "alias", "", "one S3 alias from OpenStor CLI config.json (required in local mode)")
 	flags.StringVar(&opts.dataDir, "data-dir", "", "writable application data directory (default CONFIG_DIR/console-data)")
 	flags.BoolVar(&opts.containerListen, "container-listen", false, "allow wildcard binding inside a container; requires --public-url")
 	flags.StringVar(&opts.publicURL, "public-url", "", "browser origin: local HTTP loopback or native/OIDC HTTPS")
 	flags.StringVar(&opts.address, "address", "127.0.0.1:9090", "literal IP and port (local mode requires loopback)")
 	flags.StringVar(&opts.s3CA, "s3-ca", "", "S3 PEM CA file, replacing certs/CAs custom trust")
-	flags.StringVar(&opts.adminURL, "admin-url", "", "independent OtterIO management root URL")
+	flags.StringVar(&opts.adminURL, "admin-url", "", "independent OpenStor management root URL")
 	flags.StringVar(&opts.adminCA, "admin-ca", "", "independent management PEM CA file")
 	flags.BoolVar(&opts.allowWrites, "allow-writes", false, "enable confirmed storage writes/settings and protocol-protected native IAM changes; OIDC IAM remains read-only")
 	flags.BoolVar(&opts.allowSharing, "allow-sharing", false, "enable explicitly requested time-limited download links")
@@ -66,7 +66,7 @@ func run(ctx context.Context, args []string, output, errorOutput io.Writer) erro
 	flags.Int64Var(&opts.maxUploadSize, "max-upload-size", 1<<30, "maximum file size in bytes (1 to 5368709120)")
 	showVersion := flags.Bool("version", false, "print version and exit")
 	flags.Usage = func() {
-		fmt.Fprintln(errorOutput, "Usage: oc-console --alias NAME [options]\n       oc-console --auth-mode native --s3-url URL --public-url URL --tls-cert FILE --tls-key FILE [options]\n       oc-console --auth-mode oidc --oidc-issuer URL --oidc-client-id ID --s3-url URL --public-url URL --tls-cert FILE --tls-key FILE [options]\n\nA storage console, read-only by default. Native and OIDC modes require HTTPS and independent user sessions.")
+		fmt.Fprintln(errorOutput, "Usage: openstor-console --alias NAME [options]\n       openstor-console --auth-mode native --s3-url URL --public-url URL --tls-cert FILE --tls-key FILE [options]\n       openstor-console --auth-mode oidc --oidc-issuer URL --oidc-client-id ID --s3-url URL --public-url URL --tls-cert FILE --tls-key FILE [options]\n\nA storage console, read-only by default. Native and OIDC modes require HTTPS and independent user sessions.")
 		flags.PrintDefaults()
 	}
 	if err := flags.Parse(args); err != nil {
@@ -76,7 +76,7 @@ func run(ctx context.Context, args []string, output, errorOutput io.Writer) erro
 		return errors.New("invalid command options; see --help")
 	}
 	if *showVersion {
-		_, err := fmt.Fprintln(output, "oc-console", version)
+		_, err := fmt.Fprintln(output, "openstor-console", version)
 		return err
 	}
 	if flags.NArg() != 0 {
@@ -88,8 +88,8 @@ func run(ctx context.Context, args []string, output, errorOutput io.Writer) erro
 	if opts.maxArchiveSize < 1 || opts.maxArchiveSize > 5<<30 {
 		return errors.New("--max-archive-size must be between 1 and 5368709120 bytes")
 	}
-	if opts.allowSharing && opts.shareURL == "" && os.Getenv("OC_SHARE_URL") == "" && os.Getenv("OC_SHARE_URL_"+opts.alias) == "" {
-		return errors.New("--allow-sharing requires --share-url or OC_SHARE_URL for recipients")
+	if opts.allowSharing && opts.shareURL == "" && os.Getenv("OPENSTOR_CLI_SHARE_URL") == "" && os.Getenv("OPENSTOR_CLI_SHARE_URL_"+opts.alias) == "" {
+		return errors.New("--allow-sharing requires --share-url or OPENSTOR_CLI_SHARE_URL for recipients")
 	}
 	if opts.authMode != "oidc" && opts.sessionTTL != 30*time.Minute {
 		return errors.New("--session-ttl requires --auth-mode oidc")
@@ -187,7 +187,7 @@ func run(ctx context.Context, args []string, output, errorOutput io.Writer) erro
 	if opts.allowWrites {
 		mode = "writes enabled"
 	}
-	if _, err := fmt.Fprintf(output, "OC console (%s)\nURL: %s\nAlias: %s\nLogin code: %s\nSessions expire after 30 minutes. Keep this code private.\n", mode, baseURL, opts.alias, loginCode); err != nil {
+	if _, err := fmt.Fprintf(output, "OpenStor Console (%s)\nURL: %s\nAlias: %s\nLogin code: %s\nSessions expire after 30 minutes. Keep this code private.\n", mode, baseURL, opts.alias, loginCode); err != nil {
 		return errors.New("cannot print console startup information")
 	}
 	serveError := make(chan error, 1)
@@ -200,7 +200,7 @@ func run(ctx context.Context, args []string, output, errorOutput io.Writer) erro
 		}
 	case <-ctx.Done():
 	case <-handler.Done():
-		_, _ = fmt.Fprintln(output, "The selected identity changed or an IAM outcome is uncertain. Verify its permissions and credentials in your terminal, update the alias if needed, and restart OC console.")
+		_, _ = fmt.Fprintln(output, "The selected identity changed or an IAM outcome is uncertain. Verify its permissions and credentials in your terminal, update the alias if needed, and restart openstor-console.")
 	}
 	// Every exit path cancels sessions before draining HTTP and waits for owned
 	// multipart cleanup before closing transports, including a failed Shutdown.

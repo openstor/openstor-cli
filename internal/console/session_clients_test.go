@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/soulteary/mc/internal/consoleapi"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
 )
 
 func ownedClientServer(t *testing.T, backend consoleapi.Backend, factory func(context.Context) (consoleapi.Backend, func(), error), writes bool) *Server {

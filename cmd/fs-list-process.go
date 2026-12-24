@@ -11,7 +11,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/soulteary/mc/pkg/probe"
+	"github.com/openstor/openstor-cli/pkg/probe"
 )
 
 const fsListArg = "--oc-internal-fs-list"

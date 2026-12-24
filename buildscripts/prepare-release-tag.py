@@ -21,7 +21,7 @@ def command(*args):
 def prepare(tag):
     PREFLIGHT.release_version(tag)
     repository = os.environ.get("GITHUB_REPOSITORY", "")
-    if repository != "soulteary/oc" or os.environ.get("GITHUB_REF") != "refs/heads/main":
+    if repository != "openstor/openstor-cli" or os.environ.get("GITHUB_REF") != "refs/heads/main":
         raise ValueError("tag preparation requires this repository's trusted main workflow")
     sha = os.environ.get("GITHUB_SHA", "")
     head = command("git", "rev-parse", "HEAD")

@@ -17,7 +17,7 @@
 package cmd
 
 import (
-	"github.com/soulteary/mc/pkg/probe"
+	"github.com/openstor/openstor-cli/pkg/probe"
 	"github.com/urfave/cli/v3"
 )
 
@@ -38,7 +38,7 @@ FLAGS:
   {{range .VisibleFlags}}{{.}}
   {{end}}
 EXAMPLES:
-  1. Remove the service account 'J123C4ZXEQN8RK6ND35I' from OtterIO server.
+  1. Remove the service account 'J123C4ZXEQN8RK6ND35I' from OpenStor server.
      {{Prompt}} {{.FullName}} store/ J123C4ZXEQN8RK6ND35I
 `,
 }

@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/soulteary/mc/pkg/probe"
+	"github.com/openstor/openstor-cli/pkg/probe"
 )
 
 type endedWatchClient struct {
@@ -47,9 +47,9 @@ func TestWatcherReportsUnexpectedEnd(t *testing.T) {
 }
 
 func TestMirrorPeriodicCheckSkipsIdenticalBytes(t *testing.T) {
-	previous := loadMcConfig
-	loadMcConfig = func() (*configV10, *probe.Error) { return newConfigV10(), nil }
-	defer func() { loadMcConfig = previous }()
+	previous := loadOpenStorCLIConfig
+	loadOpenStorCLIConfig = func() (*configV10, *probe.Error) { return newConfigV10(), nil }
+	defer func() { loadOpenStorCLIConfig = previous }()
 	source, target := t.TempDir(), t.TempDir()
 	for _, path := range []string{filepath.Join(source, "file"), filepath.Join(target, "file")} {
 		if err := os.WriteFile(path, []byte("new"), 0600); err != nil {
@@ -113,7 +113,7 @@ func TestConsoleConnectionFailureCLI(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 	command := exec.CommandContext(ctx, executable, "-test.run=^TestFSWatchCLIHelper$")
-	command.Env = append(os.Environ(), "OC_TEST_WATCH_CLI_ARGS="+string(raw))
+	command.Env = append(os.Environ(), "OPENSTOR_CLI_TEST_WATCH_CLI_ARGS="+string(raw))
 	output, err := command.CombinedOutput()
 	var exit *exec.ExitError
 	if !errors.As(err, &exit) || exit.ExitCode() != 1 || !strings.Contains(string(output), "Unable to listen to console logs") {
@@ -129,7 +129,7 @@ func TestPipeNormalInputCLI(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	command := exec.CommandContext(ctx, executable, "-test.run=^TestFSWatchCLIHelper$")
-	command.Env = append(os.Environ(), "OC_TEST_WATCH_CLI_ARGS="+string(raw))
+	command.Env = append(os.Environ(), "OPENSTOR_CLI_TEST_WATCH_CLI_ARGS="+string(raw))
 	command.Stdin = strings.NewReader("complete")
 	output, err := command.CombinedOutput()
 	if err != nil {

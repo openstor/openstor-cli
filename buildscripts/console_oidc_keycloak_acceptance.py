@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Disposable HTTPS Keycloak/OtterIO STS and optional Console acceptance.
+"""Disposable HTTPS Keycloak/OpenStor STS and optional Console acceptance.
 
 Never reads existing OC configuration; credentials, keys and logs stay in a
 private temporary directory and are deleted after containers/processes stop.
@@ -97,7 +97,7 @@ def realm_config(callback, passwords, client_secret=None):
     return {'realm': 'oc-acceptance', 'enabled': True, 'sslRequired': 'all',
             'eventsEnabled': True, 'eventsListeners': ['jboss-logging'],
             'defaultSignatureAlgorithm': 'RS256', 'accessTokenLifespan': 90,
-            'clients': [{'clientId': 'oc-console', 'enabled': True, 'publicClient': client_secret is None, 'secret': client_secret,
+            'clients': [{'clientId': 'openstor-console', 'enabled': True, 'publicClient': client_secret is None, 'secret': client_secret,
                          'standardFlowEnabled': True, 'directAccessGrantsEnabled': False,
                          'redirectUris': [callback], 'webOrigins': [],
                          'attributes': {'pkce.code.challenge.method': 'S256', 'id.token.signed.response.alg': 'RS256'},
@@ -237,7 +237,7 @@ def wait_ready(opener, url, deadline=90):
 def token_request(opener, endpoint, fields, client_secret=None):
     headers = {'Content-Type': 'application/x-www-form-urlencoded'}
     if client_secret:
-        headers['Authorization'] = 'Basic '+base64.b64encode(('oc-console:'+client_secret).encode()).decode()
+        headers['Authorization'] = 'Basic '+base64.b64encode(('openstor-console:'+client_secret).encode()).decode()
     status, body, _ = request(opener, endpoint, urllib.parse.urlencode(fields).encode(), headers)
     if status != 200:
         try:
@@ -258,7 +258,7 @@ def main(args):
               'storageTopology': 'dual HTTPS S3/Admin listeners' if args.dual_admin else 'single HTTPS S3/Admin listener',
               'certificateTopology': 'independent Admin CA; IdP/S3/Console share primary CA' if args.dual_admin else 'shared temporary CA and loopback certificate',
               'dateUTC': datetime.datetime.now(datetime.timezone.utc).isoformat(),
-              'status': 'running', 'checks': [], 'scope': 'isolated HTTPS Keycloak + real OtterIO STS',
+              'status': 'running', 'checks': [], 'scope': 'isolated HTTPS Keycloak + real OpenStor STS',
               'harnessSha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
               'programs': {name: program_identity(path, getattr(args, name+'_source', ''))
                            for name, path in [('server', args.server), ('oc', args.oc)] +
@@ -324,11 +324,11 @@ def main(args):
             report['discoveryProfile'] = {key: discovery.get(key) for key in ('id_token_signing_alg_values_supported', 'response_types_supported', 'code_challenge_methods_supported', 'token_endpoint_auth_methods_supported')}
             check_discovery(discovery, issuer, 'none' if args.public_client else 'client_secret_basic')
             report['checks'].append('actual Keycloak discovery satisfies fixed HTTPS origin RS256/code/S256/'+('none' if args.public_client else 'client_secret_basic')+' profile')
-            env = {k:v for k,v in os.environ.items() if not k.startswith(('OC_', 'MC_', 'OTTERIO_'))}
+            env = {k:v for k,v in os.environ.items() if not k.startswith(('OPENSTOR_CLI_', 'OPENSTOR_CLI_', 'OPENSTOR_'))}
             access, secret = 'fixture-'+secrets.token_hex(8), secrets.token_urlsafe(32)
-            env.update(OTTERIO_ROOT_USER=access, OTTERIO_ROOT_PASSWORD=secret, OTTERIO_BROWSER='off',
-                       OTTERIO_IDENTITY_OPENID_CONFIG_URL=issuer+'/.well-known/openid-configuration',
-                       OTTERIO_IDENTITY_OPENID_CLIENT_ID='oc-console', NO_PROXY='*', no_proxy='*')
+            env.update(OPENSTOR_ROOT_USER=access, OPENSTOR_ROOT_PASSWORD=secret, OPENSTOR_BROWSER='off',
+                       OPENSTOR_IDENTITY_OPENID_CONFIG_URL=issuer+'/.well-known/openid-configuration',
+                       OPENSTOR_IDENTITY_OPENID_CLIENT_ID='openstor-console', NO_PROXY='*', no_proxy='*')
             def start(command, name, process_env=None):
                 log = (root/(name+'.log')).open('wb');logs.append(log)
                 process = subprocess.Popen(command, env=process_env if process_env is not None else env, stdout=log, stderr=log)
@@ -342,34 +342,34 @@ def main(args):
                     raise RuntimeError('shared-clock fixture requires a clean linux/arm64 server program')
                 server_env = root/'server.env'
                 server_env.write_text('\n'.join(key+'='+value for key, value in env.items()
-                                               if key.startswith('OTTERIO_') or key in ('NO_PROXY', 'no_proxy'))+'\n')
-                binary = root/'otterio'
+                                               if key.startswith('OPENSTOR_') or key in ('NO_PROXY', 'no_proxy'))+'\n')
+                binary = root/'openstor'
                 binary.write_bytes(Path(args.server).read_bytes());binary.chmod(0o700)
                 storage_container = 'oc-sts-'+secrets.token_hex(5)
                 admin_args = ['--console-address', ':'+str(ports[3]), '--console-certs-dir', '/fixture/admin-certs'] if args.dual_admin else []
                 run(['docker', 'run', '-d', '--name', storage_container, '--user', '0',
                      '--network', 'container:'+container, '--env-file', str(server_env),
-                     '-v', str(root)+':/fixture', '--entrypoint', '/fixture/otterio',
+                     '-v', str(root)+':/fixture', '--entrypoint', '/fixture/openstor',
                      args.server_container_image, 'server', '--address', ':'+str(ports[1]),
                      '--certs-dir', '/fixture/certs', *admin_args, '/fixture/data'])
                 report['storageContainer'] = {'baseImage': args.server_container_image,
                                                'runtimeProgram': report['programs']['server'],
-                                               'clockTopology': 'Keycloak and OtterIO share Docker VM clock and temporary network namespace'}
+                                               'clockTopology': 'Keycloak and OpenStor share Docker VM clock and temporary network namespace'}
             else:
                 admin_args = ['--console-address', '127.0.0.1:'+str(ports[3]), '--console-certs-dir', str(admin_certs)] if args.dual_admin else []
                 start([args.server, 'server', '--address', '127.0.0.1:'+str(ports[1]),
                        '--certs-dir', str(certs), *admin_args, str(root/'data')], 'server')
-            wait_ready(opener, endpoint+'/otterio/health/ready')
+            wait_ready(opener, endpoint+'/openstor/health/ready')
             if args.dual_admin:
                 try:
-                    request(opener, admin+'/otterio/health/ready')
+                    request(opener, admin+'/openstor/health/ready')
                 except urllib.error.URLError as error:
                     if not isinstance(error.reason, ssl.SSLCertVerificationError):
                         raise RuntimeError('independent Admin CA negative did not fail by certificate validation') from None
                 else:
                     raise RuntimeError('S3 primary CA incorrectly trusted independent Admin listener')
                 admin_opener = browser(ssl.create_default_context(cafile=str(admin_ca)), callback)
-                wait_ready(admin_opener, admin+'/otterio/health/ready')
+                wait_ready(admin_opener, admin+'/openstor/health/ready')
                 report['checks'].append('independent Admin HTTPS CA accepted; S3 primary CA is rejected for Admin listener')
             config = root/'oc-config';(config/'certs'/'CAs').mkdir(parents=True)
             (config/'certs'/'CAs'/'fixture.pem').write_bytes((root/'ca.pem').read_bytes())
@@ -379,8 +379,8 @@ def main(args):
                 except RuntimeError:
                     raise RuntimeError('isolated CLI action failed: '+argv[0]) from None
             # Bootstrap uses a private subprocess environment, never secret argv.
-            env.update(OC_ADMIN_URL=admin, OC_ADMIN_CA=str(admin_ca))
-            env['MC_HOST_fixture'] = endpoint.replace('https://', 'https://'+access+':'+urllib.parse.quote(secret, safe='')+'@', 1)
+            env.update(OPENSTOR_CLI_ADMIN_URL=admin, OPENSTOR_CLI_ADMIN_CA=str(admin_ca))
+            env['OPENSTOR_CLI_HOST_fixture'] = endpoint.replace('https://', 'https://'+access+':'+urllib.parse.quote(secret, safe='')+'@', 1)
             cli('ls', 'fixture')
             spec = importlib.util.spec_from_file_location('console_existing_fixture', ROOT/'buildscripts/test-console-integration.py')
             module = importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
@@ -429,14 +429,14 @@ def main(args):
                 challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b'=').decode()
                 state, nonce = secrets.token_urlsafe(24), secrets.token_urlsafe(24)
                 authorization = discovery['authorization_endpoint']+'?'+urllib.parse.urlencode({
-                    'client_id': 'oc-console', 'response_type': 'code', 'redirect_uri': callback,
+                    'client_id': 'openstor-console', 'response_type': 'code', 'redirect_uri': callback,
                     'scope': 'openid offline_access', 'state': state, 'nonce': nonce,
                     'code_challenge': challenge, 'code_challenge_method': 'S256'})
                 location = login(browser(context, callback), authorization, callback, user, password, issuer)
                 params = urllib.parse.parse_qs(urllib.parse.urlsplit(location).query)
                 if params.get('state') != [state]:
                     raise RuntimeError('authorization state mismatch')
-                fields = {'grant_type': 'authorization_code', 'client_id': 'oc-console', 'redirect_uri': callback,
+                fields = {'grant_type': 'authorization_code', 'client_id': 'openstor-console', 'redirect_uri': callback,
                           'code': params['code'][0], 'code_verifier': verifier}
                 tokens = token_request(opener, discovery['token_endpoint'], fields, client_secret)
                 # This is structural inspection only; real STS verifies the signed token.
@@ -452,7 +452,7 @@ def main(args):
                 sts_and_permissions(tokens['id_token'], user)
                 report['checks'].append(user+': real code/PKCE login STS permits own prefix and denies other prefix/user bucket')
                 refreshed = token_request(opener, discovery['token_endpoint'], {'grant_type': 'refresh_token',
-                                         'client_id': 'oc-console', 'refresh_token': tokens['refresh_token']}, client_secret)
+                                         'client_id': 'openstor-console', 'refresh_token': tokens['refresh_token']}, client_secret)
                 refreshed_claims = decode(refreshed['id_token'].split('.')[1])
                 report.setdefault('keycloakRefresh', {})[user] = check_refresh_claims(decode(claims), refreshed_claims, nonce)
                 sts_and_permissions(refreshed['id_token'], user)
@@ -464,12 +464,12 @@ def main(args):
                 console_secret_args = ['--oidc-client-secret-file', str(secret_file)] if client_secret else []
                 if args.console_session_ttl:
                     console_secret_args += ['--session-ttl', args.console_session_ttl]
-                start([args.console, *console_secret_args, '--auth-mode', 'oidc', '--oidc-issuer', issuer, '--oidc-client-id', 'oc-console',
+                start([args.console, *console_secret_args, '--auth-mode', 'oidc', '--oidc-issuer', issuer, '--oidc-client-id', 'openstor-console',
                        '--oidc-ca', str(root/'ca.pem'), '--s3-url', endpoint, '--admin-url', admin,
                        '--s3-ca', str(root/'ca.pem'), '--admin-ca', str(admin_ca), '--public-url', public,
                        '--address', '127.0.0.1:'+str(ports[2]), '--tls-cert', str(certs/'public.crt'),
                        '--tls-key', str(certs/'private.key'), '--data-dir', str(root/'console-data')], 'console',
-                      {key: value for key, value in env.items() if not key.startswith(('MC_', 'OC_', 'OTTERIO_'))})
+                      {key: value for key, value in env.items() if not key.startswith(('OPENSTOR_CLI_', 'OPENSTOR_CLI_', 'OPENSTOR_'))})
                 wait_ready(opener, public+'/')
                 if args.browser_hook:
                     spec = importlib.util.spec_from_file_location('isolated_console_browser_hook', args.browser_hook)

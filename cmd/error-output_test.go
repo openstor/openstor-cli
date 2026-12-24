@@ -7,11 +7,11 @@ import (
 	"os/exec"
 	"testing"
 
-	"github.com/soulteary/mc/pkg/probe"
+	"github.com/openstor/openstor-cli/pkg/probe"
 )
 
 func TestFatalJSONMessageHelper(t *testing.T) {
-	if os.Getenv("OC_TEST_FATAL_JSON_MESSAGE") != "1" {
+	if os.Getenv("OPENSTOR_CLI_TEST_FATAL_JSON_MESSAGE") != "1" {
 		return
 	}
 	globalJSON = true
@@ -24,7 +24,7 @@ func TestFatalJSONFormatsMessage(t *testing.T) {
 		t.Fatal(err)
 	}
 	command := exec.Command(executable, "-test.run=^TestFatalJSONMessageHelper$")
-	command.Env = append(os.Environ(), "OC_TEST_FATAL_JSON_MESSAGE=1")
+	command.Env = append(os.Environ(), "OPENSTOR_CLI_TEST_FATAL_JSON_MESSAGE=1")
 	output, err := command.Output()
 	var exit *exec.ExitError
 	if !errors.As(err, &exit) || exit.ExitCode() != 1 {

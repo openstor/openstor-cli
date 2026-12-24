@@ -20,9 +20,9 @@ with tempfile.TemporaryDirectory(prefix='oc-diagnostics-') as data:
     with socket.socket() as listener:
         listener.bind(('127.0.0.1', 0))
         port = listener.getsockname()[1]
-    env = {k: v for k, v in os.environ.items() if not k.startswith(('OC_', 'OTTERIO_'))}
-    env.update(NO_PROXY='*', no_proxy='*', OTTERIO_ROOT_USER='diagnostic-test-root',
-               OTTERIO_ROOT_PASSWORD='diagnostic-test-root-secret', OTTERIO_BROWSER='off')
+    env = {k: v for k, v in os.environ.items() if not k.startswith(('OPENSTOR_CLI_', 'OPENSTOR_'))}
+    env.update(NO_PROXY='*', no_proxy='*', OPENSTOR_ROOT_USER='diagnostic-test-root',
+               OPENSTOR_ROOT_PASSWORD='diagnostic-test-root-secret', OPENSTOR_BROWSER='off')
     certs = Path(data) / 'certs'
     certs.mkdir()
     with open(data + '/server.log', 'wb') as log:
@@ -36,15 +36,15 @@ with tempfile.TemporaryDirectory(prefix='oc-diagnostics-') as data:
                 if process.poll() is not None:
                     raise RuntimeError('isolated server exited before readiness')
                 try:
-                    with opener.open(url + '/otterio/health/ready', timeout=.3):
+                    with opener.open(url + '/openstor/health/ready', timeout=.3):
                         break
                 except (urllib.error.URLError, TimeoutError):
                     time.sleep(.1)
             else:
                 raise RuntimeError('isolated server did not become healthy')
-            env.update(OC_DIAGNOSTICS_TEST_URL=url,
-                       OC_DIAGNOSTICS_TEST_ACCESS='diagnostic-test-root',
-                       OC_DIAGNOSTICS_TEST_SECRET='diagnostic-test-root-secret')
+            env.update(OPENSTOR_CLI_DIAGNOSTICS_TEST_URL=url,
+                       OPENSTOR_CLI_DIAGNOSTICS_TEST_ACCESS='diagnostic-test-root',
+                       OPENSTOR_CLI_DIAGNOSTICS_TEST_SECRET='diagnostic-test-root-secret')
             subprocess.run(['go', 'test', '-json', './internal/storageclient', '-timeout=60s', '-run',
                             '^TestDiagnosticsRealServer$', '-count=1', '-v'],
                            env=env, cwd=repo, check=True)

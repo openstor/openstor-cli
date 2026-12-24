@@ -14,6 +14,7 @@ import (
 	"math/big"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -38,7 +39,7 @@ func fixtureConfig(t *testing.T) (string, []byte) {
 
 func TestConfigSelectionReadOnlyAndPrecedence(t *testing.T) {
 	dir, original := fixtureConfig(t)
-	env := map[string]string{"OC_ADMIN_URL": "https://global.example", "OC_ADMIN_URL_store": "https://alias.example"}
+	env := map[string]string{"OPENSTOR_CLI_ADMIN_URL": "https://global.example", "OPENSTOR_CLI_ADMIN_URL_store": "https://alias.example"}
 	getenv := func(key string) string { return env[key] }
 	opts := options{configDir: dir, alias: "store"}
 	cfg, err := loadClientConfig(opts, getenv)
@@ -54,12 +55,12 @@ func TestConfigSelectionReadOnlyAndPrecedence(t *testing.T) {
 		t.Fatalf("flag precedence: %v", err)
 	}
 	opts.adminURL = ""
-	delete(env, "OC_ADMIN_URL_store")
+	delete(env, "OPENSTOR_CLI_ADMIN_URL_store")
 	cfg, err = loadClientConfig(opts, getenv)
-	if err != nil || cfg.AdminURL != env["OC_ADMIN_URL"] {
+	if err != nil || cfg.AdminURL != env["OPENSTOR_CLI_ADMIN_URL"] {
 		t.Fatalf("global precedence: %v", err)
 	}
-	delete(env, "OC_ADMIN_URL")
+	delete(env, "OPENSTOR_CLI_ADMIN_URL")
 	cfg, err = loadClientConfig(opts, getenv)
 	if err != nil || cfg.AdminURL != "https://admin.example" {
 		t.Fatalf("stored precedence: %v", err)
@@ -88,7 +89,7 @@ func TestConfigurationErrorsDoNotDiscloseCredentials(t *testing.T) {
 		}
 	}
 	_, err := loadClientConfig(options{configDir: dir, alias: "store"}, func(key string) string {
-		if key == "OC_HOST_store" {
+		if key == "OPENSTOR_CLI_HOST_store" {
 			return "https://private-access:private-secret@override.example"
 		}
 		return ""
@@ -107,7 +108,7 @@ func TestConfigurationErrorsDoNotDiscloseCredentials(t *testing.T) {
 
 func TestShareURLFlagAndEnvironmentPrecedence(t *testing.T) {
 	dir, original := fixtureConfig(t)
-	env := map[string]string{"OC_SHARE_URL": "https://global.example", "OC_SHARE_URL_store": "https://alias.example"}
+	env := map[string]string{"OPENSTOR_CLI_SHARE_URL": "https://global.example", "OPENSTOR_CLI_SHARE_URL_store": "https://alias.example"}
 	getenv := func(key string) string { return env[key] }
 	opts := options{configDir: dir, alias: "store", shareURL: "https://flag.example"}
 	for _, want := range []string{"https://flag.example", "https://alias.example", "https://global.example", ""} {
@@ -119,9 +120,9 @@ func TestShareURLFlagAndEnvironmentPrecedence(t *testing.T) {
 		case "https://flag.example":
 			opts.shareURL = ""
 		case "https://alias.example":
-			delete(env, "OC_SHARE_URL_store")
+			delete(env, "OPENSTOR_CLI_SHARE_URL_store")
 		case "https://global.example":
-			delete(env, "OC_SHARE_URL")
+			delete(env, "OPENSTOR_CLI_SHARE_URL")
 		}
 	}
 	after, err := os.ReadFile(filepath.Join(dir, "config.json"))
@@ -179,16 +180,21 @@ func TestLoopbackOnlyListenAddress(t *testing.T) {
 }
 
 func TestConfigDirectoryAndInformationalFlags(t *testing.T) {
-	env := map[string]string{"OC_CONFIG_DIR": "/oc", "MC_CONFIG_DIR": "/mc"}
+	env := map[string]string{"OPENSTOR_CLI_CONFIG_DIR": "/openstor-cli", "OC_CONFIG_DIR": "/ignored", "MC_CONFIG_DIR": "/ignored"}
 	getenv := func(key string) string { return env[key] }
 	dir, err := defaultConfigDir(getenv)
-	if err != nil || dir != "/oc" {
-		t.Fatal("OC_CONFIG_DIR precedence")
+	if err != nil || dir != "/openstor-cli" {
+		t.Fatal("OPENSTOR_CLI_CONFIG_DIR precedence")
 	}
-	delete(env, "OC_CONFIG_DIR")
+	delete(env, "OPENSTOR_CLI_CONFIG_DIR")
 	dir, err = defaultConfigDir(getenv)
-	if err != nil || dir != "/mc" {
-		t.Fatal("MC_CONFIG_DIR fallback")
+	home, homeErr := os.UserHomeDir()
+	name := ".openstor-cli"
+	if runtime.GOOS == "windows" {
+		name = "openstor-cli"
+	}
+	if err != nil || homeErr != nil || dir != filepath.Join(home, name) {
+		t.Fatalf("legacy environment must not override the default directory: %q, %v", dir, err)
 	}
 	for _, option := range []string{"--help", "--version"} {
 		var output bytes.Buffer
@@ -204,7 +210,7 @@ func TestContainerListenAddress(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	for _, address := range []string{"otterio:9090", "127.0.0.1:9090", "0.0.0.0:65536", ":9090"} {
+	for _, address := range []string{"openstor:9090", "127.0.0.1:9090", "0.0.0.0:65536", ":9090"} {
 		if validateContainerListenAddress(address) == nil {
 			t.Fatalf("accepted %s", address)
 		}

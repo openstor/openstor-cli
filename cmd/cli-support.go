@@ -92,12 +92,6 @@ func cloneCommand(prototype *cli.Command) *cli.Command {
 			}
 		}
 		copy.Elem().FieldByName("Local").SetBool(true)
-		if generic, ok := copy.Interface().(*cli.GenericFlag); ok {
-			if health, ok := generic.Value.(*HealthDataTypeSlice); ok {
-				cloned := HealthDataTypeSlice(slices.Clone(*health))
-				generic.Value = &cloned
-			}
-		}
 		if integer, ok := copy.Interface().(*cli.IntSliceFlag); ok {
 			integer.Config.Base = 10
 		}
@@ -176,21 +170,6 @@ func (flag *commandFlag) PreParse() error {
 	}
 	if err := flag.Flag.PreParse(); err != nil {
 		return err
-	}
-	// GenericFlag skips empty source strings, but the health selector has
-	// always treated a present empty primary variable as an invalid test name.
-	if generic, ok := flag.Flag.(*cli.GenericFlag); ok {
-		if _, health := generic.Value.(*HealthDataTypeSlice); health {
-			for _, key := range generic.GetEnvVars() {
-				if value, present := os.LookupEnv(key); present {
-					parsed := &HealthDataTypeSlice{}
-					if err := parsed.Set(value); err != nil {
-						return fmt.Errorf("could not parse %s as health datatype value for flag %s: %s", value, generic.Name, err)
-					}
-					break
-				}
-			}
-		}
 	}
 	if duration, ok := flag.Flag.(*cli.DurationFlag); ok {
 		for _, key := range duration.GetEnvVars() {

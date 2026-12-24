@@ -21,9 +21,9 @@ import (
 	"fmt"
 
 	"github.com/fatih/color"
-	json "github.com/soulteary/mc/pkg/colorjson"
-	"github.com/soulteary/mc/pkg/probe"
-	"github.com/soulteary/otterio/pkg/console"
+	json "github.com/openstor/openstor-cli/pkg/colorjson"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -62,7 +62,6 @@ type encryptInfoMessage struct {
 	URL        string `json:"url"`
 	Encryption struct {
 		Algorithm string `json:"algorithm,omitempty"`
-		KeyID     string `json:"keyId,omitempty"`
 	} `json:"encryption,omitempty"`
 }
 
@@ -81,9 +80,6 @@ func (v encryptInfoMessage) String() string {
 	default:
 		msg = "Auto encryption 'sse-s3' is enabled"
 	}
-	if v.Encryption.KeyID != "" {
-		msg = fmt.Sprintf("Auto encrytion 'sse-kms' is enabled with KeyID: %s", v.Encryption.KeyID)
-	}
 	return console.Colorize("encryptInfoMessage", msg)
 }
 
@@ -101,7 +97,7 @@ func mainEncryptInfo(cliCtx *cli.Command) error {
 	// Create a new Client
 	client, err := newClient(aliasedURL)
 	fatalIf(err, "Unable to initialize connection.")
-	algorithm, keyID, e := client.GetEncryption(ctx)
+	algorithm, e := client.GetEncryption(ctx)
 	fatalIf(e, "Unable to get encryption info")
 	msg := encryptInfoMessage{
 		Op:     cliCtx.Name,
@@ -109,7 +105,6 @@ func mainEncryptInfo(cliCtx *cli.Command) error {
 		URL:    aliasedURL,
 	}
 	msg.Encryption.Algorithm = algorithm
-	msg.Encryption.KeyID = keyID
 	printMsg(msg)
 	return nil
 }

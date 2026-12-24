@@ -52,7 +52,7 @@ def timeout_stack_functions(output):
     text = output.decode(errors='replace') if isinstance(output, bytes) else output
     functions = set()
     for line in text.splitlines():
-        match = re.match(r'^((?:runtime|sync|net|crypto|io|os|internal|github[.]com/soulteary)(?:/[A-Za-z0-9_./@-]+)?[.](?:\(\*?[A-Za-z0-9_]+\)[.])?[A-Za-z0-9_]+)\(', line)
+        match = re.match(r'^((?:runtime|sync|net|crypto|io|os|internal|github[.]com/openstor)(?:/[A-Za-z0-9_./@-]+)?[.](?:\(\*?[A-Za-z0-9_]+\)[.])?[A-Za-z0-9_]+)\(', line)
         if match:
             functions.add(match[1])
     return sorted(functions)[:128]
@@ -227,7 +227,7 @@ def stability_checks(oc, config, env, root, run, files, soak_seconds=0, evidence
     # pending output during graceful shutdown so blocked writes can return.
     cancellation = evidence["cancellation"]
     for command in (['watch', 'test/core-check'], ['admin', 'trace', 'test'],
-                    ['admin', 'console', '--type', 'otterio', 'test']):
+                    ['admin', 'console', '--type', 'openstor', 'test']):
         for iteration in range(3):
             child = subprocess.Popen([oc, '--config-dir', str(config), '--json', '--no-color', *command],
                                      env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
@@ -328,10 +328,10 @@ def stability_checks(oc, config, env, root, run, files, soak_seconds=0, evidence
             canonical = '\n'.join(['GET',path,canonical_query,''.join(k+':'+headers[k]+'\n' for k in sorted(headers)),signed,body_hash])
             scope = day+'/us-east-1/s3/aws4_request'
             message = '\n'.join(['AWS4-HMAC-SHA256',stamp,scope,hashlib.sha256(canonical.encode()).hexdigest()])
-            signing = ('AWS4'+env['OTTERIO_ROOT_PASSWORD']).encode()
+            signing = ('AWS4'+env['OPENSTOR_ROOT_PASSWORD']).encode()
             for part in [day,'us-east-1','s3','aws4_request']:
                 signing = hmac.new(signing,part.encode(),hashlib.sha256).digest()
-            headers['Authorization'] = 'AWS4-HMAC-SHA256 Credential='+env['OTTERIO_ROOT_USER']+'/'+scope+', SignedHeaders='+signed+', Signature='+hmac.new(signing,message.encode(),hashlib.sha256).hexdigest()
+            headers['Authorization'] = 'AWS4-HMAC-SHA256 Credential='+env['OPENSTOR_ROOT_USER']+'/'+scope+', SignedHeaders='+signed+', Signature='+hmac.new(signing,message.encode(),hashlib.sha256).hexdigest()
             request = urllib.request.Request(configured['url']+path+'?'+canonical_query,headers=headers)
             context = ssl.create_default_context(cafile=str(config/'certs/CAs/s3.crt')) if endpoint.scheme=='https' else None
             with local_urlopen(request,context=context,timeout=5) as response:
@@ -349,7 +349,7 @@ def stability_checks(oc, config, env, root, run, files, soak_seconds=0, evidence
     faults = evidence["networkFaults"]
     with FaultRelay(endpoint.hostname, endpoint.port) as relay:
         proxied = urllib.parse.urlunsplit((endpoint.scheme, '127.0.0.1:' + str(relay.port), '', '', ''))
-        run('alias', 'set', 'fault', proxied, env['OTTERIO_ROOT_USER'], env['OTTERIO_ROOT_PASSWORD'],
+        run('alias', 'set', 'fault', proxied, env['OPENSTOR_ROOT_USER'], env['OPENSTOR_ROOT_PASSWORD'],
             '--api', 's3v4', '--path', 'on')
         relay.mode = 'slow'
         slow_destination = root / 'slow.download'
@@ -380,7 +380,7 @@ def stability_checks(oc, config, env, root, run, files, soak_seconds=0, evidence
         evidence["checks"] = checks
     with FaultRelay(endpoint.hostname, endpoint.port) as upload_relay:
         url = urllib.parse.urlunsplit((endpoint.scheme, '127.0.0.1:'+str(upload_relay.port), '', '', ''))
-        run('alias', 'set', 'uploadfault', url, env['OTTERIO_ROOT_USER'], env['OTTERIO_ROOT_PASSWORD'], '--api', 's3v4', '--path', 'on')
+        run('alias', 'set', 'uploadfault', url, env['OPENSTOR_ROOT_USER'], env['OPENSTOR_ROOT_PASSWORD'], '--api', 's3v4', '--path', 'on')
         upload_relay.mode = 'upload-slow'
         child = subprocess.Popen([oc, '--config-dir', str(config), '--quiet', 'cp', '--continue', str(source),
                                   'uploadfault/core-check/multipart-abort'], env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)

@@ -1,249 +1,37 @@
-# OC Web console
+# Local Web console
 
-[中文](zh_CN/console.md) · [Documentation](README.md) · [Migration plan](console-migration.md)
+[Documentation index](README.md) · [Configuration](configuration.md) · [简体中文](zh_CN/console.md)
 
-`oc-console` is distributed alongside OC and can also be built from source. Local alias mode serves one operator and one configured identity. The current source additionally supports independent native IAM and OIDC sessions over direct HTTPS. Default storage access is read-only; writes and sharing require explicit opt-in and actual backend permissions. Published OC `RELEASE.2026-10-10T11-42-18Z` and the pinned local Compose recipe retain their own feature scope. See [candidate verification](console-migration-candidate.md) and [migration gates](console-release-migration.md) before selecting an OtterIO Web removal pair; old published artifacts do not gain new source features automatically.
+`openstor-console` is built from the same repository and shipped in release archives and images alongside `openstor-cli`. It is read-only by default and binds to loopback in local mode.
 
-## Native IAM login over HTTPS (source build)
-
-The opt-in native mode serves multiple browser users against one administrator-configured storage target. Each browser supplies its own IAM access key and secret over HTTPS; OC verifies a signed `GET /otterio/admin/v3/self-credentials` reply with `X-Otterio-Self-Credentials: v1`, `kind: iam` and `status: enabled` before issuing a session. Login does not require listing buckets. Root, STS, service-account and directory identities are refused, as are legacy/unknown discovery replies. Sessions use separate storage clients and host-only Secure, HttpOnly, SameSite=Lax cookies. Secrets stay in process memory and are cleared from the form upon submission or page suspension; OC does not save them to browser storage, cookies, CLI configuration or preference files.
-
-Build from the source containing this feature; the previously pinned release/Compose example does not gain native login automatically:
+## Local alias mode
 
 ```sh
-make build-console
-./oc-console --auth-mode native \
-  --s3-url https://s3.example.com --admin-url https://admin.example.com \
-  --address 0.0.0.0:9090 --public-url https://console.example.com:9090 \
-  --tls-cert /etc/oc/public.crt --tls-key /etc/oc/private.key \
-  --data-dir /var/lib/oc-console
+openstor-console --alias store --address 127.0.0.1:9090 --public-url http://127.0.0.1:9090
 ```
 
-The browser connection uses TLS directly in OC. Storage and management endpoints must also use HTTPS; add `--s3-ca` and `--admin-ca` for private CAs. Redirects and browser-selected storage endpoints are refused. Forwarded headers do not establish a trusted HTTPS connection. Use a single OC instance for this first phase: sessions are in memory, expire after 30 minutes and are lost on restart. The global limit is 16 sessions, with at most four per native user and 30 login attempts per minute across the instance; existing global API/download/archive limits still apply. Without `--data-dir`, preferences last only while at least one session for that user remains active. Persistent preference filenames hash both configured endpoints, the authentication kind and the access key; different users do not share preferences, and changing a secret does not change that identity.
+Local mode uses one selected alias from `config.json` and prints a one-time login code. It does not modify the configuration. Configure the alias first with `openstor-cli alias set`.
 
-Native mode defaults to read-only. Add `--allow-writes` for storage mutations and supported IAM operations under the signed-in user's own permissions. Current native IAM supports user creation/status/secret/deletion, empty-group creation and conditional membership/status/deletion, user/group policy bindings, and service-account creation/status/secret/restriction-policy/deletion. User/group creation is create-only; service creation also binds the authoritative parent graph and rejects identity collisions. These actions require the actual server capability and relationship protocols; older backends are refused rather than written through an unsafe fallback.
+Optional flags:
 
-Relationship-changing actions use a reviewed, single-use plan tied to the operator session, exact target, revision and captured affected identities. A conflict requires a new read and confirmation. Confirmed or uncertain results retire captured sessions and pending logins on this instance, including affected parent/service/STS scopes when the server supplies them; definitive rejection preserves sessions. Native user disable/delete coordinates the captured children and memberships through the server's coupled lifecycle protocol. Re-enabling or recreating identical credentials never revives old browser cookies. Self-disable/delete acknowledges before returning the operator to login, while unrelated users remain available. Do not substitute a parent-filtered service list for proof that a deleted child key no longer exists.
+- `--allow-writes` enables confirmed uploads, deletes, bucket settings, and protocol-protected native IAM mutations.
+- `--allow-sharing --share-url https://s3.example.com` enables opt-in time-limited presigned download links.
+- `--max-upload-size` and `--max-archive-size` bound uploads and ZIP archives (limit 5 GiB).
+- `--config-dir` selects the configuration directory; host environment overrides are not supported by the console.
 
-Native self-secret rotation is available only for an enabled IAM identity and the advertised safe protocol. Changes retire the affected local sessions; they do not imply that all independently issued credentials are revoked by secret rotation. Writes are quiesced while identity mutations commit. No uncertain mutation is automatically replayed. Secrets generated by creation are displayed once and cleared on close, navigation or logout.
+## Native IAM and OIDC modes
 
-Native mode uses no startup alias or login code. Every authenticated native API request except logout revalidates its own signed self-identity before dispatch. Explicit rejection revokes that session and cancels its owned tasks; transient failure or unavailable protocol returns generic 503 without dispatch or revocation. Verification is bounded to five seconds and eight concurrent checks. Idle sessions are checked on their next request; in-flight operations are not continuously polled. Upstream permission checks remain authoritative. Proactive external-change notification and multi-instance sessions remain outside this deployment scope.
+Native and OIDC modes require HTTPS, explicit `--s3-url`, browser `--tls-cert`/`--tls-key`, and `--public-url`. Users sign in independently; native root, service accounts, and temporary credentials are rejected for native login. OIDC uses fixed HTTPS issuer discovery and verified tokens. Session lifetime is fixed per process; cookie names use the `openstor` identity. There is no embedded legacy Web UI in the server.
 
-[Recorded TLS acceptance](console-native-https-results.json) names the tested binaries, SDK pin and patched server profile; it is not proof for a different published server or OC release.
+## Features
 
-## OIDC users and direct-HTTPS deployment
+- Bucket listing and object browsing/downloads, including image preview and range reads.
+- Upload/delete workflows and rename with conditional copy/delete guarantees, when writes are enabled.
+- ZIP preparation for selected objects or prefixes (up to 1,000 objects and 5 GiB by default) with a manifest and atomic completion.
+- Bucket policy, versioning, and lifecycle settings with revision-based conditional writes; read-only fallback when server capability is absent.
+- Native IAM user/group/service-account management and own-secret rotation using the server's conditional protocols.
+- Diagnostics page for `admin:ServerInfo` permission.
 
-Current source supports `--auth-mode oidc` with fixed HTTPS issuer/client, S3/Admin endpoints and browser origin. Register exactly `PUBLIC_URL/api/oidc/callback`. Authorization Code, S256 PKCE and RS256 yield the user's own STS permissions; refresh replaces client generations without extending the fixed browser session lifetime. Supply a confidential-client secret through a private regular file, never a command argument or environment value. OIDC IAM writes and Console secret rotation remain disabled. See [OIDC configuration](console-oidc-login.md) and the [native/OIDC HTTPS templates](../deploy/README.console-https.md). These templates require a verified candidate/release image digest and do not claim a new published image or completed platform acceptance.
+Removed features have no menu or route: there are no Gateway, SQL/Select, KMS, LDAP, SUBNET, replication, or ILM pages. Replication/ILM management remains CLI and Server Admin API functionality.
 
-## Console navigation
-
-The Service diagnostics page is available in current source; the pinned local release/Compose does not gain it automatically. It requests a manual snapshot using the session's storage identity and requires `admin:ServerInfo`. Nodes show state, version, uptime, heap memory and drive count. A 403 leaves other Console features available without an administrator fallback. Leaving the page cancels pending reads; logout or expiry clears the snapshot. Platform/runtime discovery and total cluster capacity remain unavailable; account-visible bucket capacity is not global capacity.
-
-After login, Overview shows the capacity reported for buckets accessible to the current identity, the listed bucket count, session upload/deletion task count, and recently visited buckets. Capacity comes from the account API; upstream controls its scope and freshness. Unavailable summaries display `—` rather than estimated totals. Monthly traffic, request trends, and alerts are not connected.
-
-Use the sidebar to switch between Overview, Buckets, Tasks, and Account. The top navigation button collapses the sidebar. The bucket directory provides a searchable table with permission summaries, capacity, creation dates, refresh, and creation. Select a bucket to open its files; the back button returns to the directory. Configuration actions use the selected bucket. Object operations and bucket settings remain in the bucket browser; upload and deletion results appear in Tasks. ZIP preparation still uses the browser's ZIP task button. Switching pages preserves loaded locations and tasks. Recent visits are saved per storage identity and restored after login. Narrow screens use horizontal navigation and a single-column overview.
-
-## Published Docker image
-
-The bridge deployment in `deploy/compose.console.yaml` pins OC
-`RELEASE.2026-10-10T11-42-18Z` by its published multi-platform image digest.
-Both initialization and Console use that same image. No local build is required.
-Run `docker compose pull`, start OtterIO and wait for readiness, then run
-`docker compose run --rm oc-init` and `docker compose up -d --no-deps oc`.
-Preserve existing data/configuration directories; initialization changes the
-`store` alias. The S3/Admin ports shown in the example do not override your
-existing configured endpoint addresses.
-
-The pinned OtterIO release does not expose the conditional IAM creation
-protocol required for Console user/group creation. Full IAM feature acceptance
-therefore remains blocked. See [released-pair evidence](console-released-pair.md).
-
-## Optional local Docker image
-
-The root `Dockerfile` builds and includes both `oc` and `oc-console`, retaining `oc` as its default entrypoint. `Dockerfile.release` also includes both programs; `Dockerfile.dev` remains CLI-only.
-
-```sh
-docker build -t soulteary/oc:local-console .
-docker run --rm --entrypoint oc-console soulteary/oc:local-console --help
-docker run --rm -it --network host \
-  -v "$HOME/.oc:/config:ro" \
-  -v "$PWD/oc-console-data:/app-data" \
-  --entrypoint oc-console soulteary/oc:local-console \
-  --config-dir /config --data-dir /app-data --alias store --address 127.0.0.1:9090
-```
-
-Configure the `store` alias first. Add the write/sharing flags when needed. By default the console binds to loopback; ordinary port publishing cannot reach that listener. For bridge networking use `deploy/compose.console.yaml` with `--container-listen`, `--public-url` and a writable data volume. Use host networking on Linux or enable host networking in Docker Desktop on macOS. Mount any private CA files and use paths that are valid inside the container.
-
-## Build and start
-
-Use the Go version in `go.mod`. No Node runtime or frontend dependencies are required.
-
-```sh
-make build-console
-./oc-console --alias store
-./oc-console --alias store --allow-writes
-./oc-console --alias store --allow-writes --max-upload-size 268435456
-./oc-console --alias store --allow-writes --allow-sharing \
-  --share-url http://127.0.0.1:9000 --max-archive-size 5368709120
-```
-
-Configure `store` using `oc alias set`. Open the exact URL printed at startup and enter the printed login code. Sessions last 30 minutes. Logout cancels the session's requests and tasks; the process login code remains valid until it stops. Protect that code as access to the selected alias.
-
-The default listener is `127.0.0.1:9090`; literal loopback IPv6 is also supported. This is a single-identity local service. Do not expose it using port forwarding, a tunnel or a reverse proxy as a shared console.
-
-```sh
-./oc-console --config-dir /path/to/oc-config --alias store \
-  --address 127.0.0.1:9091 \
-  --s3-ca /path/to/s3-ca.pem \
-  --admin-url https://admin.example:9001 \
-  --admin-ca /path/to/admin-ca.pem
-```
-
-## Configuration and trust
-
-Local alias mode reads an existing version-10 `config.json` without modifying it. Config directory precedence is `--config-dir`, `OC_CONFIG_DIR`, `MC_CONFIG_DIR`, then `~/.oc` on Unix or `oc` in the Windows user profile. No local filesystem browser or alias editor is provided.
-
-Management URL precedence is `--admin-url`, `OC_ADMIN_URL_<alias>`, `OC_ADMIN_URL`, stored `adminURL`, then the S3 URL. Management endpoints must be root URLs; redirects are rejected. Management CA precedence is `--admin-ca`, `OC_ADMIN_CA_<alias>`, `OC_ADMIN_CA`, stored `adminCAFile`, then the selected S3 trust pool. An explicit management CA builds system trust plus that file independently from S3 trust.
-
-S3 trust normally includes system roots and `<config-dir>/certs/CAs`. `--s3-ca` replaces that custom directory with system roots plus the supplied file. Certificate verification stays enabled. Relative file paths use the working directory; prefer absolute paths. `OC_HOST_<alias>` and `MC_HOST_<alias>` overrides are rejected. Stored temporary session tokens are supported without automatic refresh.
-
-The startup alias credentials remain in OC. Browsers receive an HttpOnly/SameSite=Strict cookie and a separate CSRF token. Newly generated IAM credentials are displayed once; existing credentials are never returned. Credentials and login codes are not persisted in localStorage. Restart after changing an alias or CA.
-
-## Upload semantics
-
-Create-only is the default. A missing-key HEAD must advertise `X-Otterio-Conditional-Writes: v1`, and the server must enforce `If-None-Match: *` under the destination write lock for PUT and multipart completion. The pinned server provides this guarantee for FS and single-pool erasure storage. Gateways, multiple pools and write-back cache reject conditional writes. A HEAD existence check alone is not atomic; servers without this capability reject default uploads.
-
-Explicit replacement has a separate confirmation with the exact bucket and complete key. It can replace the current object at execution time or add a version; it is not an ETag compare-and-swap. Write-only identities may enter a bucket/key manually and explicitly allow replacement without listing or HEAD permission. OC never substitutes an administrator for these checks.
-
-The browser sends the raw file through OC. Browser progress at 100% means sending finished; success requires upstream commit confirmation. The default file limit is 1 GiB, configurable in bytes from 1 through 5 GiB. Empty files are valid; unknown lengths are rejected. Two writes may run concurrently. Multipart transfers use two fixed 16 MiB buffers per upload: reading and hashing the next part overlaps sending the previous part, with only one upstream part request active. Only the ID they created is aborted.
-
-Cancellation, page departure, logout and shutdown stop pending transfer work and attempt owned multipart cleanup. They cannot undo an already committed object. A lost commit response is reported as unconfirmed; failed cleanup is reported explicitly. Check the object and unfinished upload before retrying. Final commits and deletes are not automatically retried.
-
-## Rename semantics
-
-Rename copies an object to a new key in the same bucket, then deletes the source. It supports objects up to 5 GiB and requires Signature V4. The destination HEAD must advertise `X-Otterio-Conditional-Copy: v1`; the source HEAD must advertise `X-Otterio-Conditional-Delete: v1`. The older create-only upload capability does not grant either operation. Servers without these independent capabilities are rejected before copying or deleting anything.
-
-The copy sends `If-None-Match: *` for the destination and `X-Amz-Copy-Source-If-Match` for the selected source ETag. Source deletion sends a separately signed `If-Match` with that same ETag. The server checks each condition under the corresponding object commit lock. An object created at the destination concurrently is not overwritten; a source with a different ETag at deletion is not removed. ETags are content validators, not unique revision identifiers: changes that retain the same ETag are not distinguished.
-
-The two requests do not form an atomic rename. A changed source, deletion failure or lost response leaves the new object in place and reports a partial or unconfirmed result. Check both names before trying again. OC does not roll back the destination or retry either mutation unconditionally. No source version ID, permanent version purge or retention bypass is requested; normal current-version deletion semantics still apply.
-
-These capabilities require a server version that implements them; the historical server/admin module pin does not by itself provide them. The initial server implementation is limited to local FS and local single-pool erasure without caching or federation. Unsupported object or bucket configurations can still reject the conditional operation; a rejection after copying is reported as a partial rename.
-
-## Deletion and task semantics
-
-Delete an exact entered key, selected loaded objects, or a nonempty slash-terminated prefix. Prefix planning lists a fixed snapshot using the selected identity, capped at 1000 objects. Listing failure, malformed pagination or overflow results in no deletion. Exact-key deletion does not require listing permission.
-
-Confirmation includes the bucket, scope, count and exact keys. The token belongs to that session/plan and is single-use. New keys created after planning are not added. A listed key replaced before execution can still be deleted: this is a key snapshot, not a version snapshot.
-
-No version ID or retention bypass is sent. Versioned buckets normally receive a delete marker while old versions remain. Unversioned deletion cannot be undone by this console. Each key reports success, failure, unknown outcome or pending/unexecuted work; cancellation does not roll back completed deletions.
-
-Waiting uploads expire after one minute; ready plans after ten minutes. Running tasks are bounded by the session. Refresh restores status without restoring confirmation tokens or retransmitting files. Finished results are retained for up to ten minutes; capacity pressure evicts the oldest completed results first. Limits are 16 tasks per session and 64 per process; active tasks are never evicted to make room.
-
-Leaving or reloading the page in the browser interrupts browser uploads; the console's Refresh button does not interrupt uploads. Confirmed background deletion can continue. Cancel the task or log out to stop deletion. Page navigation does not undo work.
-
-## Bucket settings and own account
-
-Configuration reads work in the default read-only mode. Changes and secret
-rotation require restarting with `--allow-writes`, the selected identity's
-permissions and the matching server protocol; enabling the flag alone does not
-grant access or add server capabilities.
-
-To change a setting:
-
-1. Open **Bucket settings**, enter the exact bucket, choose policy, versioning or lifecycle, and select **Read setting**.
-2. Edit the complete returned document. Select **Review change**, check the loaded bucket, setting and full contents, then **Apply this setting**. For an existing policy or lifecycle, **Review removal** offers a separate removal confirmation.
-3. Check the confirmed document returned by storage. After a conflict or uncertain result, copy edits you need to keep, read the current configuration and review a fresh change before submitting again.
-
-Enter an exact bucket in Settings, including when bucket enumeration is denied. Read bucket policy as complete JSON, and versioning/lifecycle as complete XML. Each setting has its own authorization and errors; OC submits the full document; storage validates supported fields and may normalize its representation. Protected writes reject unsupported fields rather than silently discarding them. This server implements versioning Status, without MFADelete or excluded prefixes. Replacements and policy/lifecycle removal require a separate review of the exact bucket, kind and contents. Policy changes affect access, lifecycle rules may expire data, and enabling versioning is not reversed by suspension. Version configuration removal is unavailable.
-
-Protected saves require the corresponding read permission as well as the
-mutation permission: OC reads before submission and again to verify the saved
-document. Policy uses `s3:GetBucketPolicy` and `s3:PutBucketPolicy` or
-`s3:DeleteBucketPolicy`; versioning uses `s3:GetBucketVersioning` and
-`s3:PutBucketVersioning`; lifecycle uses `s3:GetLifecycleConfiguration` and
-`s3:PutLifecycleConfiguration` for both replacement and removal. A policy that
-revokes your own read access can be committed but fail read-back verification,
-leaving the outcome unconfirmed. Check the actual setting with an identity that
-can read it before making another change; do not replay the submitted write.
-
-Reading over an unsaved draft requires confirmation; cancellation or failure preserves the draft and save scope. The actual backend must implement the declared protected configuration/lifecycle semantics. Historical base and lifecycle-storage profiles in [runtime scope and verification](lifecycle-transition.md) retain their recorded patch identities; they do not certify the current pair. Unsupported fields such as `NewerNoncurrentVersions`, or an incompatible tag-filter/delete-marker combination, are refused rather than silently dropped. Invalid UTF-8 and unpaired UTF-16 are rejected before configuration or secrets can change during decoding.
-
-Protected writes require the server's `X-Otterio-Bucket-Config: v1`, a 64-hex revision and an exists flag. A signed `X-Otterio-Config-If-Match` is checked under the complete metadata transaction lock. Conflicts retain the draft but require a fresh read and review; uncertain outcomes require checking storage before another edit. Writes are never replayed automatically. Documents are limited to 1 MiB, with the server's existing tighter limits still applying. FS protects policy/lifecycle; single-pool erasure also protects versioning. Gateways, multiple pools, V2 signing and servers without the protocol cannot perform these protected writes.
-
-ILM destination registration, credential updates and removal use
-`oc admin bucket remote` in the terminal, as described in the
-[transition guide](lifecycle-transition.md). The Web editor changes lifecycle
-rules but does not manage remote targets or provide historical-version restore
-buttons. The transition protocol is limited to single-node, single-pool erasure.
-
-Own-account discovery returns only identity kind, status and rotation availability. It never returns an access key, secret or session token. Only enabled native IAM users can rotate, subject to explicit `admin:CreateUser` denial. Root, STS, service/directory identities and distributed, etcd or external OPA authorization deployments cannot rotate here. Secrets must contain 8–128 UTF-8 bytes without NUL, CR or LF. Secret input is cleared upon submission, cancellation, close and logout.
-
-In local alias mode, to rotate an eligible account, finish or cancel active writes, select **Account**
-to open **Current account**, enter **New secret key**, select **Review secret rotation**, then
-**Rotate secret and stop console**. Verify the resulting credentials in the
-terminal, update the alias using `oc alias set`, restart `oc-console`, and open
-the newly printed URL with its new login code. Preserve the alias's S3,
-management, addressing and trust settings when updating it.
-
-In local alias mode, finish or cancel active writes before rotation; the process rejects rotation concurrent with object/settings writes or multipart cleanup. A confirmed or uncertain submitted rotation retires every session and pending task, flushes a restart acknowledgement, and stops the console. Verify credentials and update the alias in your terminal, then restart and reload the page; OC never rewrites the alias automatically. A definite permission rejection does not itself retire the connection. Retirement covers this OC process, without claiming revocation of previously issued STS or service-account credentials; manage those identities separately.
-
-Current OC builds against the independently pinned module in `compatibility.json`; that module does not identify the actual server deployment. Historical P3/base/lifecycle fixtures remain reproducible records in [development](development.md#reproduce-the-optional-console-protocol-fixture), not current-server installation instructions. Do not reapply export patches to a server already containing the protocols. Select the exact [candidate pair](console-migration-candidate.md) and its runtime capability checks. Building OC does not upgrade storage; missing protected settings or identity protocols remain refused.
-
-Stopping OC or returning to the old UI keeps the current server and does not
-undo configuration changes, rotated secrets or transitioned objects. New
-transition references require a server that understands them; validate storage
-compatibility before any server downgrade.
-
-## Buckets, versions, archives, sharing and IAM
-
-Write mode enables **Create bucket** and **Delete empty bucket**. Deletion requires typing the exact name and uses the server's atomic emptiness check. It never clears objects, historical versions, deletion markers or multipart uploads.
-
-**Versions** lists one exact object's historical versions and deletion markers with pagination. Select a version for download, sharing or ZIP; deletion markers cannot be downloaded, and `null` is an explicit version ID. The server must advertise `X-Otterio-Version-Authorization: v1`, authorize `s3:ListBucketVersions` and `s3:GetObjectVersion` separately, and evaluate the actual version ID. Older servers are rejected without a fallback to the current object. Versioning requires an erasure deployment; FS cannot enable it. Version restoration and permanent historical deletion are outside this interface.
-
-**ZIP selected** and **ZIP prefix** also work in read-only mode. A prefix is completely scanned before preparation, with at most 1000 objects and 5 GiB of source bytes by default; lower the byte limit with `--max-archive-size`. Current objects use ETag-conditional reads; explicit historical references retain their version ID. Changed or incomplete objects fail the whole archive. OC builds a complete ZIP before exposing a single download. Safe unique archive paths are mapped back to original buckets, keys, versions and ETags in `manifest.json`.
-
-Only one archive can be preparing or awaiting download. It expires after ten minutes; download completion, cancellation, logout and normal shutdown delete the private 0600 temporary file. **Cancel** closes blocked source reads. Closing the dialog preserves access to the session-owned task; page reload restores an active archive through the session-owned list. Lost create/cancel replies trigger reads without replaying the request. `--archive-dir` selects its temporary directory; a process killed without cleanup can leave a file for the local temporary-file cleanup policy.
-
-Enable **Share** with `--allow-sharing --share-url <recipient-accessible S3 root URL>`. URL precedence is the flag, `OC_SHARE_URL_<alias>`, then `OC_SHARE_URL`. A GET link targets one object or exact version, defaults to one hour and allows one second through seven days, with an optional download filename. OC signs the recipient host directly without contacting it; editing the host afterward invalidates the signature. Links are absent from task history and browser persistent storage. Possession grants access, logout does not revoke issued links, and temporary credentials or account changes can shorten their lifetime.
-
-**IAM management** lists users, groups, service accounts and named policies subject to backend permissions. Native mutations use the relationship/capability rules above; OIDC IAM writes and Console secret rotation are disabled. Local alias mode retains its configured identity and legacy preflight safeguards: user deletion refuses listed groups/service accounts, and local changes that invalidate the startup credentials or have an uncertain outcome can stop OC. Native mode instead retires the captured affected session scope while unrelated users remain available. Group deletion requires an empty group. Disabling a group does not remove direct or other-group permissions. Service secrets are never read back; supplied service secrets require an access key, while leaving both empty generates and displays a pair once.
-
-User/group policy bindings use reviewed revisions and confirmed conditional replacement. Native mode also binds the authoritative relationship snapshot and captured affected identities. The server checks policy existence, authorization and graph revisions atomically; a conflict requires a fresh read and confirmation. Old servers retain read-only inspection or explicit refusal. Writes are never automatically replayed; verify an uncertain target before preparing another action.
-
-Earlier five-feature acceptance used [console base](../buildscripts/console-server-base.patch), [version authorization](../buildscripts/console-features-server.patch), [conditional IAM](../buildscripts/console-iam-bindings.patch) and separate lifecycle patches. These files and [historical feature validation](console-features.md) document their recorded profiles. They are not installation instructions for current OtterIO main, and must not be applied again to a server already containing the protocols. Building OC does not upgrade a remote server. Use the exact [candidate pair](console-migration-candidate.md), advertised capabilities and permissions rather than equating current source with an old patched fixture.
-
-Historical object/version and lifecycle reports retain their exact recorded source and patch scope. The current server pair must independently preserve version/object permission checks, trusted stored-tag conditions and protected bucket-setting semantics; an old passing patch report does not certify a new program or published image.
-
-## Browsing and operational limits
-
-Every object operation uses the selected identity. Bucket-root Read/Write hints are informational and do not authorize specific keys or prefixes. Root AccountInfo is supported by the pinned server; unavailable management information does not block S3 operations.
-
-Downloads stream through OC into the browser's download manager. Authenticated GET/HEAD support conditional full responses and one byte range, including If-Range and pinned object/version reads. Multipart ranges are unsupported. Upstream range replies are validated before trusting the returned bytes. Errors open separately, preserving the Console. See [Range backend semantics](console-range/backend.md). OIDC is available in current source; shared proxy TLS termination and multi-instance deployment are not certified by this guide.
-
-Process limits are 16 sessions, 8 ordinary storage requests, 2 downloads, 2 prefix scans and 2 writes. S3 metadata/delete calls have a 15-second overall deadline; ordinary console metadata has an additional 30-second limit and prefix scanning a 60-second limit. JSON reads have a 10-second limit. Upload reads and download reads/writes use 30-second progress/idle limits, allowing slow uploads that keep making progress.
-
-Shutdown cancels sessions, then allows up to five seconds each for HTTP shutdown and background cleanup, approximately ten seconds in the worst path. The normal five-second cancellation budget is measured in acceptance, not a throughput guarantee. Host/Origin checks require the printed URL. Object keys are preserved without filesystem path normalization.
-
-## Verification and migration
-
-```sh
-make test-console
-```
-
-See [candidate verification](console-migration-candidate.md) for current source-pair CI and real upgrade requirements. [Feature](console-features.md), [phase-three](console-phase-three.md), [transition](lifecycle-transition-verification.json), [native IAM](console-relationship-iam-acceptance.md) and [actual OIDC browser](console-oidc-browser-acceptance.md) records retain their named binary/harness scope and failures. They do not certify a new release by inheritance. Frontend development tests use Node; running Console does not. `make build` builds the CLI, `make build-console` builds Console, and release archives/images contain both. Formal program/image pairing, supported upgrade and migration-policy gates remain separate.
-
-## Language and user preferences
-
-The header switches between English and Chinese. Language, favorites and recent visits are stored in private per-identity files without credentials or sessions. Local alias mode uses the configured S3 endpoint/access key; native mode binds the fixed S3/Admin targets, kind and access key; OIDC binds the fixed target, issuer and verified subject. Changing a native secret does not change that identity. Independent users do not share the startup alias's preferences.
-
-`--data-dir` selects writable preference storage. Local mode defaults to `<config-dir>/console-data`; native mode without a data directory has only transient preferences. OIDC has its separately selected preference directory. The [HTTPS recipes](../deploy/README.console-https.md) explicitly persist `/app-data` for both modes. Preference writes remain available in storage read-only mode and failures are reported. Restarting drops sessions, not persistent preferences.
-
-## Use OC as the primary UI with the legacy Web disabled
-
-The Compose example sets `OTTERIO_BROWSER=off`, disabling OtterIO's embedded page and legacy Web RPC/upload/download/ZIP routes. S3 remains on 9000; the internal Admin API remains on `--console-address :9001` and OC uses `--admin-url http://otterio:9001`. Open OC at `http://127.0.0.1:9090`. Keep the management listener. This changes only the deployment example, not OtterIO's server defaults.
-
-Back up the deployment configuration, retain the current OtterIO image version, and pull the pinned released OC image from the Compose example (or explicitly build a local image for development). Verify that the legacy page is unavailable, then check browsing, uploads/downloads, deletion, ZIP, bucket settings and IAM in OC. Protected writes and historical versions still require server capabilities and identity permissions. Restart OC and verify language, favorites and recent visits persist.
-
-This pinned bridge remains a single-identity local console. Current native/OIDC source can provide independent users through the [direct-HTTPS recipes](../deploy/README.console-https.md), but its final programs, backend capabilities, supported upgrade and public migration gates must be verified. Preserve the prior server and configuration until the declared fallback path is validated; the bridge's historical rollback is not proof for an embedded-Web removal server.
-
-For the old server pinned by this bridge only, set `OTTERIO_BROWSER` to `'on'` and recreate storage without downgrading it; host-loopback publication of 9001 permits its old UI. This does not undo writes, IAM or settings. A removal server rejects explicit `on` and cannot restore embedded Web. Rolling back to an older server requires a separately verified cross-version data/configuration path; see [migration gates](console-release-migration.md).
+All server-facing protocol headers use the `X-OpenStor-*` namespace. Localized strings live in `internal/console/web/i18n.js`; base `index.html` text is English. See [packaged acceptance](console-release-acceptance.md) and [compatibility](compatibility.md).

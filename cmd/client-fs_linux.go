@@ -23,8 +23,8 @@ import (
 	"encoding/hex"
 	"strings"
 
+	"github.com/openstor/openstor-cli/internal/notify"
 	"github.com/pkg/xattr"
-	"github.com/soulteary/mc/internal/notify"
 
 	"unicode/utf8"
 )

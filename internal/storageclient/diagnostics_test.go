@@ -13,12 +13,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/soulteary/otterio/pkg/madmin"
+	"github.com/openstor/openstor/pkg/madmin"
 )
 
 func TestDiagnosticsWhitelist(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/otterio/admin/v3/info" || !strings.HasPrefix(r.Header.Get("Authorization"), "AWS4-HMAC-SHA256 ") {
+		if r.URL.Path != "/openstor/admin/v3/info" || !strings.HasPrefix(r.Header.Get("Authorization"), "AWS4-HMAC-SHA256 ") {
 			t.Error("missing signed diagnostics request")
 		}
 		fmt.Fprint(w, `{"deploymentID":"secret-marker","usage":{"size":900},"servers":[{"state":"online","version":"release","uptime":12,"mem_stats":{"HeapAlloc":17},"endpoint":"secret-marker","drives":[{"path":"secret-marker"}],"env":{"secret":"secret-marker"}}]}`)
@@ -85,11 +85,11 @@ func TestDiagnosticsCancellationClosesUpstream(t *testing.T) {
 
 // This opt-in check is for isolated servers and temporary test credentials only.
 func TestDiagnosticsRealServer(t *testing.T) {
-	endpoint := os.Getenv("OC_DIAGNOSTICS_TEST_URL")
+	endpoint := os.Getenv("OPENSTOR_CLI_DIAGNOSTICS_TEST_URL")
 	if endpoint == "" {
 		t.Skip("isolated real server not configured")
 	}
-	c, err := New(Config{S3URL: endpoint, AccessKey: os.Getenv("OC_DIAGNOSTICS_TEST_ACCESS"), SecretKey: os.Getenv("OC_DIAGNOSTICS_TEST_SECRET")})
+	c, err := New(Config{S3URL: endpoint, AccessKey: os.Getenv("OPENSTOR_CLI_DIAGNOSTICS_TEST_ACCESS"), SecretKey: os.Getenv("OPENSTOR_CLI_DIAGNOSTICS_TEST_SECRET")})
 	if err != nil {
 		t.Fatal(err)
 	}

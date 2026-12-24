@@ -21,16 +21,16 @@ import (
 	"context"
 	"crypto/x509"
 
-	"github.com/soulteary/otterio/pkg/console"
+	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
 const (
-	globalMCConfigVersion = "10"
+	globalOpenStorCLIConfigVersion = "10"
 
-	globalMCConfigFile = "config.json"
-	globalMCCertsDir   = "certs"
-	globalMCCAsDir     = "CAs"
+	globalOpenStorCLIConfigFile = "config.json"
+	globalMCCertsDir            = "certs"
+	globalMCCAsDir              = "CAs"
 
 	// session config and shared urls related constants
 	globalSessionDir           = "session"

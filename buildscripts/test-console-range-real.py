@@ -29,7 +29,7 @@ for profile in ['single-http', 'dual-http', 'dual-tls']:
         adminca = h.certificate(ac) if tls else None
         access = 'range-fixture-root'
         secret = 'range-fixture-secret-long-2026'
-        env = dict(os.environ, OTTERIO_ROOT_USER=access, OTTERIO_ROOT_PASSWORD=secret, OTTERIO_BROWSER='off', NO_PROXY='127.0.0.1,localhost')
+        env = dict(os.environ, OPENSTOR_ROOT_USER=access, OPENSTOR_ROOT_PASSWORD=secret, OPENSTOR_BROWSER='off', NO_PROXY='127.0.0.1,localhost')
         ctx = ssl.create_default_context(cafile=str(s3ca)) if tls else None
         command = [options.server, 'server', '--address', f'127.0.0.1:{ports[0]}', '--certs-dir', str(sc)]
         if split:

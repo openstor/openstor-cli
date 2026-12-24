@@ -10,8 +10,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/soulteary/mc/internal/consoleapi"
-	iampolicy "github.com/soulteary/otterio/pkg/iam/policy"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
+	iampolicy "github.com/openstor/openstor/pkg/iam/policy"
 )
 
 type serviceAccountPlanBackend interface {

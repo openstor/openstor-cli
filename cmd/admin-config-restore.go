@@ -21,9 +21,9 @@ import (
 	"fmt"
 
 	"github.com/fatih/color"
-	json "github.com/soulteary/mc/pkg/colorjson"
-	"github.com/soulteary/mc/pkg/probe"
-	"github.com/soulteary/otterio/pkg/console"
+	json "github.com/openstor/openstor-cli/pkg/colorjson"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -44,7 +44,7 @@ FLAGS:
   {{range .VisibleFlags}}{{.}}
   {{end}}
 EXAMPLES:
-  1. Restore 'restore-id' history key value on OtterIO server.
+  1. Restore 'restore-id' history key value on OpenStor server.
      {{Prompt}} {{.FullName}} store/ <restore-id>
 `,
 }

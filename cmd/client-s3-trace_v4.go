@@ -20,8 +20,8 @@ import (
 	"net/http"
 	"net/http/httputil"
 
-	"github.com/soulteary/mc/pkg/httptracer"
-	"github.com/soulteary/otterio/pkg/console"
+	"github.com/openstor/openstor-cli/pkg/httptracer"
+	"github.com/openstor/openstor/pkg/console"
 )
 
 // traceV4 - tracing structure for signature version '4'.

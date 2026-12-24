@@ -10,8 +10,8 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/soulteary/otterio/pkg/madmin"
-	"github.com/soulteary/otterio/pkg/trace"
+	"github.com/openstor/openstor/pkg/madmin"
+	"github.com/openstor/openstor/pkg/trace"
 )
 
 func (s *adminTraceStream) ioContext() context.Context { return s.ioCtx }
@@ -37,7 +37,7 @@ func adminTraceContext(ctx context.Context) (context.Context, *adminTraceStream)
 func (s *adminTraceStream) fail(err error) { s.once.Do(func() { s.failures <- err; s.cancel() }) }
 func (s *adminTraceStream) finish()        { s.closed.Do(func() { close(s.records); close(s.readerDone) }) }
 
-// The SDK signs and sends the request, but OC owns the response decoder. Its
+// The SDK signs and sends the request, but OpenStor CLI owns the response decoder. Its
 // network context is independent of the SDK retry context: stopping the SDK's
 // decoder/retry loop must not discard valid buffered trace records.
 func (s *adminTraceStream) decode(body io.ReadCloser) io.ReadCloser {
@@ -73,7 +73,7 @@ func (s *adminTraceStream) decode(body io.ReadCloser) io.ReadCloser {
 		}
 	}()
 	// ServiceTrace sees EOF, then exits on its canceled retry context. Its producer
-	// is joined by the command while the separate OC reader continues streaming.
+	// is joined by the command while the separate OpenStor CLI reader continues streaming.
 	s.cancel()
 	return io.NopCloser(strings.NewReader(""))
 }

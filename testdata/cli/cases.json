@@ -81,8 +81,8 @@
         "list"
       ],
       "env": {
-        "OC_CONFIG_DIR": "{sandbox}/config-oc",
-        "MC_CONFIG_DIR": "{sandbox}/config-mc"
+        "OPENSTOR_CLI_CONFIG_DIR": "{sandbox}/config-oc",
+        "OPENSTOR_CLI_CONFIG_DIR": "{sandbox}/config-mc"
       }
     },
     {
@@ -92,7 +92,7 @@
         "list"
       ],
       "env": {
-        "MC_CONFIG_DIR": "{sandbox}/config-mc"
+        "OPENSTOR_CLI_CONFIG_DIR": "{sandbox}/config-mc"
       }
     },
     {
@@ -199,8 +199,8 @@
         "health"
       ],
       "env": {
-        "OC_HEALTH_TEST": "invalid",
-        "MC_HEALTH_TEST": "syscpu"
+        "OPENSTOR_CLI_HEALTH_TEST": "invalid",
+        "OPENSTOR_CLI_HEALTH_TEST": "syscpu"
       }
     },
     {
@@ -211,8 +211,8 @@
         "health"
       ],
       "env": {
-        "OC_HEALTH_TEST": "",
-        "MC_HEALTH_TEST": "syscpu"
+        "OPENSTOR_CLI_HEALTH_TEST": "",
+        "OPENSTOR_CLI_HEALTH_TEST": "syscpu"
       }
     },
     {
@@ -246,7 +246,7 @@
         "health"
       ],
       "env": {
-        "OC_HEALTH_DEADLINE": "wrong"
+        "OPENSTOR_CLI_HEALTH_DEADLINE": "wrong"
       }
     },
     {

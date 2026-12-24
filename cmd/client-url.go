@@ -25,8 +25,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/soulteary/mc/pkg/probe"
-	"github.com/soulteary/otterio/pkg/mimedb"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor/pkg/mimedb"
 )
 
 // ClientURL url client url structure

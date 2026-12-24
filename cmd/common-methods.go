@@ -31,9 +31,9 @@ import (
 	"golang.org/x/net/http/httpguts"
 	"gopkg.in/h2non/filetype.v1"
 
-	"github.com/soulteary/mc/pkg/probe"
-	minio "github.com/soulteary/otterio-sdk/v7"
-	"github.com/soulteary/otterio-sdk/v7/pkg/encrypt"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	minio "github.com/openstor/openstor-sdk/v8"
+	"github.com/openstor/openstor-sdk/v8/pkg/encrypt"
 	"github.com/urfave/cli/v3"
 )
 
@@ -73,12 +73,12 @@ func parseKey(sseKeys string) (sse string, err *probe.Error) {
 
 // parse and return encryption key pairs per alias.
 func getEncKeys(ctx *cli.Command) (map[string][]prefixSSEPair, *probe.Error) {
-	sseServer := clientEnv("MC_ENCRYPT")
+	sseServer := clientEnv("OPENSTOR_CLI_ENCRYPT")
 	if prefix := ctx.String("encrypt"); prefix != "" {
 		sseServer = prefix
 	}
 
-	sseKeys := clientEnv("MC_ENCRYPT_KEY")
+	sseKeys := clientEnv("OPENSTOR_CLI_ENCRYPT_KEY")
 	if keyPrefix := ctx.String("encrypt-key"); keyPrefix != "" {
 		if sseServer != "" && strings.Contains(keyPrefix, sseServer) {
 			return nil, errConflictSSE(sseServer, keyPrefix).Trace(ctx.Args().Slice()...)

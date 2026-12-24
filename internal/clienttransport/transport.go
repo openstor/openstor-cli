@@ -32,7 +32,7 @@ func ValidateAdminEndpoint(endpoint string) (*url.URL, error) {
 		return nil, fmt.Errorf("admin endpoint must not contain credentials, query parameters or fragments")
 	}
 	if u.Path != "" && u.Path != "/" {
-		return nil, fmt.Errorf("admin endpoint path prefixes are unsupported; expose /otterio/admin on the configured host")
+		return nil, fmt.Errorf("admin endpoint path prefixes are unsupported; expose /openstor/admin on the configured host")
 	}
 	if err := ValidateEndpointHost(u); err != nil {
 		return nil, err
@@ -98,7 +98,7 @@ func New(roots *x509.CertPool) *http.Transport {
 }
 
 // NormalizeAdminRequest preserves the signed empty-payload distinction required
-// by OtterIO's HTTP bridge. Nonempty and differently signed bodies are untouched.
+// by OpenStor's HTTP bridge. Nonempty and differently signed bodies are untouched.
 func NormalizeAdminRequest(req *http.Request) *http.Request {
 	if req.ContentLength == 0 && req.Body != nil && req.Body != http.NoBody &&
 		req.Header.Get("X-Amz-Content-Sha256") == "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" {

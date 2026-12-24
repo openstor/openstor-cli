@@ -72,8 +72,8 @@ func TestOIDCCallbackRootURL(t *testing.T) {
 
 func TestOIDCDataDirectoryDefault(t *testing.T) {
 	getenv := func(key string) string {
-		if key == "OC_CONFIG_DIR" {
-			return filepath.Join("profile", "oc")
+		if key == "OPENSTOR_CLI_CONFIG_DIR" {
+			return filepath.Join("profile", "openstor-cli")
 		}
 		return ""
 	}
@@ -81,7 +81,7 @@ func TestOIDCDataDirectoryDefault(t *testing.T) {
 		opts options
 		want string
 	}{
-		{options{}, filepath.Join("profile", "oc", "console-data")},
+		{options{}, filepath.Join("profile", "openstor-cli", "console-data")},
 		{options{configDir: "custom"}, filepath.Join("custom", "console-data")},
 		{options{configDir: "custom", dataDir: "explicit"}, "explicit"},
 	} {

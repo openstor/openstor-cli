@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/soulteary/mc/internal/consoleapi"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
 )
 
 func TestNativeIAMCreationUsesOwnPermissionsAndDoesNotStopSessions(t *testing.T) {

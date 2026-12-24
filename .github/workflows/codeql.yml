@@ -46,7 +46,7 @@ jobs:
       - name: Build Go code for analysis
         run: |
           go mod download
-          go build -mod=readonly -trimpath -tags kqueue -o "$RUNNER_TEMP/oc-codeql" .
+          go build -mod=readonly -trimpath -tags kqueue -o "$RUNNER_TEMP/openstor-cli-codeql" .
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5

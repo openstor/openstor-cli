@@ -23,10 +23,10 @@ import (
 	"time"
 
 	"github.com/fatih/color"
-	json "github.com/soulteary/mc/pkg/colorjson"
-	"github.com/soulteary/mc/pkg/probe"
-	"github.com/soulteary/otterio/pkg/console"
-	"github.com/soulteary/otterio/pkg/madmin"
+	json "github.com/openstor/openstor-cli/pkg/colorjson"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor/pkg/console"
+	"github.com/openstor/openstor/pkg/madmin"
 	"github.com/urfave/cli/v3"
 )
 
@@ -40,14 +40,14 @@ var adminConsoleFlags = []cli.Flag{
 	},
 	&cli.StringFlag{
 		Name: "type", Aliases: []string{"t"},
-		Usage: "list error logs by type. Valid options are '[otterio, application, all]' (minio remains an alias)",
+		Usage: "list error logs by type. Valid options are '[openstor, application, all]'",
 		Value: "all",
 	},
 }
 
 var adminConsoleCmd = &cli.Command{
 	Name:            "console",
-	Usage:           "show console logs for OtterIO server",
+	Usage:           "show console logs for OpenStor server",
 	Action:          commandAction(mainAdminConsole),
 	OnUsageError:    onUsageError,
 	Before:          commandBefore(setGlobalsFromContext),
@@ -63,13 +63,13 @@ FLAGS:
   {{range .VisibleFlags}}{{.}}
   {{end}}
 EXAMPLES:
-  1. Show console logs for a OtterIO server with alias 'store'
+  1. Show console logs for a OpenStor server with alias 'store'
      {{Prompt}} {{.FullName}} play
 
-  2. Show last 5 log entries for node 'node1' on OtterIO server with alias 'cluster1'
+  2. Show last 5 log entries for node 'node1' on OpenStor server with alias 'cluster1'
      {{Prompt}} {{.FullName}} --limit 5 cluster1 node1
 
-  3. Show application error logs on OtterIO server with alias 'store'
+  3. Show application error logs on OpenStor server with alias 'store'
      {{Prompt}} {{.FullName}} --type application play
 `,
 }
@@ -233,13 +233,10 @@ func mainAdminConsole(ctx *cli.Command) error {
 
 func normalizeConsoleLogType(value string) (string, error) {
 	value = strings.ToLower(value)
-	if value == "minio" {
-		value = "otterio"
-	}
 	switch value {
-	case "otterio", "application", "all":
+	case "openstor", "application", "all":
 		return value, nil
 	default:
-		return "", fmt.Errorf("valid log types are otterio, application and all")
+		return "", fmt.Errorf("valid log types are openstor, application and all")
 	}
 }

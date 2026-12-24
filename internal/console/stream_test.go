@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/soulteary/mc/internal/consoleapi"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
 )
 
 func nativeConsole(t *testing.T, backend consoleapi.Backend, writes bool, observe func(string)) *httptest.Server {

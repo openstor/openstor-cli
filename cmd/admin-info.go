@@ -28,16 +28,16 @@ import (
 	humanize "github.com/dustin/go-humanize"
 	"github.com/dustin/go-humanize/english"
 	"github.com/fatih/color"
-	json "github.com/soulteary/mc/pkg/colorjson"
-	"github.com/soulteary/mc/pkg/probe"
-	"github.com/soulteary/otterio/pkg/console"
-	"github.com/soulteary/otterio/pkg/madmin"
+	json "github.com/openstor/openstor-cli/pkg/colorjson"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor/pkg/console"
+	"github.com/openstor/openstor/pkg/madmin"
 	"github.com/urfave/cli/v3"
 )
 
 var adminInfoCmd = &cli.Command{
 	Name:         "info",
-	Usage:        "display OtterIO server information",
+	Usage:        "display OpenStor server information",
 	Action:       commandAction(mainAdminInfo),
 	OnUsageError: onUsageError,
 	Before:       commandBefore(setGlobalsFromContext),
@@ -52,7 +52,7 @@ FLAGS:
   {{range .VisibleFlags}}{{.}}
   {{end}}
 EXAMPLES:
-  1. Get server information of the 'play' OtterIO server.
+  1. Get server information of the 'play' OpenStor server.
      {{Prompt}} {{.FullName}} store/
 `,
 }
@@ -99,9 +99,9 @@ func (u clusterStruct) String() (msg string) {
 	console.SetColor("InfoFail", color.New(color.FgRed, color.Bold))
 	console.SetColor("InfoWarning", color.New(color.FgYellow, color.Bold))
 
-	// OtterIO server type default
+	// OpenStor server type default
 	backendType := "Unknown"
-	// Set the type of OtterIO server ("FS", "Erasure", "Unknown")
+	// Set the type of OpenStor server ("FS", "Erasure", "Unknown")
 	v := reflect.ValueOf(u.Info.Backend)
 	if v.Kind() == reflect.Map {
 		for _, key := range v.MapKeys() {
@@ -120,7 +120,7 @@ func (u clusterStruct) String() (msg string) {
 
 	// Loop through each server and put together info for each one
 	for _, srv := range u.Info.Servers {
-		// Check if OtterIO server is offline ("Mode" field),
+		// Check if OpenStor server is offline ("Mode" field),
 		// If offline, error out
 		if srv.State == "offline" {
 			// "PrintB" is color blue in console library package

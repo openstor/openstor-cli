@@ -30,26 +30,21 @@ import (
 	"time"
 
 	"github.com/fatih/color"
+	json "github.com/openstor/openstor-cli/pkg/colorjson"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	minio "github.com/openstor/openstor-sdk/v8"
+	"github.com/openstor/openstor-sdk/v8/pkg/encrypt"
+	"github.com/openstor/openstor-sdk/v8/pkg/notification"
+	"github.com/openstor/openstor/pkg/console"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promauto"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
-	json "github.com/soulteary/mc/pkg/colorjson"
-	"github.com/soulteary/mc/pkg/probe"
-	minio "github.com/soulteary/otterio-sdk/v7"
-	"github.com/soulteary/otterio-sdk/v7/pkg/encrypt"
-	"github.com/soulteary/otterio-sdk/v7/pkg/notification"
-	"github.com/soulteary/otterio/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
 // mirror specific flags.
 var (
 	mirrorFlags = []cli.Flag{
-		&cli.BoolFlag{
-			Name:   "force",
-			Usage:  "force allows forced overwrite or removal of object(s) on target",
-			Hidden: true, // Hidden since this option is deprecated.
-		},
 		&cli.BoolFlag{
 			Name:  "overwrite",
 			Usage: "overwrite object(s) on target if it differs from source",
@@ -147,11 +142,11 @@ FLAGS:
   {{range .VisibleFlags}}{{.}}
   {{end}}
 ENVIRONMENT VARIABLES:
-   OC_ENCRYPT (MC_ENCRYPT):      list of comma delimited prefixes
-   OC_ENCRYPT_KEY (MC_ENCRYPT_KEY):  list of comma delimited prefix=secret values
+   OPENSTOR_CLI_ENCRYPT (OPENSTOR_CLI_ENCRYPT):      list of comma delimited prefixes
+   OPENSTOR_CLI_ENCRYPT_KEY (OPENSTOR_CLI_ENCRYPT_KEY):  list of comma delimited prefix=secret values
 
 EXAMPLES:
-  01. Mirror a bucket recursively from OtterIO cloud storage to a bucket on Amazon S3 cloud storage.
+  01. Mirror a bucket recursively from OpenStor cloud storage to a bucket on Amazon S3 cloud storage.
       {{Prompt}} {{.FullName}} store/photos/2014 s3/backup-photos
 
   02. Mirror a local folder recursively to Amazon S3 cloud storage.
@@ -164,13 +159,13 @@ EXAMPLES:
       {{Prompt}} {{.FullName}} s3\documents\2014\ C:\backup\2014
 
   05. Mirror a bucket from aliased Amazon S3 cloud storage to a local folder use '--overwrite' to overwrite destination.
-      {{Prompt}} {{.FullName}} --overwrite s3/miniocloud miniocloud-backup
+      {{Prompt}} {{.FullName}} --overwrite s3/openstor-bucket miniocloud-backup
 
-  06. Mirror a bucket from OtterIO cloud storage to a bucket on Amazon S3 cloud storage and remove any extraneous
+  06. Mirror a bucket from OpenStor cloud storage to a bucket on Amazon S3 cloud storage and remove any extraneous
       files on Amazon S3 cloud storage.
       {{Prompt}} {{.FullName}} --remove store/photos/2014 s3/backup-photos/2014
 
-  07. Continuously mirror a local folder recursively to OtterIO cloud storage. '--watch' continuously watches for
+  07. Continuously mirror a local folder recursively to OpenStor cloud storage. '--watch' continuously watches for
       new objects, uploads and removes extraneous files on Amazon S3 cloud storage.
       {{Prompt}} {{.FullName}} --remove --watch /var/lib/backups store/backups
 
@@ -187,10 +182,10 @@ EXAMPLES:
   11. Mirror objects older than 30 days from Amazon S3 bucket test to a local folder.
       {{Prompt}} {{.FullName}} --older-than 30d s3/test ~/test
 
-  12. Mirror server encrypted objects from OtterIO cloud storage to a bucket on Amazon S3 cloud storage
+  12. Mirror server encrypted objects from OpenStor cloud storage to a bucket on Amazon S3 cloud storage
       {{Prompt}} {{.FullName}} --encrypt-key "minio/photos=32byteslongsecretkeymustbegiven1,s3/archive=32byteslongsecretkeymustbegiven2" minio/photos/ s3/archive/
 
-  13. Mirror server encrypted objects from OtterIO cloud storage to a bucket on Amazon S3 cloud storage. In case the encryption key contains
+  13. Mirror server encrypted objects from OpenStor cloud storage to a bucket on Amazon S3 cloud storage. In case the encryption key contains
       non-printable character like tab, pass the base64 encoded string as key.
       {{Prompt}} {{.FullName}} --encrypt-key "s3/photos/=32byteslongsecretkeymustbegiven1,store/archive/=MzJieXRlc2xvbmdzZWNyZXRrZQltdXN0YmVnaXZlbjE=" s3/photos/ store/archive/
 
@@ -208,19 +203,19 @@ EXAMPLES:
 
 var (
 	s3mirrorTotalOps = promauto.NewCounter(prometheus.CounterOpts{
-		Name: "mc_mirror_total_s3ops",
+		Name: "openstor_cli_mirror_total_s3ops",
 		Help: "The total number of mirror operations",
 	})
 	s3mirrorTotalUploadedBytes = promauto.NewCounter(prometheus.CounterOpts{
-		Name: "mc_mirror_total_s3uploaded_bytes",
+		Name: "openstor_cli_mirror_total_s3uploaded_bytes",
 		Help: "The total number of bytes uploaded",
 	})
 	s3mirrorFailedOps = promauto.NewCounter(prometheus.CounterOpts{
-		Name: "mc_mirror_failed_s3ops",
+		Name: "openstor_cli_mirror_failed_s3ops",
 		Help: "The total number of failed mirror operations",
 	})
 	s3mirrorRestarts = promauto.NewCounter(prometheus.CounterOpts{
-		Name: "mc_mirror_total_restarts",
+		Name: "openstor_cli_mirror_total_restarts",
 		Help: "The number of mirror restarts",
 	})
 )
@@ -916,11 +911,7 @@ func runMirror(ctx context.Context, srcURL, dstURL string, cli *cli.Command, enc
 	dstClt, err := newClient(dstURL)
 	fatalIf(err, "Unable to initialize `"+dstURL+"`.")
 
-	// This is kept for backward compatibility, `--force` means --overwrite.
-	isOverwrite := cli.Bool("force")
-	if !isOverwrite {
-		isOverwrite = cli.Bool("overwrite")
-	}
+	isOverwrite := cli.Bool("overwrite")
 
 	activeActive := cli.Bool("multi-master") || cli.Bool("active-active")
 	isWatch := cli.Bool("watch") || activeActive

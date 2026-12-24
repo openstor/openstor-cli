@@ -36,22 +36,17 @@ var adminCmdSubcommands = []*cli.Command{
 	adminGroupCmd,
 	adminPolicyCmd,
 	adminConfigCmd,
-	adminHealCmd,
 	adminProfileCmd,
 	adminTopCmd,
 	adminTraceCmd,
 	adminConsoleCmd,
 	adminPrometheusCmd,
-	adminKMSCmd,
-	adminReportCmd,
-	adminHealthCmd,
-	adminSubnetCmd,
 	adminBucketCmd,
 }
 
 var adminCmd = &cli.Command{
 	Name:            "admin",
-	Usage:           "manage OtterIO servers",
+	Usage:           "manage OpenStor servers",
 	Action:          commandAction(mainAdmin),
 	Commands:        adminCmdSubcommands,
 	HideHelpCommand: true,
@@ -65,5 +60,5 @@ const dateTimeFormatFilename = "2006-01-02T15-04-05.999999-07-00"
 func mainAdmin(ctx *cli.Command) error {
 	commandNotFound(ctx, adminCmdSubcommands)
 	return nil
-	// Sub-commands like "service", "heal", "top" have their own main.
+	// Subcommands handle their own actions.
 }

@@ -25,7 +25,7 @@ var adminBucketSubcommands = []*cli.Command{
 
 var adminBucketCmd = &cli.Command{
 	Name:            "bucket",
-	Usage:           "manage buckets defined in the OtterIO server",
+	Usage:           "manage buckets defined in the OpenStor server",
 	Action:          commandAction(mainAdminBucket),
 	Before:          commandBefore(setGlobalsFromContext),
 	Flags:           globalFlags,

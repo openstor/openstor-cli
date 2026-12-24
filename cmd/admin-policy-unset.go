@@ -23,8 +23,8 @@ import (
 	"strings"
 
 	"github.com/fatih/color"
-	"github.com/soulteary/mc/pkg/probe"
-	"github.com/soulteary/otterio/pkg/console"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -42,7 +42,7 @@ USAGE:
   {{.FullName}} TARGET POLICYNAME [ user=username1 | group=groupname1 ]
 
 POLICYNAME:
-  Name of the policy on the OtterIO server.
+  Name of the policy on the OpenStor server.
 
 FLAGS:
   {{range .VisibleFlags}}{{.}}

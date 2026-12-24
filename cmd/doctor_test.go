@@ -11,52 +11,53 @@ import (
 	"testing"
 
 	"github.com/fatih/color"
-	"github.com/soulteary/mc/pkg/probe"
-	"github.com/soulteary/otterio/pkg/madmin"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor/pkg/madmin"
 	"github.com/urfave/cli/v3"
 )
 
 func TestDoctorEffectiveAliasConfiguration(t *testing.T) {
 	for _, test := range []struct {
-		name, ocHost, mcHost, adminURL, adminOverride, scheme, adminScheme string
-		separate, invalid                                                  bool
-		emptyOC, environmentOnly, online, serverError                      bool
+		name, envHost, legacyHost, adminURL, adminOverride, scheme, adminScheme string
+		separate, invalid                                                       bool
+		emptyEnv, environmentOnly, online, serverError                          bool
 	}{
 		{name: "file", scheme: "http", adminScheme: "http"},
 		{name: "same admin with root slash", adminURL: "http://file.example/", scheme: "http", adminScheme: "http"},
-		{name: "OC overrides file", ocHost: "https://access:secret@env.example", scheme: "https", adminScheme: "https"},
-		{name: "MC overrides file", mcHost: "https://access:secret@env.example", scheme: "https", adminScheme: "https"},
-		{name: "OC overrides MC", ocHost: "https://access:secret@env.example", mcHost: "http://access:secret@legacy.example", scheme: "https", adminScheme: "https"},
-		{name: "stored admin preserved", ocHost: "https://access:secret@env.example", adminURL: "http://admin.example", scheme: "https", adminScheme: "http", separate: true},
-		{name: "admin environment override", ocHost: "https://access:secret@env.example", adminURL: "https://admin.example", adminOverride: "http://override.example", scheme: "https", adminScheme: "http", separate: true},
-		{name: "invalid OC must not fall back", ocHost: "https://access:secret@env.example/path?token=private", invalid: true},
-		{name: "empty OC must not fall back", mcHost: "https://access:secret@legacy.example", emptyOC: true, invalid: true},
-		{name: "environment only", ocHost: "https://access:secret@env.example", environmentOnly: true, scheme: "https", adminScheme: "https"},
+		{name: "OPENSTOR_CLI_HOST overrides file", envHost: "https://access:secret@env.example", scheme: "https", adminScheme: "https"},
+		{name: "legacy environment ignored", legacyHost: "https://access:secret@legacy.example", scheme: "http", adminScheme: "http"},
+		{name: "OPENSTOR_CLI_HOST overrides alias", envHost: "https://access:secret@env.example", scheme: "https", adminScheme: "https"},
+		{name: "stored admin preserved", envHost: "https://access:secret@env.example", adminURL: "http://admin.example", scheme: "https", adminScheme: "http", separate: true},
+		{name: "admin environment override", envHost: "https://access:secret@env.example", adminURL: "https://admin.example", adminOverride: "http://override.example", scheme: "https", adminScheme: "http", separate: true},
+		{name: "invalid OPENSTOR_CLI_HOST must not fall back", envHost: "https://access:secret@env.example/path?token=private", invalid: true},
+		{name: "empty OPENSTOR_CLI_HOST must not fall back", emptyEnv: true, invalid: true},
+		{name: "environment only", envHost: "https://access:secret@env.example", environmentOnly: true, scheme: "https", adminScheme: "https"},
 		{name: "online uses effective HTTPS endpoint", online: true, scheme: "https", adminScheme: "https"},
 		{name: "online error stays credential free", online: true, serverError: true, scheme: "https", adminScheme: "https"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			// An absent variable differs from an explicitly empty override.
-			for _, name := range []string{"OC_HOST_store", "MC_HOST_store", "OC_HOSTS_store", "MC_HOSTS_store"} {
+			for _, name := range []string{"OPENSTOR_CLI_HOST_store", "OPENSTOR_CLI_HOSTS_store"} {
 				t.Setenv(name, "")
 				if err := os.Unsetenv(name); err != nil {
 					t.Fatal(err)
 				}
 			}
-			if test.ocHost != "" {
-				t.Setenv("OC_HOST_store", test.ocHost)
+			if test.envHost != "" {
+				t.Setenv("OPENSTOR_CLI_HOST_store", test.envHost)
 			}
-			if test.emptyOC {
-				t.Setenv("OC_HOST_store", "")
+			if test.emptyEnv {
+				t.Setenv("OPENSTOR_CLI_HOST_store", "")
 			}
-			if test.mcHost != "" {
-				t.Setenv("MC_HOST_store", test.mcHost)
+			if test.legacyHost != "" {
+				t.Setenv("MC_HOST_store", test.legacyHost)
+				t.Setenv("OC_HOST_store", test.legacyHost)
 			}
-			t.Setenv("OC_ADMIN_URL", "")
-			t.Setenv("OC_ADMIN_URL_store", test.adminOverride)
-			t.Setenv("OC_ADMIN_CA", "")
-			t.Setenv("OC_ADMIN_CA_store", "")
-			previousLoader, previousOutput := loadMcConfig, color.Output
+			t.Setenv("OPENSTOR_CLI_ADMIN_URL", "")
+			t.Setenv("OPENSTOR_CLI_ADMIN_URL_store", test.adminOverride)
+			t.Setenv("OPENSTOR_CLI_ADMIN_CA", "")
+			t.Setenv("OPENSTOR_CLI_ADMIN_CA_store", "")
+			previousLoader, previousOutput := loadOpenStorCLIConfig, color.Output
 			previousURL, previousCA := globalAdminURL, globalAdminCA
 			previousJSON := globalJSON
 			previousInsecure, previousContext := globalInsecure, globalContext
@@ -72,7 +73,7 @@ func TestDoctorEffectiveAliasConfiguration(t *testing.T) {
 			if test.online {
 				server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 					requests++
-					if r.URL.Path != "/otterio/admin/v3/info" {
+					if r.URL.Path != "/openstor/admin/v3/info" {
 						t.Errorf("unexpected request path: %s", r.URL.Path)
 					}
 					w.Header().Set("Content-Type", "application/json")
@@ -88,10 +89,10 @@ func TestDoctorEffectiveAliasConfiguration(t *testing.T) {
 				stored := cfg.Aliases["store"]
 				stored.AdminCAFile = ""
 				cfg.Aliases["store"] = stored
-				t.Setenv("OC_HOST_store", strings.Replace(server.URL, "https://", "https://access:secret@", 1))
+				t.Setenv("OPENSTOR_CLI_HOST_store", strings.Replace(server.URL, "https://", "https://access:secret@", 1))
 			}
 			loads := 0
-			loadMcConfig = func() (*configV10, *probe.Error) { loads++; return cfg, nil }
+			loadOpenStorCLIConfig = func() (*configV10, *probe.Error) { loads++; return cfg, nil }
 			previousFactory := s3AdminNew
 			factoryCalls := 0
 			if test.online {
@@ -107,7 +108,7 @@ func TestDoctorEffectiveAliasConfiguration(t *testing.T) {
 			var output bytes.Buffer
 			color.Output = &output
 			t.Cleanup(func() {
-				loadMcConfig, color.Output = previousLoader, previousOutput
+				loadOpenStorCLIConfig, color.Output = previousLoader, previousOutput
 				globalAdminURL, globalAdminCA = previousURL, previousCA
 				globalJSON = previousJSON
 				globalInsecure, globalContext = previousInsecure, previousContext

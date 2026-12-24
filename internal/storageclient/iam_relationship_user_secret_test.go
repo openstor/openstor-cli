@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/soulteary/mc/internal/consoleapi"
-	"github.com/soulteary/otterio/pkg/madmin"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
+	"github.com/openstor/openstor/pkg/madmin"
 )
 
 func TestIAMRelationshipUserSecretEncryptionSingleDispatchAndUnknown(t *testing.T) {
@@ -26,8 +26,8 @@ func TestIAMRelationshipUserSecretEncryptionSingleDispatchAndUnknown(t *testing.
 			binding := consoleapi.IAMBindings{Kind: "user", Target: "native-target", Conditional: true, Revision: revision, Policies: []string{}}
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				if r.Method == http.MethodGet {
-					w.Header().Set("X-Otterio-IAM-Relationships", "v1")
-					w.Header().Set("X-Otterio-IAM-Impact-Revision", revision)
+					w.Header().Set("X-OpenStor-IAM-Relationships", "v1")
+					w.Header().Set("X-OpenStor-IAM-Impact-Revision", revision)
 					json.NewEncoder(w).Encode(relation)
 					return
 				}
@@ -44,10 +44,10 @@ func TestIAMRelationshipUserSecretEncryptionSingleDispatchAndUnknown(t *testing.
 				if json.Unmarshal(plaintext, &fields) != nil || len(fields) != 1 || fields["newSecretKey"] != "new-target-secret" {
 					t.Error("secret-only request changed status or unrelated fields")
 				}
-				if r.URL.Path != "/otterio/admin/v3/iam-relationship-user-secret" {
+				if r.URL.Path != "/openstor/admin/v3/iam-relationship-user-secret" {
 					t.Error("wrong route")
 				}
-				for _, name := range []string{"x-otterio-iam-impact-if-match", "x-otterio-iam-impact-expires", strings.ToLower(iamBindingsCondition)} {
+				for _, name := range []string{"x-openstor-iam-impact-if-match", "x-openstor-iam-impact-expires", strings.ToLower(iamBindingsCondition)} {
 					if !strings.Contains(r.Header.Get("Authorization"), name) {
 						t.Error("unsigned condition")
 					}
@@ -74,8 +74,8 @@ func TestIAMRelationshipUserSecretEncryptionSingleDispatchAndUnknown(t *testing.
 				}
 				post := binding
 				post.Revision = strings.Repeat("c", 64)
-				w.Header().Set("X-Otterio-IAM-Relationships", "v1")
-				w.Header().Set("X-Otterio-IAM-Impact-Revision", impact.Revision)
+				w.Header().Set("X-OpenStor-IAM-Relationships", "v1")
+				w.Header().Set("X-OpenStor-IAM-Impact-Revision", impact.Revision)
 				w.Header().Set(iamBindingsCapability, "v1")
 				w.Header().Set(iamBindingsRevision, post.Revision)
 				json.NewEncoder(w).Encode(consoleapi.IAMRelationshipMutationResult{Outcome: "confirmed", Bindings: post, Impact: impact})

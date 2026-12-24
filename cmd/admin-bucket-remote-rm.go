@@ -20,9 +20,9 @@ import (
 	"context"
 
 	"github.com/fatih/color"
-	"github.com/soulteary/mc/pkg/probe"
-	"github.com/soulteary/otterio/pkg/console"
-	"github.com/soulteary/otterio/pkg/madmin"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor/pkg/console"
+	"github.com/openstor/openstor/pkg/madmin"
 	"github.com/urfave/cli/v3"
 )
 
@@ -49,9 +49,9 @@ FLAGS:
   {{range .VisibleFlags}}{{.}}
   {{end}}
 EXAMPLES:
-  1. Remove existing remote target with arn "arn:minio:replication:us-west-1:993bc6b6-accd-45e3-884f-5f3e652aed2a:dest1"
-     for bucket srcbucket on OtterIO server.
-     {{Prompt}} {{.FullName}} store/srcbucket --arn "arn:minio:replication:us-west-1:993bc6b6-accd-45e3-884f-5f3e652aed2a:dest1"
+  1. Remove existing remote target with arn "arn:openstor:replication:us-west-1:993bc6b6-accd-45e3-884f-5f3e652aed2a:dest1"
+     for bucket srcbucket on OpenStor server.
+     {{Prompt}} {{.FullName}} store/srcbucket --arn "arn:openstor:replication:us-west-1:993bc6b6-accd-45e3-884f-5f3e652aed2a:dest1"
 `,
 }
 

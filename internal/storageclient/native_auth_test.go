@@ -37,7 +37,7 @@ func TestNativeAuthenticationRequiresPositiveEnabledIAMProtocol(t *testing.T) {
 			calls := 0
 			upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				calls++
-				if r.Method != http.MethodGet || r.URL.Path != "/otterio/admin/v3/self-credentials" || !strings.Contains(r.Header.Get("Authorization"), "Credential=native-user/") {
+				if r.Method != http.MethodGet || r.URL.Path != "/openstor/admin/v3/self-credentials" || !strings.Contains(r.Header.Get("Authorization"), "Credential=native-user/") {
 					t.Error("authentication changed identity or required storage listing")
 				}
 				if tc.header != "" {

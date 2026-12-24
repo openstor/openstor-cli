@@ -5,7 +5,7 @@ package storageclient
 import (
 	"context"
 
-	"github.com/soulteary/mc/internal/consoleapi"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
 )
 
 // AuthenticateNative requires the signed v1 self-credentials endpoint to

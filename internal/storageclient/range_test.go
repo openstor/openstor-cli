@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/soulteary/mc/internal/consoleapi"
-	minio "github.com/soulteary/otterio-sdk/v7"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
+	minio "github.com/openstor/openstor-sdk/v8"
 )
 
 func TestRangeChecksWireResponse(t *testing.T) {
@@ -43,7 +43,7 @@ func TestRangeChecksWireResponse(t *testing.T) {
 				}
 				w.Header().Set("Content-Range", tc.contentRange)
 				w.Header().Set("X-Amz-Version-Id", tc.version)
-				w.Header().Set("X-Otterio-Version-Authorization", tc.capability)
+				w.Header().Set("X-OpenStor-Version-Authorization", tc.capability)
 				w.Header().Set("ETag", "\""+tc.etag+"\"")
 				w.Header().Set("Content-Length", "3")
 				w.Header().Set("Last-Modified", "Thu, 08 Oct 2026 00:00:00 GMT")
@@ -115,7 +115,7 @@ func TestRangePinsObservedCurrentVersion(t *testing.T) {
 				}
 				w.Header().Set("ETag", "\"same-etag\"")
 				w.Header().Set("Last-Modified", "Thu, 08 Oct 2026 00:00:00 GMT")
-				w.Header().Set("X-Otterio-Version-Authorization", "v1")
+				w.Header().Set("X-OpenStor-Version-Authorization", "v1")
 				if r.Method == http.MethodHead {
 					w.Header().Set("Content-Length", "10")
 					w.Header().Set("X-Amz-Version-Id", tc.headVersion)
@@ -194,7 +194,7 @@ func TestFullRangeFallbackPinsObservedVersion(t *testing.T) {
 				}
 				w.Header().Set("ETag", "\"same-etag\"")
 				w.Header().Set("Last-Modified", "Thu, 08 Oct 2026 00:00:00 GMT")
-				w.Header().Set("X-Otterio-Version-Authorization", "v1")
+				w.Header().Set("X-OpenStor-Version-Authorization", "v1")
 				if r.Method == http.MethodHead {
 					w.Header().Set("Content-Length", "10")
 					w.Header().Set("X-Amz-Version-Id", tc.headVersion)

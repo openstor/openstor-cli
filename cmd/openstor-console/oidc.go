@@ -17,11 +17,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/soulteary/mc/internal/clienttransport"
-	"github.com/soulteary/mc/internal/console"
-	"github.com/soulteary/mc/internal/consoleapi"
-	"github.com/soulteary/mc/internal/oidc"
-	"github.com/soulteary/mc/internal/storageclient"
+	"github.com/openstor/openstor-cli/internal/clienttransport"
+	"github.com/openstor/openstor-cli/internal/console"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
+	"github.com/openstor/openstor-cli/internal/oidc"
+	"github.com/openstor/openstor-cli/internal/storageclient"
 	"golang.org/x/net/idna"
 )
 
@@ -189,7 +189,7 @@ func runOIDC(ctx context.Context, opts options, output io.Writer) error {
 	}
 	defer listener.Close()
 	server := &http.Server{Handler: handler, TLSConfig: &tls.Config{MinVersion: tls.VersionTLS12, Certificates: []tls.Certificate{certificate}}, ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 8 << 10}
-	if _, err = fmt.Fprintf(output, "OC console (OIDC login)\nURL: %s\nFixed session lifetime: %s\n", opts.publicURL, opts.sessionTTL); err != nil {
+	if _, err = fmt.Fprintf(output, "OpenStor Console (OIDC login)\nURL: %s\nFixed session lifetime: %s\n", opts.publicURL, opts.sessionTTL); err != nil {
 		return errors.New("cannot print startup information")
 	}
 	done := make(chan error, 1)

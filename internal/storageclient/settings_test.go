@@ -16,7 +16,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/soulteary/otterio/pkg/madmin"
+	"github.com/openstor/openstor/pkg/madmin"
 )
 
 var testSettingRevision = strings.Repeat("a", 64)
@@ -56,7 +56,7 @@ func TestSettingsRawDocumentsAndSignedConditionalWrites(t *testing.T) {
 					return
 				}
 				writes.Add(1)
-				if r.Method != http.MethodPut || r.Header.Get(configConditionHeader) != testSettingRevision || !strings.Contains(r.Header.Get("Authorization"), "x-otterio-config-if-match") {
+				if r.Method != http.MethodPut || r.Header.Get(configConditionHeader) != testSettingRevision || !strings.Contains(r.Header.Get("Authorization"), "x-openstor-config-if-match") {
 					t.Error("conditional revision was missing or not signed")
 				}
 				data, err := io.ReadAll(r.Body)
@@ -208,14 +208,14 @@ func TestSettingsNativeLifecycleTargetRejectionIsKnownOnlyWithMatchingStatus(t *
 		status, wantStatus   int
 		incomplete           bool
 	}{
-		{"missing-target", `<Error><Code>XOtterioAdminRemoteTargetNotFoundError</Code><Message>secret-marker</Message></Error>`, "XOtterioAdminRemoteTargetNotFoundError", 404, 404, false},
+		{"missing-target", `<Error><Code>XOpenStorAdminRemoteTargetNotFoundError</Code><Message>secret-marker</Message></Error>`, "XOpenStorAdminRemoteTargetNotFoundError", 404, 404, false},
 		{"missing-destination", `<Error><Code>RemoteDestinationNotFoundError</Code><Message>secret-marker</Message></Error>`, "RemoteDestinationNotFoundError", 404, 404, false},
-		{"wrong-status", `<Error><Code>XOtterioAdminRemoteTargetNotFoundError</Code></Error>`, "outcome_unknown", 403, 502, false},
-		{"persistence-error", `<Error><Code>XOtterioAdminRemoteTargetNotFoundError</Code></Error>`, "outcome_unknown", 500, 502, false},
-		{"duplicate-error-code", `<Error><Code>XOtterioAdminRemoteTargetNotFoundError</Code><Code>InternalError</Code></Error>`, "outcome_unknown", 404, 502, false},
-		{"trailing-error-root", `<Error><Code>XOtterioAdminRemoteTargetNotFoundError</Code></Error><Error/>`, "outcome_unknown", 404, 502, false},
-		{"error-directive", `<!DOCTYPE Error><Error><Code>XOtterioAdminRemoteTargetNotFoundError</Code></Error>`, "outcome_unknown", 404, 502, false},
-		{"incomplete-error-body", `<Error><Code>XOtterioAdminRemoteTargetNotFoundError</Code></Error>`, "outcome_unknown", 404, 502, true},
+		{"wrong-status", `<Error><Code>XOpenStorAdminRemoteTargetNotFoundError</Code></Error>`, "outcome_unknown", 403, 502, false},
+		{"persistence-error", `<Error><Code>XOpenStorAdminRemoteTargetNotFoundError</Code></Error>`, "outcome_unknown", 500, 502, false},
+		{"duplicate-error-code", `<Error><Code>XOpenStorAdminRemoteTargetNotFoundError</Code><Code>InternalError</Code></Error>`, "outcome_unknown", 404, 502, false},
+		{"trailing-error-root", `<Error><Code>XOpenStorAdminRemoteTargetNotFoundError</Code></Error><Error/>`, "outcome_unknown", 404, 502, false},
+		{"error-directive", `<!DOCTYPE Error><Error><Code>XOpenStorAdminRemoteTargetNotFoundError</Code></Error>`, "outcome_unknown", 404, 502, false},
+		{"incomplete-error-body", `<Error><Code>XOpenStorAdminRemoteTargetNotFoundError</Code></Error>`, "outcome_unknown", 404, 502, true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var writes atomic.Int32
@@ -286,31 +286,21 @@ func TestSettingsPreserveDNSBucketAddressAndDiscoveredRegion(t *testing.T) {
 	}
 }
 
-func TestSettingsV2CanReadButCannotSendUnsignedCondition(t *testing.T) {
-	var writes atomic.Int32
+func TestLegacySignatureIsRejectedBeforeRequest(t *testing.T) {
+	var requests atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if locationResponse(w, r) {
-			return
-		}
-		if r.Method != http.MethodGet {
-			writes.Add(1)
-		}
-		settingHeaders(w, testSettingRevision)
-		fmt.Fprint(w, `{"Version":"2012-10-17","Statement":[]}`)
+		requests.Add(1)
+		http.Error(w, "unexpected request", http.StatusInternalServerError)
 	}))
 	defer server.Close()
-	client := testClient(t, Config{S3URL: server.URL, API: "s3v2"})
-	setting, err := client.BucketSetting(context.Background(), "bucket", "policy")
-	if err != nil || setting.Document == "" || setting.Conditional || setting.Revision != "" {
-		t.Fatalf("V2 read failed: %v", err)
+	client, err := New(Config{S3URL: server.URL, API: "s3v2"})
+	if err == nil || client != nil {
+		t.Fatalf("legacy signature accepted: client=%v err=%v", client, err)
 	}
-	_, err = client.SaveBucketSetting(context.Background(), "bucket", "policy", setting.Document, testSettingRevision, false)
-	assertAPIError(t, err, 501, "settings_unsupported")
-	if writes.Load() != 0 {
-		t.Fatal("V2 sent an unsigned configuration condition")
+	if requests.Load() != 0 {
+		t.Fatal("legacy signature configuration sent a request")
 	}
 }
-
 func TestSettingsParallelReadsDoNotShareCapabilities(t *testing.T) {
 	firstStarted := make(chan struct{})
 	releaseFirst := make(chan struct{})
@@ -351,7 +341,7 @@ func TestSelfAccountRotationUsesEncryptedSelectedIdentityAndNoRetry(t *testing.T
 	const oldSecret = "selected-old-secret"
 	const newSecret = "selected-new-secret"
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/otterio/admin/v3/self-credentials" || !strings.Contains(r.Header.Get("Authorization"), "Credential=selected-access/") || r.Header.Get("X-Amz-Security-Token") != "selected-token" {
+		if r.URL.Path != "/openstor/admin/v3/self-credentials" || !strings.Contains(r.Header.Get("Authorization"), "Credential=selected-access/") || r.Header.Get("X-Amz-Security-Token") != "selected-token" {
 			t.Error("self request changed admin address or startup identity")
 		}
 		w.Header().Set(selfCapabilityHeader, "v1")
@@ -494,7 +484,7 @@ func TestSettingsAndSelfAuthenticationFailureDoesNotDispatchWrite(t *testing.T) 
 					writes.Add(1)
 				}
 				w.WriteHeader(http.StatusForbidden)
-				if r.URL.Path == "/otterio/admin/v3/self-credentials" {
+				if r.URL.Path == "/openstor/admin/v3/self-credentials" {
 					// Absence of capability is the old-server degradation case.
 					fmt.Fprintf(w, `{"Code":%q,"Message":"credential-marker"}`, code)
 				} else {
@@ -520,7 +510,7 @@ func TestSettingsValidateBeforeNetworkAndBoundReplySizes(t *testing.T) {
 		if locationResponse(w, r) {
 			return
 		}
-		if r.URL.Path == "/otterio/admin/v3/self-credentials" {
+		if r.URL.Path == "/openstor/admin/v3/self-credentials" {
 			w.Header().Set(selfCapabilityHeader, "v1")
 			fmt.Fprint(w, strings.Repeat("x", maxSelfReply+1))
 			return
@@ -760,7 +750,7 @@ func TestSettingsNoncurrentLifecyclePreservesTargetsAndConflicts(t *testing.T) {
 						t.Errorf("full XML, distinct targets or CAS revision changed: %s", body)
 					}
 					checkPayloadHashes(t, r, body)
-					if !strings.Contains(r.Header.Get("Authorization"), "x-otterio-config-if-match") {
+					if !strings.Contains(r.Header.Get("Authorization"), "x-openstor-config-if-match") {
 						t.Error("noncurrent configuration omitted signed CAS header")
 					}
 					writes.Add(1)

@@ -20,15 +20,15 @@ import (
 	"context"
 
 	"github.com/fatih/color"
-	json "github.com/soulteary/mc/pkg/colorjson"
-	"github.com/soulteary/mc/pkg/probe"
-	"github.com/soulteary/otterio/pkg/console"
+	json "github.com/openstor/openstor-cli/pkg/colorjson"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
 var adminServiceStopCmd = &cli.Command{
 	Name:         "stop",
-	Usage:        "stop OtterIO server",
+	Usage:        "stop OpenStor server",
 	Action:       commandAction(mainAdminServiceStop),
 	OnUsageError: onUsageError,
 	Before:       commandBefore(setGlobalsFromContext),
@@ -43,7 +43,7 @@ FLAGS:
   {{range .VisibleFlags}}{{.}}
   {{end}}
 EXAMPLES:
-  1. Stop OtterIO server represented by its alias 'store'.
+  1. Stop OpenStor server represented by its alias 'store'.
      {{Prompt}} {{.FullName}} store/
 `,
 }
@@ -89,7 +89,7 @@ func mainAdminServiceStop(ctx *cli.Command) error {
 	client, err := newAdminClient(aliasedURL)
 	fatalIf(err, "Unable to initialize admin connection.")
 
-	// Stop the specified OtterIO server
+	// Stop the specified OpenStor server
 	fatalIf(probe.NewError(client.ServiceStop(globalContext)), "Unable to stop the server.")
 
 	// Success..

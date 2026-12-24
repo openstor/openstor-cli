@@ -32,12 +32,12 @@ type TestSuite struct{ previousConfigDir string }
 var _ = Suite(&TestSuite{})
 
 func (s *TestSuite) SetUpSuite(c *C) {
-	s.previousConfigDir = mcCustomConfigDir
-	setMcConfigDir(c.MkDir())
+	s.previousConfigDir = openStorCLIConfigDir
+	setOpenStorCLIConfigDir(c.MkDir())
 }
 
 func (s *TestSuite) TearDownSuite(c *C) {
-	setMcConfigDir(s.previousConfigDir)
+	setOpenStorCLIConfigDir(s.previousConfigDir)
 }
 
 func (s *TestSuite) TestValidPERMS(c *C) {
@@ -61,24 +61,24 @@ func (s *TestSuite) TestInvalidPERMS(c *C) {
 }
 
 func (s *TestSuite) TestGetMcConfigDir(c *C) {
-	dir, err := getMcConfigDir()
+	dir, err := getOpenStorCLIConfigDir()
 	c.Assert(err, IsNil)
 	c.Assert(dir, Not(Equals), "")
-	c.Assert(mustGetMcConfigDir(), Equals, dir)
+	c.Assert(mustGetOpenStorCLIConfigDir(), Equals, dir)
 }
 
 func (s *TestSuite) TestGetMcConfigPath(c *C) {
-	dir, err := getMcConfigPath()
+	dir, err := getOpenStorCLIConfigPath()
 	c.Assert(err, IsNil)
 	switch runtime.GOOS {
 	case "linux", "freebsd", "darwin", "solaris":
-		c.Assert(dir, Equals, filepath.Join(mustGetMcConfigDir(), "config.json"))
+		c.Assert(dir, Equals, filepath.Join(mustGetOpenStorCLIConfigDir(), "config.json"))
 	case "windows":
-		c.Assert(dir, Equals, filepath.Join(mustGetMcConfigDir(), "config.json"))
+		c.Assert(dir, Equals, filepath.Join(mustGetOpenStorCLIConfigDir(), "config.json"))
 	default:
 		c.Fail()
 	}
-	c.Assert(mustGetMcConfigPath(), Equals, dir)
+	c.Assert(mustGetOpenStorCLIConfigPath(), Equals, dir)
 }
 
 func (s *TestSuite) TestIsvalidAliasName(c *C) {

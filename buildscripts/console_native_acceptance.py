@@ -50,7 +50,7 @@ def require_service_account_info(signed_request, admin, manager_access, manager_
     # The server encrypts successful info responses. Its explicit absence error
     # must match status, code, message and route; authorization failure is 403
     # even though this server can reuse the same code for that failure.
-    path = '/otterio/admin/v3/info-service-account'
+    path = '/openstor/admin/v3/info-service-account'
     status, payload, headers = signed_request(admin, 'GET', path, b'', manager_access,
                                              manager_secret, context, query=urllib.parse.urlencode({'accessKey': access_key}))
     if present:
@@ -63,7 +63,7 @@ def require_service_account_info(signed_request, admin, manager_access, manager_
         result = json.loads(payload)
     except (ValueError, UnicodeDecodeError):
         raise RuntimeError('native direct service-account info returned malformed not-found evidence') from None
-    if (not isinstance(result, dict) or result.get('Code') != 'XOtterioInvalidIAMCredentials' or
+    if (not isinstance(result, dict) or result.get('Code') != 'XOpenStorInvalidIAMCredentials' or
             result.get('Message') != 'The specified service account is not found (Specified service account does not exist)' or
             result.get('Resource') != path):
         raise RuntimeError('native direct service-account info did not identify the missing child')
@@ -119,7 +119,7 @@ def verify_native(args, root, cli, browser, stop, certificate, free_port, env,
                 cookies = list(request.jar)
                 assert len(cookies) == 1
                 cookie = cookies[0]
-                assert cookie.name == '__Host-oc_console_session' and cookie.secure and not cookie.domain_specified
+                assert cookie.name == '__Host-openstor_console_session' and cookie.secure and not cookie.domain_specified
                 assert cookie.path == '/' and cookie.has_nonstandard_attr('HttpOnly')
                 assert cookie.get_nonstandard_attr('SameSite') == 'Lax'
             assert not alice_session['readOnly'] and not bob_session['readOnly']

@@ -1,4 +1,4 @@
-"""Offline OC manifest and promotion policy regressions; no publication."""
+"""Offline OpenStor CLI manifest and promotion policy regressions; no publication."""
 import copy
 import importlib.util
 import json
@@ -18,8 +18,8 @@ OLDER = "RELEASE.2026-10-06T07-00-00Z"
 NEWER = "RELEASE.2026-10-08T07-00-00Z"
 SHA = "a" * 40
 DIGEST = "sha256:" + "b" * 64
-REPOSITORY = "soulteary/oc"
-SDK_PIN = json.loads((Path(__file__).resolve().parents[1] / 'docs' / 'compatibility.json').read_text())['otterioSDK']
+REPOSITORY = "openstor/openstor-cli"
+SDK_PIN = json.loads((Path(__file__).resolve().parents[1] / 'docs' / 'compatibility.json').read_text())['openstorSDK']
 
 
 def archive_manifest():
@@ -28,10 +28,10 @@ def archive_manifest():
         "release_tag": TAG,
         "source_commit": SHA,
         "go_toolchain": "1.27.1",
-        "otterio_sdk": SDK_PIN,
+        "openstor_sdk": SDK_PIN,
         "assets": [
-            {"name": "oc-" + TAG + "-linux-amd64.tar.gz", "target": "linux/amd64", "sha256": "c" * 64},
-            {"name": "oc-" + TAG + "-windows-arm64.zip", "target": "windows/arm64", "sha256": "d" * 64},
+            {"name": "openstor-cli-" + TAG + "-linux-amd64.tar.gz", "target": "linux/amd64", "sha256": "c" * 64},
+            {"name": "openstor-cli-" + TAG + "-windows-arm64.zip", "target": "windows/arm64", "sha256": "d" * 64},
         ],
     }
 
@@ -56,7 +56,7 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual({key: value for key, value in manifest.items() if key != "images"}, before)
         self.assertNotIn("tag", manifest)
         self.assertNotIn("source_sha", manifest)
-        self.assertEqual(manifest["images"], [{"repository": "ghcr.io/soulteary/oc", "digest": DIGEST}])
+        self.assertEqual(manifest["images"], [{"repository": "ghcr.io/openstor/openstor-cli", "digest": DIGEST}])
         # Image augmentation does not share mutable archive metadata with its input.
         manifest["assets"][0]["name"] = "changed"
         self.assertEqual(original, before)
@@ -64,10 +64,10 @@ class ManifestTests(unittest.TestCase):
     def test_dockerhub_uses_the_actual_configured_identity(self):
         for user in ("soulteary", "docker-owner"):
             with self.subTest(user=user):
-                manifest = self.build(repository="SoulTeary/OC", dockerhub_published="true", dockerhub_user=user)
+                manifest = self.build(dockerhub_published="true", dockerhub_user=user)
                 self.assertEqual(manifest["images"], [
-                    {"repository": "ghcr.io/soulteary/oc", "digest": DIGEST},
-                    {"repository": user + "/oc", "digest": DIGEST},
+                    {"repository": "ghcr.io/openstor/openstor-cli", "digest": DIGEST},
+                    {"repository": user + "/openstor-cli", "digest": DIGEST},
                 ])
 
     def test_unselected_dockerhub_is_omitted(self):
@@ -94,7 +94,7 @@ class ManifestTests(unittest.TestCase):
                 self.build(manifest=original)
 
     def test_archive_metadata_is_required(self):
-        for field, value in (("schema_version", True), ("go_toolchain", ""), ("otterio_sdk", None), ("assets", [])):
+        for field, value in (("schema_version", True), ("go_toolchain", ""), ("openstor_sdk", None), ("assets", [])):
             original = archive_manifest()
             original[field] = value
             with self.subTest(field=field), self.assertRaises(ValueError):
@@ -218,7 +218,7 @@ class PromotionTests(unittest.TestCase):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 self.plan()
         self.manifest["images"][0]["digest"] = DIGEST
-        for name in ("example.invalid/other/repo", "ghcr.io/***/oc", "", None):
+        for name in ("example.invalid/other/repo", "ghcr.io/***/openstor-cli", "", None):
             self.manifest["images"][0]["repository"] = name
             with self.subTest(name=name), self.assertRaisesRegex(ValueError, "unexpected"):
                 self.plan()
@@ -229,7 +229,7 @@ class PromotionTests(unittest.TestCase):
             self.plan()
 
     def test_dockerhub_requires_configured_identity_and_ghcr_remains_primary(self):
-        self.manifest["images"].append({"repository": "docker-owner/oc", "digest": DIGEST})
+        self.manifest["images"].append({"repository": "docker-owner/openstor-cli", "digest": DIGEST})
         with self.assertRaises(ValueError):
             self.plan()
         self.assertTrue(self.plan(dockerhub_user="docker-owner")["has_dockerhub"])

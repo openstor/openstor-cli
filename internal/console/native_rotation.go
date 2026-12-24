@@ -5,7 +5,7 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/soulteary/mc/internal/consoleapi"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
 )
 
 // Reserve the existing global write budget before changing credentials. Active

@@ -19,8 +19,8 @@ package cmd
 import (
 	"context"
 
-	json "github.com/soulteary/mc/pkg/colorjson"
-	"github.com/soulteary/mc/pkg/probe"
+	json "github.com/openstor/openstor-cli/pkg/colorjson"
+	"github.com/openstor/openstor-cli/pkg/probe"
 	"github.com/urfave/cli/v3"
 )
 
@@ -41,7 +41,7 @@ FLAGS:
   {{range .VisibleFlags}}{{.}}
   {{end}}
 EXAMPLES:
-  1. Export the current config from OtterIO server
+  1. Export the current config from OpenStor server
      {{Prompt}} {{.FullName}} store/ > config.txt
 `,
 }

@@ -1,10 +1,10 @@
 {
   "baseline": {
     "goVersion": "go1.27.1",
-    "otterioVersion": "v0.0.0-20261004215341-be8596f0d69d",
+    "openstorVersion": "v0.0.0-20261004215341-be8596f0d69d",
     "serverPatches": [
-      "otterio-core-compat.patch",
-      "otterio-runtime-compat.patch"
+      "openstor-core-compat.patch",
+      "openstor-runtime-compat.patch"
     ],
     "remoteCI": "not-run"
   },
@@ -159,7 +159,7 @@
     "ocVet": "passed",
     "ocLint": "0 issues",
     "releaseBoundaries": "passed",
-    "otterioHTTPRaceTests": "passed",
+    "openstorHTTPRaceTests": "passed",
     "darwinSupervisorRaceTestRepetitions": 3,
     "darwinSupervisorCases": [
       "repeated restart with stable public PID",

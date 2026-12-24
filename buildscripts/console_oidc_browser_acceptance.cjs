@@ -20,7 +20,7 @@ async function run(config) {
         if (url.origin === new URL(config.public).origin && url.pathname === '/api/oidc/callback') {
           // allHeaders is needed because regular headers may omit security headers.
           users[name].callbackRequest = request;
-          request.allHeaders().then(h => {diagnostics.callbackBinding = /(?:^|;\s*)__Host-oc_oidc_binding=/.test(h.cookie || ''); diagnostics.fetchSite=h['sec-fetch-site']; diagnostics.originPresent=Boolean(h.origin);});
+          request.allHeaders().then(h => {diagnostics.callbackBinding = /(?:^|;\s*)__Host-openstor_oidc_binding=/.test(h.cookie || ''); diagnostics.fetchSite=h['sec-fetch-site']; diagnostics.originPresent=Boolean(h.origin);});
         }
       });
       page.on('response', response => { const u=new URL(response.url()); if(u.origin===new URL(config.public).origin && u.pathname==='/api/oidc/callback') diagnostics.callbackStatus=response.status(); if(u.origin===new URL(config.public).origin && u.pathname==='/') diagnostics.rootStatus=response.status(); });
@@ -32,7 +32,7 @@ async function run(config) {
       stage = name + '_idp_form';
       await page.locator('#username').waitFor();
       const cookies = await context.cookies(config.public);
-      check(name+'_binding_cookie_flags', cookies.some(c => c.name === '__Host-oc_oidc_binding' && c.httpOnly && c.secure && c.sameSite === 'Lax' && c.path === '/'));
+      check(name+'_binding_cookie_flags', cookies.some(c => c.name === '__Host-openstor_oidc_binding' && c.httpOnly && c.secure && c.sameSite === 'Lax' && c.path === '/'));
       await page.locator('#username').fill(name);
       await page.locator('#password').fill(password);
       stage = name + '_callback';
@@ -42,7 +42,7 @@ async function run(config) {
       await page.locator('#logout').waitFor({state:'visible'});
       const request = users[name].callbackRequest;
       const headers = request && await request.allHeaders();
-      callbackBinding = Boolean(headers && /(?:^|;\s*)__Host-oc_oidc_binding=/.test(headers.cookie || ''));
+      callbackBinding = Boolean(headers && /(?:^|;\s*)__Host-openstor_oidc_binding=/.test(headers.cookie || ''));
       check(name+'_cross_site_top_level_callback_binding', callbackBinding && request.method() === 'GET' && request.isNavigationRequest());
       check(name+'_ui_session', await page.evaluate(async()=> (await fetch('/api/session')).status) === 200);
       users[name].started = Date.now();

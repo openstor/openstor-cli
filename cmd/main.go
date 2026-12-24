@@ -32,11 +32,11 @@ import (
 	"syscall"
 
 	"github.com/cheggaaa/pb"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor/pkg/console"
+	"github.com/openstor/openstor/pkg/trie"
+	"github.com/openstor/openstor/pkg/words"
 	"github.com/pkg/profile"
-	"github.com/soulteary/mc/pkg/probe"
-	"github.com/soulteary/otterio/pkg/console"
-	"github.com/soulteary/otterio/pkg/trie"
-	"github.com/soulteary/otterio/pkg/words"
 	"github.com/urfave/cli/v3"
 
 	completeinstall "github.com/posener/complete/cmd/install"
@@ -44,7 +44,7 @@ import (
 
 var (
 	// global flags for mc.
-	mcFlags = []cli.Flag{
+	cliFlags = []cli.Flag{
 		&cli.BoolFlag{
 			Name:  "autocompletion",
 			Usage: "install auto-completion for your shell",
@@ -53,7 +53,7 @@ var (
 )
 
 // Help template for mc
-var mcHelpTemplate = `NAME:
+var cliHelpTemplate = `NAME:
   {{.Name}} - {{.Usage}}
 
 USAGE:
@@ -86,15 +86,15 @@ func runMain(args []string) (exitCode int) {
 
 	if len(args) > 1 {
 		switch args[1] {
-		case "mc", "oc", filepath.Base(args[0]):
+		case "openstor-cli", filepath.Base(args[0]):
 			mainComplete()
 			return
 		}
 	}
 
 	// Enable profiling supported modes are [cpu, mem, block].
-	// ``MC_PROFILER`` supported options are [cpu, mem, block].
-	switch clientEnv("MC_PROFILER") {
+	// ``OPENSTOR_CLI_PROFILER`` supported options are [cpu, mem, block].
+	switch clientEnv("OPENSTOR_CLI_PROFILER") {
 	case "cpu":
 		defer profile.Start(profile.CPUProfile, profile.ProfilePath(mustGetProfileDir())).Stop()
 	case "mem":
@@ -115,8 +115,8 @@ func runMain(args []string) (exitCode int) {
 		globalTermWidth = w
 	}
 
-	// Set the mc app name.
-	appName := "oc"
+	// Set the CLI app name.
+	appName := "openstor-cli"
 	if runtime.GOOS == "windows" && strings.HasSuffix(strings.ToLower(appName), ".exe") {
 		// Trim ".exe" from Windows executable.
 		appName = appName[:strings.LastIndex(appName, ".")]
@@ -220,11 +220,11 @@ func commandNotFound(ctx *cli.Command, cmds []*cli.Command) {
 // Check for sane config environment early on and gracefully report.
 func checkConfig() {
 	// Refresh the config once.
-	loadMcConfig = loadMcConfigFactory()
+	loadOpenStorCLIConfig = loadOpenStorCLIConfigFactory()
 	// Ensures config file is sane.
-	config, err := loadMcConfig()
+	config, err := loadOpenStorCLIConfig()
 	// Verify if the path is accesible before validating the config
-	fatalIf(err.Trace(mustGetMcConfigPath()), "Unable to access configuration file.")
+	fatalIf(err.Trace(mustGetOpenStorCLIConfigPath()), "Unable to access configuration file.")
 
 	// Validate and print error messges
 	ok, errMsgs := validateConfigFile(config)
@@ -239,20 +239,6 @@ func checkConfig() {
 		}
 		console.Fatal(errorMsg.String())
 	}
-}
-
-func migrate() {
-	// Fix broken config files if any.
-	fixConfig()
-
-	// Migrate config files if any.
-	migrateConfig()
-
-	// Migrate session files if any.
-	migrateSession()
-
-	// Migrate shared urls if any.
-	migrateShare()
 }
 
 // Get os/arch/platform specific information.
@@ -277,15 +263,15 @@ func getSystemData() map[string]string {
 	}
 }
 
-// initMC - initialize 'mc'.
-func initMC() {
+// initOpenStorCLI - initialize 'mc'.
+func initOpenStorCLI() {
 	// Check if mc config exists.
-	if !isMcConfigExists() {
-		err := saveMcConfig(newMcConfig())
+	if !isOpenStorCLIConfigExists() {
+		err := saveOpenStorCLIConfig(newOpenStorCLIConfig())
 		fatalIf(err.Trace(), "Unable to save new mc config.")
 
 		if !globalQuiet && !globalJSON {
-			console.Infoln("Configuration written to `" + mustGetMcConfigPath() + "`. Please update your access credentials.")
+			console.Infoln("Configuration written to `" + mustGetOpenStorCLIConfigPath() + "`. Please update your access credentials.")
 		}
 	}
 
@@ -374,20 +360,17 @@ func installAutoCompletion() {
 func registerBefore(ctx *cli.Command) error {
 	if ctx.IsSet("config-dir") {
 		// Set the config directory.
-		setMcConfigDir(ctx.String("config-dir"))
+		setOpenStorCLIConfigDir(ctx.String("config-dir"))
 	} else if commandGlobalIsSet(ctx, "config-dir") {
 		// Set the config directory.
-		setMcConfigDir(commandGlobalString(ctx, "config-dir"))
+		setOpenStorCLIConfigDir(commandGlobalString(ctx, "config-dir"))
 	}
 
 	// Set global flags.
 	setGlobalsFromContext(ctx)
 
-	// Migrate any old version of config / state files to newer format.
-	migrate()
-
 	// Initialize default config files.
-	initMC()
+	initOpenStorCLI()
 
 	// Check if config can be read.
 	checkConfig()
@@ -424,7 +407,6 @@ var appCmds = []*cli.Command{
 	pipeCmd,
 	shareCmd,
 	findCmd,
-	sqlCmd,
 	statCmd,
 	mvCmd,
 	treeCmd,
@@ -443,9 +425,7 @@ var appCmds = []*cli.Command{
 	tagCmd,
 	replicateCmd,
 	adminCmd,
-	configCmd,
 	doctorCmd,
-	updateCmd,
 }
 
 func registerApp(name string) *cli.Command {
@@ -476,16 +456,16 @@ func registerApp(name string) *cli.Command {
 	}
 
 	app.HideHelpCommand = true
-	app.Usage = "OC client for cloud storage and filesystems."
+	app.Usage = "OpenStor CLI for S3-compatible object storage and administration."
 	app.Commands = appCmds
-	app.Authors = []any{"OtterIO contributors"}
+	app.Authors = []any{"OpenStor contributors"}
 	app.Version = ReleaseTag
-	app.Flags = append(append([]cli.Flag{}, mcFlags...), globalFlags...)
+	app.Flags = append(append([]cli.Flag{}, cliFlags...), globalFlags...)
 	app.Flags = append(app.Flags, &cli.BoolFlag{Name: "help", Aliases: []string{"h"}, Usage: "show help"},
 		&cli.BoolFlag{Name: "version", Aliases: []string{"v"}, Usage: "print the version"})
 	// Our sourced flag lifecycle preserves Bool semantics for --version=false.
 	app.HideVersion = true
-	app.CustomRootCommandHelpTemplate = mcHelpTemplate
+	app.CustomRootCommandHelpTemplate = cliHelpTemplate
 	app.OnUsageError = onUsageError
 	// Keep exit handling at Main so command defers and signal cleanup can finish.
 	app.ExitErrHandler = func(_ context.Context, _ *cli.Command, err error) {
@@ -505,5 +485,5 @@ func registerApp(name string) *cli.Command {
 
 // mustGetProfilePath must get location that the profile will be written to.
 func mustGetProfileDir() string {
-	return filepath.Join(mustGetMcConfigDir(), globalProfileDir)
+	return filepath.Join(mustGetOpenStorCLIConfigDir(), globalProfileDir)
 }

@@ -6,7 +6,7 @@ import (
 	"net/url"
 	"os"
 
-	"github.com/soulteary/mc/internal/clienttransport"
+	"github.com/openstor/openstor-cli/internal/clienttransport"
 )
 
 func validateAdminEndpoint(endpoint string) (*url.URL, error) {
@@ -35,8 +35,8 @@ func adminSetting(command, envName, alias, configured, fallback string) string {
 }
 
 func resolveAdminSettings(alias string, cfg *aliasConfigV10) (string, string) {
-	return adminSetting(globalAdminURL, "OC_ADMIN_URL", alias, cfg.AdminURL, cfg.URL),
-		adminSetting(globalAdminCA, "OC_ADMIN_CA", alias, cfg.AdminCAFile, "")
+	return adminSetting(globalAdminURL, "OPENSTOR_CLI_ADMIN_URL", alias, cfg.AdminURL, cfg.URL),
+		adminSetting(globalAdminCA, "OPENSTOR_CLI_ADMIN_CA", alias, cfg.AdminCAFile, "")
 }
 
 func loadAdminCAs(path string) (*x509.CertPool, string, error) {

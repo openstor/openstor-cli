@@ -510,7 +510,7 @@
       });
     } catch (error) {
       if (error.name === "AbortError") throw error;
-      throw new APIError(0, "NetworkError", "Unable to reach the local OC console. Check that OC is still running.");
+      throw new APIError(0, "NetworkError", "Unable to reach the local OpenStor CLI console. Check that OpenStor CLI is still running.");
     }
     if (response.status === 204) return null;
     let data;
@@ -530,7 +530,7 @@
     if (rotationInFlight) {
       consoleStopped = true;
       rotationInFlight = false;
-      message = "The secret rotation response was interrupted. Verify which secret works in your terminal, update the alias, and restart OC console. This request will not be repeated.";
+      message = "The secret rotation response was interrupted. Verify which secret works in your terminal, update the alias, and restart openstor-console. This request will not be repeated.";
     }
     const interrupted = [...tasks.values()].some(task => !task.expired && !terminalStates.has(task.job.status));
     state.epoch += 1;
@@ -597,7 +597,7 @@
 
   function expired(error) {
     if (error.status !== 401 && !(error.status === 403 && error.code === "invalid_csrf")) return false;
-    showLogin(oidcLogin ? "Your identity provider session has expired. Sign in again." : nativeLogin ? "Your session has expired or changed. Sign in again with your IAM credentials." : error.code === "invalid_csrf" ? "Your local session has changed. Enter the login code from your OC terminal to reconnect." : "Your session has expired. Enter the login code from your OC terminal to reconnect.");
+    showLogin(oidcLogin ? "Your identity provider session has expired. Sign in again." : nativeLogin ? "Your session has expired or changed. Sign in again with your IAM credentials." : error.code === "invalid_csrf" ? "Your local session has changed. Enter the login code from your OpenStor CLI terminal to reconnect." : "Your session has expired. Enter the login code from your OpenStor CLI terminal to reconnect.");
     focusLogin();
     return true;
   }
@@ -637,7 +637,7 @@
     elements["selection-header"].hidden = !canSelectObjects();
     elements["objects-body"].closest("table").classList.toggle("writable", canSelectObjects());
     updateFeatures();
-    setText("workspace-footnote", `${state.readOnly ? "Read-only browsing." : "Writes enabled by the local OC process."} Downloads use your browser’s download manager. Download errors open in a separate tab.`);
+    setText("workspace-footnote", `${state.readOnly ? "Read-only browsing." : "Writes enabled by the local OpenStor CLI process."} Downloads use your browser’s download manager. Download errors open in a separate tab.`);
   }
 
   function formatSize(size) {
@@ -930,7 +930,7 @@
       elements["objects-status"].classList.add("error");
       setText("objects-status", error.message);
       if (!append) {
-        showEmpty(error.status === 403 ? "Access restricted" : "Objects unavailable", error.status === 403 ? "You do not have permission to list this location. Try a permitted prefix." : "Check the local OC process and try again.", true);
+        showEmpty(error.status === 403 ? "Access restricted" : "Objects unavailable", error.status === 403 ? "You do not have permission to list this location. Try a permitted prefix." : "Check the local OpenStor CLI process and try again.", true);
       }
     } finally {
       finishRequest("objects", request);
@@ -975,7 +975,7 @@
       if (state.bucket) {
         loadObjects(false);
       } else {
-        showEmpty(error.status === 403 ? "Access restricted" : "Buckets unavailable", "Use Refresh to retry the bucket list. OC uses the identity configured for this alias.");
+        showEmpty(error.status === 403 ? "Access restricted" : "Buckets unavailable", "Use Refresh to retry the bucket list. OpenStor CLI uses the identity configured for this alias.");
       }
     } finally {
       if (currentRequest("buckets", request)) renderDirectory();
@@ -1156,7 +1156,7 @@
   function statusLabel(task) {
     if (task.expired) return "Task record expired · outcome unavailable";
     const labels = { waiting: "Waiting for file", planning: "Building deletion plan", ready: "Awaiting confirmation", running: "Running", succeeded: "Succeeded", failed: "Failed", partial: "Partially completed", canceled: "Canceled" };
-    if (task.xhr) return task.sendProgress === 100 ? "File sent · awaiting storage result" : "Sending file to OC";
+    if (task.xhr) return task.sendProgress === 100 ? "File sent · awaiting storage result" : "Sending file to OpenStor CLI";
     return labels[task.job.status] || "Unknown status";
   }
 
@@ -1215,7 +1215,7 @@
         progress.className = "task-progress";
         progress.max = 100;
         progress.value = task.sendProgress;
-        progress.setAttribute("aria-label", "File transfer from browser to OC; storage completion is shown separately");
+        progress.setAttribute("aria-label", "File transfer from browser to OpenStor CLI; storage completion is shown separately");
         card.append(progress);
       }
       const message = document.createElement("p");
@@ -1805,7 +1805,7 @@
       setText("self-account-summary", `${labels[account.kind]} · ${account.status === "unknown" ? "status unavailable" : account.status}`);
       setText("self-account-status", "");
       elements["self-secret-form"].hidden = !canRotateSecret();
-      const message = state.readOnly ? "This local console is read-only. Secret rotation is disabled." : account.kind === "unknown" || account.status === "unknown" ? "This server does not provide safe current-identity discovery. Secret rotation is unavailable; bucket browsing remains independent." : account.kind !== "iam" ? "This identity cannot rotate its secret here. Manage root, temporary, service, and directory credentials through their respective owner or identity provider." : !canRotateSecret() ? "The storage server does not permit secret rotation for this identity." : nativeLogin ? "Changing your secret ends all your sessions on this console. Other users remain signed in." : "Secret rotation changes only this IAM user's secret and preserves its account status. OC does not write the new secret to your alias file.";
+      const message = state.readOnly ? "This local console is read-only. Secret rotation is disabled." : account.kind === "unknown" || account.status === "unknown" ? "This server does not provide safe current-identity discovery. Secret rotation is unavailable; bucket browsing remains independent." : account.kind !== "iam" ? "This identity cannot rotate its secret here. Manage root, temporary, service, and directory credentials through their respective owner or identity provider." : !canRotateSecret() ? "The storage server does not permit secret rotation for this identity." : nativeLogin ? "Changing your secret ends all your sessions on this console. Other users remain signed in." : "Secret rotation changes only this IAM user's secret and preserves its account status. OpenStor CLI does not write the new secret to your alias file.";
       setText("self-secret-help", message);
     } catch (error) {
       if (!currentRequest("self-account", request) || error.name === "AbortError") return;
@@ -1830,7 +1830,7 @@
     }
     consoleStopped = true;
     rotationInFlight = false;
-    showLogin(confirmed ? "The storage server confirmed secret rotation. All local sessions have ended. Update this alias's secret in your terminal and restart OC console." : "The secret rotation outcome is unknown. This console has stopped using the old identity. Verify which secret works in your terminal, update the alias, and restart OC console. Do not repeat this request automatically.");
+    showLogin(confirmed ? "The storage server confirmed secret rotation. All local sessions have ended. Update this alias's secret in your terminal and restart openstor-console." : "The secret rotation outcome is unknown. This console has stopped using the old identity. Verify which secret works in your terminal, update the alias, and restart openstor-console. Do not repeat this request automatically.");
     setText("session-mode", "● Restart required");
     updateBusy();
   }
@@ -1986,7 +1986,7 @@
     elements["bucket-confirm-field"].hidden = !remove;
     elements["bucket-action-confirm"].required = remove;
     setText("bucket-action-title", remove ? "Delete empty bucket" : "Create bucket");
-    setText("bucket-action-help", remove ? "Enter an exact known bucket name, even if listing buckets is not allowed. Only an empty bucket can be deleted. Objects, historical versions, and delete markers must be removed separately. OC never empties the bucket automatically." : "A new bucket starts private. Use 3–63 lowercase letters, digits, dots, or hyphens; begin and end with a letter or digit.");
+    setText("bucket-action-help", remove ? "Enter an exact known bucket name, even if listing buckets is not allowed. Only an empty bucket can be deleted. Objects, historical versions, and delete markers must be removed separately. OpenStor CLI never empties the bucket automatically." : "A new bucket starts private. Use 3–63 lowercase letters, digits, dots, or hyphens; begin and end with a letter or digit.");
     setText("bucket-action-status", "");
     setText("submit-bucket-action", remove ? "Delete this empty bucket" : "Create private bucket");
     elements["submit-bucket-action"].className = `button ${remove ? "danger" : "primary"}`;
@@ -2572,7 +2572,7 @@
       if (nativeLogin && result?.restartRequired) throw new APIError(0, "UnknownIAMOutcome", "The creation was not safely confirmed.");
       if (result?.restartRequired) {
         consoleStopped = true;
-        showLogin("The current credentials changed. Update the alias in your terminal and restart OC console before continuing.");
+        showLogin("The current credentials changed. Update the alias in your terminal and restart openstor-console before continuing.");
         showStoppedCredential(result.credentials);
         return;
       }
@@ -2612,7 +2612,7 @@
           return;
         }
         consoleStopped = true;
-        showLogin("The credential change outcome is unconfirmed. Verify which secret works, update the alias, and restart OC console. This action will not be repeated.");
+        showLogin("The credential change outcome is unconfirmed. Verify which secret works, update the alias, and restart openstor-console. This action will not be repeated.");
         return;
       }
       if (!expired(error)) {
@@ -2827,7 +2827,7 @@
     try {
       await api("/api/logout", { method: "POST", headers: { "X-CSRF-Token": state.csrfToken } }, request);
       if (!currentRequest("logout", request)) return;
-      showLogin(oidcLogin ? "You are logged out. Sign in through your identity provider to reconnect." : nativeLogin ? "You are logged out. Sign in again with your IAM credentials." : "You are logged out. Use the code from your OC terminal to reconnect.");
+      showLogin(oidcLogin ? "You are logged out. Sign in through your identity provider to reconnect." : nativeLogin ? "You are logged out. Sign in again with your IAM credentials." : "You are logged out. Use the code from your OpenStor CLI terminal to reconnect.");
       focusLogin();
     } catch (error) {
       if (!currentRequest("logout", request) || error.name === "AbortError") return;
@@ -2964,7 +2964,7 @@
   elements["preview-zoom-in"].addEventListener("click", () => zoomPreview(previewZoom + .25));
   elements["preview-zoom-out"].addEventListener("click", () => zoomPreview(previewZoom - .25));
   elements["preview-zoom-reset"].addEventListener("click", () => zoomPreview(1));
-  window.addEventListener("oc-language-change", event => { if (state.authenticated) { renderOverview(); renderEntries(); renderLocation(); savePreference({ action: "language", language: event.detail }); } });
+  window.addEventListener("openstor-language-change", event => { if (state.authenticated) { renderOverview(); renderEntries(); renderLocation(); savePreference({ action: "language", language: event.detail }); } });
   elements["nav-diagnostics"].addEventListener("click", () => { showPage("diagnostics"); loadDiagnostics(); });
   elements["diagnostics-refresh"].addEventListener("click", loadDiagnostics);
   elements["nav-favorites"].addEventListener("click", () => showPage("favorites"));

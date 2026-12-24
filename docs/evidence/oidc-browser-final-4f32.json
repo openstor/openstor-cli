@@ -20,7 +20,7 @@
     "Bob saved pre-expiry cookie is rejected after fixed TTL despite successful refresh",
     "Console protected log contains no fixture password, root credential or client secret"
   ],
-  "scope": "isolated HTTPS Keycloak + real OtterIO STS",
+  "scope": "isolated HTTPS Keycloak + real OpenStor STS",
   "harnessSha256": "1185de90e85dd607bce6d02d864e16f4689b8e5da159072bf9e70981c4a0e8b9",
   "programs": {
     "server": {
@@ -95,7 +95,7 @@
     ]
   },
   "storageContainer": {
-    "baseImage": "ghcr.io/soulteary/otterio:RELEASE.2026-10-09T15-22-07Z@sha256:7ddf211748d11bb8f6af23576f19eaf5b2675f70f647e38ed9fdd14912824ba8",
+    "baseImage": "ghcr.io/openstor/openstor:RELEASE.2026-10-09T15-22-07Z@sha256:7ddf211748d11bb8f6af23576f19eaf5b2675f70f647e38ed9fdd14912824ba8",
     "runtimeProgram": {
       "sha256": "b3fbe699a7ddf4112d99ae5762393aec1bd73a1b13ea77b40802d5864f70014a",
       "declaredSource": "ff6e66f3fbd7e57198ef5df016fdd79e5545fc7b",
@@ -103,7 +103,7 @@
       "binaryVCSModified": false,
       "platform": "linux/arm64"
     },
-    "clockTopology": "Keycloak and OtterIO share Docker VM clock and temporary network namespace"
+    "clockTopology": "Keycloak and OpenStor share Docker VM clock and temporary network namespace"
   },
   "initialTokenClock": {
     "alice": {

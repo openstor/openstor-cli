@@ -91,7 +91,7 @@ type IAMActionRequest struct {
 	ConfirmTarget string   `json:"confirmTarget"`
 }
 
-// IAMCredentials is returned only once, when OC generated a new credential.
+// IAMCredentials is returned only once, when OpenStor Console generated a new credential.
 // Existing and caller-supplied secrets must never appear in a response.
 type IAMCredentials struct {
 	AccessKey string `json:"accessKey"`

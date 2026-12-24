@@ -28,7 +28,6 @@ func TestRenameRequiresSeparatePerRequestCapabilities(t *testing.T) {
 		{name: "duplicate-copy", copy: []string{"v1", "v1"}, del: []string{"v1"}},
 		{name: "duplicate-delete", copy: []string{"v1"}, del: []string{"v1", "v1"}},
 		{name: "location-cannot-grant-capability", location: true},
-		{name: "signature-v2", api: "s3v2", copy: []string{"v1"}, del: []string{"v1"}},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			var writes atomic.Int32
@@ -45,7 +44,7 @@ func TestRenameRequiresSeparatePerRequestCapabilities(t *testing.T) {
 					w.WriteHeader(http.StatusInternalServerError)
 					return
 				}
-				w.Header().Set("X-Otterio-Conditional-Writes", "v1")
+				w.Header().Set("X-OpenStor-Conditional-Writes", "v1")
 				w.Header()[http.CanonicalHeaderKey(conditionalCopyHeader)] = test.copy
 				w.Header()[http.CanonicalHeaderKey(conditionalDeleteHeader)] = test.del
 				if r.URL.Path == "/bucket/new" {

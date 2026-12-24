@@ -21,7 +21,7 @@ import (
 	"sort"
 
 	"github.com/fatih/color"
-	"github.com/soulteary/otterio/pkg/console"
+	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -30,7 +30,7 @@ var aliasListCmd = &cli.Command{
 	Aliases: []string{"ls"},
 	Usage:   "list aliases in configuration file",
 	Action: commandAction(func(ctx *cli.Command) error {
-		return mainAliasList(ctx, false)
+		return mainAliasList(ctx)
 	}),
 	Before:          commandBefore(setGlobalsFromContext),
 	Flags:           globalFlags,
@@ -64,7 +64,7 @@ func checkAliasListSyntax(ctx *cli.Command) {
 	}
 }
 
-func mainAliasList(ctx *cli.Command, deprecated bool) error {
+func mainAliasList(ctx *cli.Command) error {
 	checkAliasListSyntax(ctx)
 
 	// Additional command specific theme customization.
@@ -77,7 +77,7 @@ func mainAliasList(ctx *cli.Command, deprecated bool) error {
 
 	alias := cleanAlias(ctx.Args().Get(0))
 
-	aliasesMsgs := listAliases(alias, deprecated) // List all configured hosts.
+	aliasesMsgs := listAliases(alias) // List all configured hosts.
 	for i := range aliasesMsgs {
 		aliasesMsgs[i].op = "list"
 	}
@@ -115,9 +115,9 @@ func (d byAlias) Swap(i, j int)      { d[i], d[j] = d[j], d[i] }
 func (d byAlias) Less(i, j int) bool { return d[i].Alias < d[j].Alias }
 
 // listAliases - list one or all aliases
-func listAliases(alias string, deprecated bool) (aliases []aliasMessage) {
-	conf, err := loadMcConfig()
-	fatalIf(err.Trace(globalMCConfigVersion), "Unable to load config version `"+globalMCConfigVersion+"`.")
+func listAliases(alias string) (aliases []aliasMessage) {
+	conf, err := loadOpenStorCLIConfig()
+	fatalIf(err.Trace(globalOpenStorCLIConfigVersion), "Unable to load config version `"+globalOpenStorCLIConfigVersion+"`.")
 
 	// If specific alias is requested, look for it and print.
 	if alias != "" {
@@ -131,12 +131,7 @@ func listAliases(alias string, deprecated bool) (aliases []aliasMessage) {
 				AccessKey:   v.AccessKey,
 				SecretKey:   v.SecretKey,
 				API:         v.API,
-			}
-
-			if deprecated {
-				aliasMsg.Lookup = v.Path
-			} else {
-				aliasMsg.Path = v.Path
+				Path:        v.Path,
 			}
 
 			return []aliasMessage{aliasMsg}
@@ -154,12 +149,7 @@ func listAliases(alias string, deprecated bool) (aliases []aliasMessage) {
 			AccessKey:   v.AccessKey,
 			SecretKey:   v.SecretKey,
 			API:         v.API,
-		}
-
-		if deprecated {
-			aliasMsg.Lookup = v.Path
-		} else {
-			aliasMsg.Path = v.Path
+			Path:        v.Path,
 		}
 
 		aliases = append(aliases, aliasMsg)

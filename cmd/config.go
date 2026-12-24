@@ -25,52 +25,55 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/soulteary/mc/pkg/probe"
+	"github.com/openstor/openstor-cli/pkg/probe"
 
 	"github.com/mitchellh/go-homedir"
 )
 
-// mcCustomConfigDir contains the whole path to config dir. Only access via get/set functions.
-var mcCustomConfigDir string
+// openStorCLIConfigDir contains the whole path to the CLI config dir.
+var openStorCLIConfigDir string
 
-// setMcConfigDir - set a custom OC client config folder.
-func setMcConfigDir(configDir string) {
-	mcCustomConfigDir = configDir
+// setOpenStorCLIConfigDir - set a custom OpenStor CLI config folder.
+func setOpenStorCLIConfigDir(configDir string) {
+	openStorCLIConfigDir = configDir
 }
 
-// getMcConfigDir - construct OC client config folder.
-func getMcConfigDir() (string, *probe.Error) {
-	if mcCustomConfigDir != "" {
-		return mcCustomConfigDir, nil
+// getOpenStorCLIConfigDir - construct OpenStor CLI config folder.
+func getOpenStorCLIConfigDir() (string, *probe.Error) {
+	if openStorCLIConfigDir != "" {
+		return openStorCLIConfigDir, nil
+	}
+	if dir := os.Getenv("OPENSTOR_CLI_CONFIG_DIR"); dir != "" {
+		return dir, nil
 	}
 	homeDir, e := homedir.Dir()
 	if e != nil {
 		return "", probe.NewError(e)
 	}
-	configDir := filepath.Join(homeDir, defaultMCConfigDir())
+	configDir := filepath.Join(homeDir, defaultOpenStorCLIConfigDir())
 	return configDir, nil
 }
 
-// Return default default mc config directory.
-// Generally you want to use getMcConfigDir which returns custom overrides.
-func defaultMCConfigDir() string {
+// Return the default OpenStor CLI config directory.
+// Generally you want to use getOpenStorCLIConfigDir which returns custom overrides.
+func defaultOpenStorCLIConfigDir() string {
 	if runtime.GOOS == "windows" {
-		return "oc\\"
+		return "openstor-cli"
 	}
-	return ".oc/"
+	return ".openstor-cli"
 }
 
-// mustGetMcConfigDir - construct OC client config folder or fail
-func mustGetMcConfigDir() (configDir string) {
-	configDir, err := getMcConfigDir()
-	fatalIf(err.Trace(), "Unable to get mcConfigDir.")
+// mustGetOpenStorCLIConfigDir - construct OpenStor CLI config folder or fail
+func mustGetOpenStorCLIConfigDir() (configDir string) {
+	configDir, err := getOpenStorCLIConfigDir()
+	fatalIf(err.Trace(), "Unable to get OpenStor CLI config directory.")
 
 	return configDir
 }
 
-// createMcConfigDir - create OC client config folder
-func createMcConfigDir() *probe.Error {
-	p, err := getMcConfigDir()
+// createOpenStorCLIConfigDir - create OpenStor CLI config folder
+func createOpenStorCLIConfigDir() *probe.Error {
+	p, err := getOpenStorCLIConfigDir()
 	if err != nil {
 		return err.Trace()
 	}
@@ -80,71 +83,71 @@ func createMcConfigDir() *probe.Error {
 	return nil
 }
 
-// getMcConfigPath - construct OC client configuration path
-func getMcConfigPath() (string, *probe.Error) {
-	if mcCustomConfigDir != "" {
-		return filepath.Join(mcCustomConfigDir, globalMCConfigFile), nil
+// getOpenStorCLIConfigPath - construct OpenStor CLI configuration path
+func getOpenStorCLIConfigPath() (string, *probe.Error) {
+	if openStorCLIConfigDir != "" {
+		return filepath.Join(openStorCLIConfigDir, globalOpenStorCLIConfigFile), nil
 	}
-	dir, err := getMcConfigDir()
+	dir, err := getOpenStorCLIConfigDir()
 	if err != nil {
 		return "", err.Trace()
 	}
-	return filepath.Join(dir, globalMCConfigFile), nil
+	return filepath.Join(dir, globalOpenStorCLIConfigFile), nil
 }
 
-// mustGetMcConfigPath - similar to getMcConfigPath, ignores errors
-func mustGetMcConfigPath() string {
-	path, err := getMcConfigPath()
-	fatalIf(err.Trace(), "Unable to get mcConfigPath.")
+// mustGetOpenStorCLIConfigPath - similar to getOpenStorCLIConfigPath, ignores errors
+func mustGetOpenStorCLIConfigPath() string {
+	path, err := getOpenStorCLIConfigPath()
+	fatalIf(err.Trace(), "Unable to get OpenStor CLI config path.")
 
 	return path
 }
 
-// newMcConfig - initializes a new version '10' config.
-func newMcConfig() *configV10 {
+// newOpenStorCLIConfig - initializes a new version '10' config.
+func newOpenStorCLIConfig() *configV10 {
 	cfg := newConfigV10()
 	cfg.loadDefaults()
 	return cfg
 }
 
-// loadMcConfigCached - returns loadMcConfig with a closure for config cache.
-func loadMcConfigFactory() func() (*configV10, *probe.Error) {
+// loadMcConfigCached - returns loadOpenStorCLIConfig with a closure for config cache.
+func loadOpenStorCLIConfigFactory() func() (*configV10, *probe.Error) {
 	// Load once and cache in a closure.
 	cfgCache, err := loadConfigV10()
 
-	// loadMcConfig - reads configuration file and returns config.
+	// loadOpenStorCLIConfig - reads configuration file and returns config.
 	return func() (*configV10, *probe.Error) {
 		return cfgCache, err
 	}
 }
 
-// loadMcConfig - returns configuration, initialized later.
-var loadMcConfig func() (*configV10, *probe.Error)
+// loadOpenStorCLIConfig - returns configuration, initialized later.
+var loadOpenStorCLIConfig func() (*configV10, *probe.Error)
 
-// saveMcConfig - saves configuration file and returns error if any.
-func saveMcConfig(config *configV10) *probe.Error {
+// saveOpenStorCLIConfig - saves configuration file and returns error if any.
+func saveOpenStorCLIConfig(config *configV10) *probe.Error {
 	if config == nil {
 		return errInvalidArgument().Trace()
 	}
 
-	err := createMcConfigDir()
+	err := createOpenStorCLIConfigDir()
 	if err != nil {
-		return err.Trace(mustGetMcConfigDir())
+		return err.Trace(mustGetOpenStorCLIConfigDir())
 	}
 
 	// Save the config.
 	if err := saveConfigV10(config); err != nil {
-		return err.Trace(mustGetMcConfigPath())
+		return err.Trace(mustGetOpenStorCLIConfigPath())
 	}
 
 	// Refresh the config cache.
-	loadMcConfig = loadMcConfigFactory()
+	loadOpenStorCLIConfig = loadOpenStorCLIConfigFactory()
 	return nil
 }
 
-// isMcConfigExists returns err if config doesn't exist.
-func isMcConfigExists() bool {
-	configFile, err := getMcConfigPath()
+// isOpenStorCLIConfigExists returns err if config doesn't exist.
+func isOpenStorCLIConfigExists() bool {
+	configFile, err := getOpenStorCLIConfigPath()
 	if err != nil {
 		return false
 	}
@@ -155,7 +158,7 @@ func isMcConfigExists() bool {
 }
 
 // cleanAlias removes any forbidden trailing slashes or backslashes
-// before any validation to avoid annoying mc complaints.
+// before validation.
 func cleanAlias(s string) string {
 	s = strings.TrimSuffix(s, "/")
 	s = strings.TrimSuffix(s, "\\")
@@ -169,14 +172,14 @@ func isValidAlias(alias string) bool {
 
 // getAliasConfig retrieves host specific configuration such as access keys, signature type.
 func getAliasConfig(alias string) (*aliasConfigV10, *probe.Error) {
-	mcCfg, err := loadMcConfig()
+	cliCfg, err := loadOpenStorCLIConfig()
 	if err != nil {
 		return nil, err.Trace(alias)
 	}
 
 	// if host is exact return quickly.
-	if _, ok := mcCfg.Aliases[alias]; ok {
-		hostCfg := mcCfg.Aliases[alias]
+	if _, ok := cliCfg.Aliases[alias]; ok {
+		hostCfg := cliCfg.Aliases[alias]
 		return &hostCfg, nil
 	}
 
@@ -190,13 +193,7 @@ func mustGetHostConfig(alias string) *aliasConfigV10 {
 	// If alias is not found,
 	// look for it in the environment variable.
 	if aliasCfg == nil {
-		if envConfig, ok := lookupClientEnv(mcEnvHostPrefix + alias); ok {
-			aliasCfg, _ = expandAliasFromEnv(envConfig)
-		}
-	}
-	if aliasCfg == nil {
-		if envConfig, ok := lookupClientEnv(mcEnvHostsDeprecatedPrefix + alias); ok {
-			errorIf(errInvalidArgument().Trace(mcEnvHostsDeprecatedPrefix+alias), "`MC_HOSTS_<alias>` environment variable is deprecated. Please use `MC_HOST_<alias>` instead for the same functionality.")
+		if envConfig, ok := os.LookupEnv(openStorCLIHostEnvPrefix + alias); ok {
 			aliasCfg, _ = expandAliasFromEnv(envConfig)
 		}
 	}
@@ -255,10 +252,7 @@ func parseEnvURLStr(envURL string) (*url.URL, string, string, string, *probe.Err
 	return u, accessKey, secretKey, sessionToken, nil
 }
 
-const (
-	mcEnvHostPrefix            = "MC_HOST_"
-	mcEnvHostsDeprecatedPrefix = "MC_HOSTS_"
-)
+const openStorCLIHostEnvPrefix = "OPENSTOR_CLI_HOST_"
 
 func expandAliasFromEnv(envURL string) (*aliasConfigV10, *probe.Error) {
 	u, accessKey, secretKey, sessionToken, err := parseEnvURLStr(envURL)
@@ -283,20 +277,15 @@ func expandAlias(aliasedURL string) (alias string, urlStr string, aliasCfg *alia
 	var envConfig string
 	var ok bool
 
-	if envConfig, ok = lookupClientEnv(mcEnvHostPrefix + alias); !ok {
-		envConfig, ok = lookupClientEnv(mcEnvHostsDeprecatedPrefix + alias)
-		if ok {
-			errorIf(errInvalidArgument().Trace(mcEnvHostsDeprecatedPrefix+alias), "`MC_HOSTS_<alias>` environment variable is deprecated. Please use `MC_HOST_<alias>` instead for the same functionality.")
-		}
-	}
+	envConfig, ok = os.LookupEnv(openStorCLIHostEnvPrefix + alias)
 
 	if ok {
 		aliasCfg, err = expandAliasFromEnv(envConfig)
 		if err != nil {
 			return "", "", nil, err.Trace(aliasedURL)
 		}
-		// MC_HOST overrides S3 credentials/address, while explicitly configured
-		// management settings remain available unless OC_ADMIN_* overrides them.
+		// OPENSTOR_CLI_HOST overrides S3 credentials/address, while explicitly configured
+		// management settings remain available unless OPENSTOR_CLI_ADMIN_* overrides them.
 		if stored, storedErr := getAliasConfig(alias); storedErr == nil {
 			aliasCfg.AdminURL = stored.AdminURL
 			aliasCfg.AdminCAFile = stored.AdminCAFile

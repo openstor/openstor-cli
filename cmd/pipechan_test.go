@@ -21,7 +21,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/soulteary/mc/internal/notify"
+	"github.com/openstor/openstor-cli/internal/notify"
 )
 
 func testPipeChan(inputCh, outputCh chan notify.EventInfo, totalMsgs int) error {

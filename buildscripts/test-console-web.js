@@ -295,14 +295,14 @@ test("saved favorites and recent visits restore independently of bucket listing"
   const saved = h.calls.find(call => call.url === "/api/preferences" && call.method === "PUT");
   assert.deepEqual(JSON.parse(saved.body),{action:"favorite-remove",bucket:"private",key:"exact/中文 +%.jpg"});
   assert.equal(saved.headers["X-CSRF-Token"],"csrf-only");
-  await h.windowEvent("oc-language-change",{detail:"en"});
+  await h.windowEvent("openstor-language-change",{detail:"en"});
   assert.ok(h.calls.some(call => call.method === "PUT" && JSON.parse(call.body).action === "language"));
 });
 
 test("preference failures report that saving could not be confirmed", async () => {
  const h=createHarness();await h.ready();
  h.route("PUT","/api/preferences",()=>response({message:"Disk full"},500));
- await h.windowEvent("oc-language-change",{detail:"en"});
+ await h.windowEvent("openstor-language-change",{detail:"en"});
  assert.match(h.element("preferences-status").textContent,/confirm preferences/);
 });
 
@@ -1844,7 +1844,7 @@ test("native secret rotation ends own browser session and permits fresh login wi
   await h.fire("self-secret-form","submit");
   assert.equal(h.element("new-secret").value,"");assert.equal(h.element("workspace").hidden,true);
   assert.equal(h.element("login-submit").disabled,false);
-  assert.ok(!h.element("login-status").textContent.includes("restart OC"));
+  assert.ok(!h.element("login-status").textContent.includes("restart openstor-console"));
   h.element("login-access-key").value="alice";h.element("login-secret").value="changed-secret";
   await h.fire("login-form","submit");assert.equal(h.calls.filter(c=>c.url==="/api/login").length,1);
  }

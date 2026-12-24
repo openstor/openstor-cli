@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/soulteary/mc/internal/console"
-	"github.com/soulteary/mc/internal/storageclient"
+	"github.com/openstor/openstor-cli/internal/console"
+	"github.com/openstor/openstor-cli/internal/storageclient"
 )
 
 func TestNativeConfigurationRejectsStartupCredentialsAndInsecureEndpoints(t *testing.T) {
@@ -49,10 +49,10 @@ func TestNativeAuthenticatorUsesSubmittedCredentialsAndStableTargetIdentity(t *t
 	calls := 0
 	upstream := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		calls++
-		if r.Method != "GET" || r.URL.Path != "/otterio/admin/v3/self-credentials" || !strings.Contains(r.Header.Get("Authorization"), "Credential=alice/") || r.Header.Get("X-Amz-Security-Token") != "" {
+		if r.Method != "GET" || r.URL.Path != "/openstor/admin/v3/self-credentials" || !strings.Contains(r.Header.Get("Authorization"), "Credential=alice/") || r.Header.Get("X-Amz-Security-Token") != "" {
 			t.Error("native login inherited startup credentials or listed buckets")
 		}
-		w.Header().Set("X-Otterio-Self-Credentials", "v1")
+		w.Header().Set("X-OpenStor-Self-Credentials", "v1")
 		fmt.Fprint(w, `{"kind":"iam","status":"enabled"}`)
 	}))
 	defer upstream.Close()

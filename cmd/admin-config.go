@@ -30,7 +30,7 @@ var adminConfigSubcommands = []*cli.Command{
 
 var adminConfigCmd = &cli.Command{
 	Name:            "config",
-	Usage:           "manage OtterIO server configuration",
+	Usage:           "manage OpenStor server configuration",
 	Action:          commandAction(mainAdminConfig),
 	Before:          commandBefore(setGlobalsFromContext),
 	Flags:           globalFlags,

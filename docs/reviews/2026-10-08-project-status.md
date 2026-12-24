@@ -2,7 +2,7 @@
 
 [项目入口](../../README_zh_CN.md) · [文档目录](../zh_CN/README.md) · [兼容基线](../compatibility.json)
 
-本记录以 `main` 提交 [`58d3bd81b7eee69d39f14bcb7fb0177aa72ced32`](https://github.com/soulteary/oc/commit/58d3bd81b7eee69d39f14bcb7fb0177aa72ced32) 为源码基线，日期使用 Asia/Shanghai。源码、已发布附件、工作流和已有验收报告分别核对；历史报告只证明其中记录的二进制与场景。初次核查仅修改文档，后续已纳入下述 CLI 合同检查修复；没有修改运行时代码、发布版本或重跑完整服务端矩阵。
+本记录以 `main` 提交 [`58d3bd81b7eee69d39f14bcb7fb0177aa72ced32`](https://github.com/openstor/openstor-cli/commit/58d3bd81b7eee69d39f14bcb7fb0177aa72ced32) 为源码基线，日期使用 Asia/Shanghai。源码、已发布附件、工作流和已有验收报告分别核对；历史报告只证明其中记录的二进制与场景。初次核查仅修改文档，后续已纳入下述 CLI 合同检查修复；没有修改运行时代码、发布版本或重跑完整服务端矩阵。
 
 ## 1. 当前结论
 
@@ -14,17 +14,17 @@ OC 已有独立 CLI 发布、明确的 mc 配置迁移路径和较完整的日�
 
 ## 2. 发布、依赖与产品边界
 
-截至本次核查，最新发布为 [`RELEASE.2026-10-07T17-07-26Z`](https://github.com/soulteary/oc/releases/tag/RELEASE.2026-10-07T17-07-26Z)，附件清单记录源码 `eeb95dbeeca8d80ae3e86e133228615ba84e02ce`、Go 1.27.1、11 个 CLI 平台归档，以及 `ghcr.io/soulteary/oc` 镜像摘要 `sha256:492f6dfbaacb67b3cf091d1c9c3f785c51ae457069923fad2ce0b3e7970adc45`。这里核验的是发布清单，没有重新拉取镜像运行，也没有把历史版本的依赖清单改成当前 main 的依赖。
+截至本次核查，最新发布为 [`RELEASE.2026-10-07T17-07-26Z`](https://github.com/openstor/openstor-cli/releases/tag/RELEASE.2026-10-07T17-07-26Z)，附件清单记录源码 `eeb95dbeeca8d80ae3e86e133228615ba84e02ce`、Go 1.27.1、11 个 CLI 平台归档，以及 `ghcr.io/openstor/openstor-cli` 镜像摘要 `sha256:492f6dfbaacb67b3cf091d1c9c3f785c51ae457069923fad2ce0b3e7970adc45`。这里核验的是发布清单，没有重新拉取镜像运行，也没有把历史版本的依赖清单改成当前 main 的依赖。
 
 当前 main 的 [go.mod](../../go.mod) 与[兼容清单](../compatibility.json)记录：
 
-- Go module 仍为 `github.com/soulteary/mc`，仓库与程序名为 OC；历史 module 名称不是安装渠道。
+- Go module 仍为 `github.com/openstor/openstor-cli`，仓库与程序名为 OC；历史 module 名称不是安装渠道。
 - 工具链为 Go 1.27.1，CLI 框架为 `urfave/cli/v3 v3.14.0`。
-- S3 客户端为独立的 `github.com/soulteary/otterio-sdk/v7 v7.3.1`。
-- 服务端/管理包为 `github.com/soulteary/otterio v0.0.0-20261008035209-6f6d0835ddff`。
+- S3 客户端为独立的 `github.com/openstor/openstor-sdk/v8 v7.3.1`。
+- 服务端/管理包为 `github.com/openstor/openstor v0.0.0-20261008035209-6f6d0835ddff`。
 - kits 分别固定 `crc64nvme v1.1.2` 和 `md5-simd v1.1.3`。
 
-核心 CLI 测试实例使用固定 OtterIO 源码，不再需要旧兼容补丁。`requiredServerPatches=[]` 描述这一核心基线。当前 [`console-server-p3.patch`](../../buildscripts/console-server-p3.patch) 则是另一条可选实例：它加入尚未进入依赖 pin 的桶配置、自身凭据和生命周期协议，不是已发布服务端版本，也不是默认客户端构建的一部分。
+核心 CLI 测试实例使用固定 OpenStor 源码，不再需要旧兼容补丁。`requiredServerPatches=[]` 描述这一核心基线。当前 [`console-server-p3.patch`](../../buildscripts/console-server-p3.patch) 则是另一条可选实例：它加入尚未进入依赖 pin 的桶配置、自身凭据和生命周期协议，不是已发布服务端版本，也不是默认客户端构建的一部分。
 
 ## 3. 实现结构与维护情况
 
@@ -32,7 +32,7 @@ OC 已有独立 CLI 发布、明确的 mc 配置迁移路径和较完整的日�
 
 新控制台已分出明确边界：
 
-- [`cmd/oc-console`](../../cmd/oc-console/main.go)负责配置、回环监听和进程生命周期。
+- [`cmd/openstor-console`](../../cmd/openstor-console/main.go)负责配置、回环监听和进程生命周期。
 - [`internal/storageclient`](../../internal/storageclient/client.go)持有 S3/管理身份、签名客户端和传输资源。
 - [`internal/consoleapi`](../../internal/consoleapi/types.go)定义 Web 与存储之间的数据结构。
 - [`internal/console`](../../internal/console/server.go)负责登录、会话、CSRF、并发和任务。
@@ -45,7 +45,7 @@ OC 已有独立 CLI 发布、明确的 mc 配置迁移路径和较完整的日�
 
 ### CLI 与常规对象操作
 
-客户端提供本地/S3 复制、查询、mirror、版本与对象锁，以及 OtterIO 身份、策略、配置、监控与诊断命令。S3 能力取决于具体服务端；`oc admin` 是 OtterIO 管理 API，不是通用 S3 管理接口。
+客户端提供本地/S3 复制、查询、mirror、版本与对象锁，以及 OpenStor 身份、策略、配置、监控与诊断命令。S3 能力取决于具体服务端；`oc admin` 是 OpenStor 管理 API，不是通用 S3 管理接口。
 
 核心实例覆盖五种 HTTP/TLS/端口配置，并在扩展测试中覆盖临时四盘 erasure、选定管理和稳定性行为。[兼容指南](../zh_CN/compatibility.md)与[工作流](../../.github/workflows/go.yml)区分实际验收、CI 配置及未验证场景。11 个交叉编译目标不等于 11 个平台均有原生运行验收。
 
@@ -53,7 +53,7 @@ OC 已有独立 CLI 发布、明确的 mc 配置迁移路径和较完整的日�
 
 ### 本机 Web 控制台
 
-默认支持浏览、流式下载和桶配置读取；`--allow-writes` 增加上传、确认后删除及任务取消。它只服务本机一个操作员和一个固定别名，不提供共享部署、OIDC 或多人身份隔离。现有 OtterIO Web 仍保留。
+默认支持浏览、流式下载和桶配置读取；`--allow-writes` 增加上传、确认后删除及任务取消。它只服务本机一个操作员和一个固定别名，不提供共享部署、OIDC 或多人身份隔离。现有 OpenStor Web 仍保留。
 
 默认上传要求服务端具备原子条件写能力。受保护桶设置另外要求 P3 协议、S3v4、对应读取及修改权限；保存后还会读回核对。自身改密只适用于符合条件的 enabled 原生 IAM 用户，root、STS 和服务账号不能使用此入口。改密结果确认或不确定后，进程会撤销会话并要求终端核实、更新别名、重启。
 
@@ -77,13 +77,13 @@ CLI 新增带 label 的 ILM 目标管理，修改前要求签名的生命周期�
 
 ### CLI 合同差异与后续修复
 
-在 2026-10-08 21:30（Asia/Shanghai）核查时，基线 main 的 [CLI compatibility 运行](https://github.com/soulteary/oc/actions/runs/37783653305)已失败。Linux/macOS 日志显示 `admin bucket remote add` 和 `edit` 两个 help 合同差异：新增 `--label`，且 add 的 `--service` 范围加入 `ilm`。日志末尾为 `CLI contract differs in 2 case(s); baseline was not updated`。应按既有合同流程审阅和记录这项有意变化，而非笼统更新全部快照。
+在 2026-10-08 21:30（Asia/Shanghai）核查时，基线 main 的 [CLI compatibility 运行](https://github.com/openstor/openstor-cli/actions/runs/37783653305)已失败。Linux/macOS 日志显示 `admin bucket remote add` 和 `edit` 两个 help 合同差异：新增 `--label`，且 add 的 `--service` 范围加入 `ilm`。日志末尾为 `CLI contract differs in 2 case(s); baseline was not updated`。应按既有合同流程审阅和记录这项有意变化，而非笼统更新全部快照。
 
-同一时点 [Code scanning - action](https://github.com/soulteary/oc/actions/runs/37783653213)已通过，[Go](https://github.com/soulteary/oc/actions/runs/37783653208)仍运行。此处是该时点和该 SHA 的状态，不是后续提交或文档 PR 的 CI 结论。
+同一时点 [Code scanning - action](https://github.com/openstor/openstor-cli/actions/runs/37783653213)已通过，[Go](https://github.com/openstor/openstor-cli/actions/runs/37783653208)仍运行。此处是该时点和该 SHA 的状态，不是后续提交或文档 PR 的 CI 结论。
 
 提交本文前再次核对同一 main SHA：Go 已完成并通过，CodeQL 通过，CLI compatibility 仍失败。完整构建检查通过不会自动消除独立合同差异。
 
-后续修复已纳入 [PR #14 的合同修复提交 `4c7d73b5`](https://github.com/soulteary/oc/commit/4c7d73b50654cf7a6fc966c78c8d485c7cd2ce90)：在 `approved-deltas.json` 中记录上述两项 Unix、Windows 完整前后 stdout，并让检查器选择平台对应的旧值。固定历史基线、命令目录和工作流保持不变，其他输出、退出码及配置副作用仍严格比较。[该修复的原生三平台 CI](https://github.com/soulteary/oc/actions/runs/37785550405)已全部通过，每个平台匹配 339 个合同案例，并通过适用的检查器回归测试。这里记录的是该修复提交的结果，本分支后续提交仍需独立通过 CI。
+后续修复已纳入 [PR #14 的合同修复提交 `4c7d73b5`](https://github.com/openstor/openstor-cli/commit/4c7d73b50654cf7a6fc966c78c8d485c7cd2ce90)：在 `approved-deltas.json` 中记录上述两项 Unix、Windows 完整前后 stdout，并让检查器选择平台对应的旧值。固定历史基线、命令目录和工作流保持不变，其他输出、退出码及配置副作用仍严格比较。[该修复的原生三平台 CI](https://github.com/openstor/openstor-cli/actions/runs/37785550405)已全部通过，每个平台匹配 339 个合同案例，并通过适用的检查器回归测试。这里记录的是该修复提交的结果，本分支后续提交仍需独立通过 CI。
 
 现行发布工作流只自动要求 Go 和 CodeQL 通过，没有把独立 CLI 合同工作流纳入门槛；因此即使这两个检查通过，也仍需人工核对该提交的合同检查结果。发布指南已补充这一步，自动门槛的调整属于后续代码工作。
 
@@ -93,7 +93,7 @@ CLI 新增带 label 的 ILM 目标管理，修改前要求签名的生命周期�
 
 ### 清理本地构建渠道的历史元信息
 
-[`Dockerfile`](../../Dockerfile)、[`Dockerfile.dev`](../../Dockerfile.dev) 的源码标签及本地 [GoReleaser 配置](../../.goreleaser.yml) 的包主页仍指向历史 `soulteary/mc`。正式 [`Dockerfile.release`](../../Dockerfile.release) 已指向 `soulteary/oc`，但本地构建产物的归属元信息仍需后续统一。旧 [`buildscripts/build.sh`](../../buildscripts/build.sh) 使用 `MC_RELEASE` 和四目标交互打包，不是目前的正式发布入口；维护指南应继续指向现行 Python 打包与 GitHub 工作流。
+[`Dockerfile`](../../Dockerfile)、[`Dockerfile.dev`](../../Dockerfile.dev) 的源码标签及本地 [GoReleaser 配置](../../.goreleaser.yml) 的包主页仍指向历史 `openstor/openstor-cli`。正式 [`Dockerfile.release`](../../Dockerfile.release) 已指向 `openstor/openstor-cli`，但本地构建产物的归属元信息仍需后续统一。旧 [`buildscripts/build.sh`](../../buildscripts/build.sh) 使用 `OPENSTOR_CLI_RELEASE` 和四目标交互打包，不是目前的正式发布入口；维护指南应继续指向现行 Python 打包与 GitHub 工作流。
 
 ## 6. 本次文档修订与复查范围
 

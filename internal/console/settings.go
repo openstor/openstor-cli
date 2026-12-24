@@ -11,7 +11,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/soulteary/mc/internal/consoleapi"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
 )
 
 const maxSettingDocument = 1 << 20
@@ -42,7 +42,7 @@ func (s *Server) serveSettings(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if sess.runtime.writer == nil {
-			writeError(w, 403, "writes_disabled", "Restart OC with writes explicitly enabled to change settings.")
+			writeError(w, 403, "writes_disabled", "Restart openstor-console with writes explicitly enabled to change settings.")
 			return
 		}
 	}
@@ -114,7 +114,7 @@ func (s *Server) startSettingsWrite(w http.ResponseWriter, sess *session, rotate
 	s.mu.Lock()
 	if s.closed || s.rotating || s.nativeRotating[sess.runtime.identity] || s.nativeUserChanging[sess.nativeUser] || sess.ctx.Err() != nil {
 		s.mu.Unlock()
-		writeError(w, 409, "credential_change_pending", "This connection is ending. Restart OC before writing again.")
+		writeError(w, 409, "credential_change_pending", "This connection is ending. Restart openstor-console before writing again.")
 		return false
 	}
 	n := 1
@@ -237,7 +237,7 @@ func (s *Server) rotateOwnSecret(w http.ResponseWriter, r *http.Request, sess *s
 			Code            string `json:"code"`
 			Message         string `json:"message"`
 			RestartRequired bool   `json:"restartRequired"`
-		}{"outcome_unknown", "The secret change may have completed. Update the alias in your terminal and restart OC before continuing.", true})
+		}{"outcome_unknown", "The secret change may have completed. Update the alias in your terminal and restart openstor-console before continuing.", true})
 		return
 	}
 	defer s.Close()

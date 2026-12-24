@@ -22,10 +22,10 @@ import (
 	"strings"
 
 	"github.com/fatih/color"
-	json "github.com/soulteary/mc/pkg/colorjson"
-	"github.com/soulteary/mc/pkg/probe"
-	"github.com/soulteary/otterio/pkg/console"
-	"github.com/soulteary/otterio/pkg/madmin"
+	json "github.com/openstor/openstor-cli/pkg/colorjson"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor/pkg/console"
+	"github.com/openstor/openstor/pkg/madmin"
 	"github.com/urfave/cli/v3"
 )
 
@@ -46,13 +46,13 @@ FLAGS:
   {{range .VisibleFlags}}{{.}}
   {{end}}
 EXAMPLES:
-  1. Enable webhook notification target for OtterIO server.
+  1. Enable webhook notification target for OpenStor server.
      {{Prompt}} {{.FullName}} store/ notify_webhook endpoint="http://localhost:8080/minio/events"
 
-  2. Change region name for the OtterIO server to 'us-west-1'.
+  2. Change region name for the OpenStor server to 'us-west-1'.
      {{Prompt}} {{.FullName}} store/ region name=us-west-1
 
-  3. Change healing settings on a distributed OtterIO server setup.
+  3. Change healing settings on a distributed OpenStor server setup.
      {{Prompt}} {{.FullName}} mydist/ heal max_delay=300ms max_io=50
 `,
 }

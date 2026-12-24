@@ -23,7 +23,7 @@ func TestLegacyPartialWindowsFilenameLimits(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			err := &os.PathError{Op: "lstat", Path: tc.target + partSuffix, Err: tc.err}
-			if got := legacyPartialNameTooLong(tc.target, err); got != tc.want {
+			if got := partialNameTooLong(tc.target, err); got != tc.want {
 				t.Fatalf("filename error classified as %v, want %v", got, tc.want)
 			}
 		})

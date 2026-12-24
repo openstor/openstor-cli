@@ -21,8 +21,8 @@ import (
 	"time"
 
 	"github.com/fatih/color"
-	minio "github.com/soulteary/otterio-sdk/v7"
-	"github.com/soulteary/otterio/pkg/console"
+	minio "github.com/openstor/openstor-sdk/v8"
+	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 

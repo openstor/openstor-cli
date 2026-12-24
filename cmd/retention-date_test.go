@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	minio "github.com/soulteary/otterio-sdk/v7"
+	minio "github.com/openstor/openstor-sdk/v8"
 )
 
 func TestGetRetainUntilDateFromDateBoundaries(t *testing.T) {

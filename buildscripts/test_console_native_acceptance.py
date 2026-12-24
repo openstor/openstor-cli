@@ -126,8 +126,8 @@ class NativeIAMAcceptanceTests(unittest.TestCase):
                 require_service_account_inventory(client, 'public-target', 'public-child', False, ['public-target', 'public-child'])
 
     def not_found(self):
-        return {'Code': 'XOtterioInvalidIAMCredentials', 'Message': 'The specified service account is not found (Specified service account does not exist)',
-                'Resource': '/otterio/admin/v3/info-service-account'}
+        return {'Code': 'XOpenStorInvalidIAMCredentials', 'Message': 'The specified service account is not found (Specified service account does not exist)',
+                'Resource': '/openstor/admin/v3/info-service-account'}
 
     def direct_info(self, request, present=False):
         require_service_account_info(request, 'https://admin.example', 'manager-access', 'manager-secret',
@@ -136,7 +136,7 @@ class NativeIAMAcceptanceTests(unittest.TestCase):
     def test_direct_info_uses_manager_and_child_key_without_parent_filter(self):
         request = Mock(return_value=(200, b'encrypted-info', {'Content-Type': 'application/json'}))
         self.direct_info(request, True)
-        request.assert_called_once_with('https://admin.example', 'GET', '/otterio/admin/v3/info-service-account', b'',
+        request.assert_called_once_with('https://admin.example', 'GET', '/openstor/admin/v3/info-service-account', b'',
                                         'manager-access', 'manager-secret', 'verified-admin-context', query='accessKey=public-child')
 
     def test_direct_info_accepts_only_explicit_service_account_not_found(self):

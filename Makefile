@@ -10,7 +10,7 @@ GOOS := $(shell go env GOOS)
 BUILD_LDFLAGS := '$(LDFLAGS)'
 
 VERSION ?= $(shell git describe --tags)
-TAG ?= "soulteary/oc:$(VERSION)"
+TAG ?= "openstor/openstor-cli:$(VERSION)"
 
 all: build
 
@@ -33,19 +33,19 @@ docker: build
 
 vet:
 	@echo "Running $@"
-	@GO111MODULE=on go vet github.com/soulteary/mc/...
+	@GO111MODULE=on go vet github.com/openstor/openstor-cli/...
 
 fmt:
 	@echo "Running $@"
 	@GO111MODULE=on gofmt -d cmd/
 	@GO111MODULE=on gofmt -d pkg/
-	@GO111MODULE=on gofmt -d internal/ cmd/oc-console/
+	@GO111MODULE=on gofmt -d internal/ cmd/openstor-console/
 
 lint:
 	@echo "Running $@ check"
 	@GO111MODULE=on ${GOPATH}/bin/golangci-lint run --timeout=5m --config ./.golangci.yml
 
-# Builds OC, runs the verifiers then runs the tests.
+# Builds openstor-cli, runs the verifiers then runs the tests.
 check: test
 test: verifiers build
 	@echo "Running unit tests"
@@ -57,37 +57,37 @@ test-race: verifiers build
 	@echo "Running unit tests under -race"
 	@GO111MODULE=on go test -race -v --timeout 20m ./...
 
-# Verify OC binary
+# Verify openstor-cli binary
 verify:
 	@echo "Verifying build with race"
-	@GO111MODULE=on CGO_ENABLED=1 go build -race -tags kqueue -trimpath --ldflags "$(LDFLAGS)" -o $(PWD)/oc 1>/dev/null
+	@GO111MODULE=on CGO_ENABLED=1 go build -race -tags kqueue -trimpath --ldflags "$(LDFLAGS)" -o $(PWD)/openstor-cli 1>/dev/null
 	@echo "Running functional tests"
 	@(env bash $(PWD)/functional-tests.sh)
 
-# Builds OC locally.
+# Builds openstor-cli locally.
 build: checks
-	@echo "Building OC binary to './oc'"
-	@GO111MODULE=on CGO_ENABLED=0 go build -trimpath -tags kqueue --ldflags $(BUILD_LDFLAGS) -o $(PWD)/oc
+	@echo "Building openstor-cli binary to './openstor-cli'"
+	@GO111MODULE=on CGO_ENABLED=0 go build -trimpath -tags kqueue --ldflags $(BUILD_LDFLAGS) -o $(PWD)/openstor-cli
 
-# Opt-in local console (read-only by default). Default CLI build/release targets are unchanged.
+# Local console (read-only by default).
 build-console:
-	@GO111MODULE=on CGO_ENABLED=0 go build -mod=readonly -trimpath -o $(PWD)/oc-console ./cmd/oc-console
+	@GO111MODULE=on CGO_ENABLED=0 go build -mod=readonly -trimpath -o $(PWD)/openstor-console ./cmd/openstor-console
 
 test-console:
-	@GO111MODULE=on go test -mod=readonly ./internal/clienttransport ./internal/storageclient ./internal/console/... ./cmd/oc-console
+	@GO111MODULE=on go test -mod=readonly ./internal/clienttransport ./internal/storageclient ./internal/console/... ./cmd/openstor-console
 	@node buildscripts/test-console-web.js
 
-# Builds OC and installs it to $GOPATH/bin.
+# Builds openstor-cli and installs it to $GOPATH/bin.
 install: build
-	@echo "Installing OC binary to '$(GOPATH)/bin/oc'"
-	@mkdir -p $(GOPATH)/bin && cp -f $(PWD)/oc $(GOPATH)/bin/oc
-	@echo "Installation successful. To learn more, try \"oc --help\"."
+	@echo "Installing openstor-cli binary to '$(GOPATH)/bin/openstor-cli'"
+	@mkdir -p $(GOPATH)/bin && cp -f $(PWD)/openstor-cli $(GOPATH)/bin/openstor-cli
+	@echo "Installation successful. To learn more, try \"openstor-cli --help\"."
 
 clean:
 	@echo "Cleaning up all the generated files"
 	@find . -name '*.test' | xargs rm -fv
 	@find . -name '*~' | xargs rm -fv
-	@rm -rvf oc
-	@rm -f oc-console oc-console.exe
+	@rm -rvf openstor-cli openstor-cli.exe
+	@rm -f openstor-console openstor-console.exe
 	@rm -rvf build
 	@rm -rvf release

@@ -15,9 +15,9 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/soulteary/mc/internal/clienttransport"
-	"github.com/soulteary/mc/internal/console"
-	"github.com/soulteary/mc/internal/storageclient"
+	"github.com/openstor/openstor-cli/internal/clienttransport"
+	"github.com/openstor/openstor-cli/internal/console"
+	"github.com/openstor/openstor-cli/internal/storageclient"
 )
 
 func nativeClientConfig(opts options) (storageclient.Config, error) {
@@ -62,7 +62,7 @@ func nativeClientConfig(opts options) (storageclient.Config, error) {
 	if err != nil || admin.Scheme != "https" {
 		return cfg, errors.New("native login requires an HTTPS management endpoint")
 	}
-	cfg = storageclient.Config{S3URL: s3.String(), AdminURL: admin.String(), ShareURL: opts.shareURL, API: "S3v4", Path: "auto", AppName: "oc-console", AppVersion: version}
+	cfg = storageclient.Config{S3URL: s3.String(), AdminURL: admin.String(), ShareURL: opts.shareURL, API: "S3v4", Path: "auto", AppName: "openstor-console", AppVersion: version}
 	if opts.s3CA != "" {
 		cfg.RootCAs, _, err = clienttransport.LoadCAFile(opts.s3CA)
 		if err != nil {
@@ -126,7 +126,7 @@ func runNative(ctx context.Context, opts options, output io.Writer) error {
 	}
 	defer listener.Close()
 	server := &http.Server{Handler: handler, TLSConfig: &tls.Config{MinVersion: tls.VersionTLS12, Certificates: []tls.Certificate{certificate}}, ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 8 << 10}
-	if _, err := fmt.Fprintf(output, "OC console (native IAM login)\nURL: %s\nSessions expire after 30 minutes. Each browser signs in with its own IAM access key and secret.\n", opts.publicURL); err != nil {
+	if _, err := fmt.Fprintf(output, "OpenStor Console (native IAM login)\nURL: %s\nSessions expire after 30 minutes. Each browser signs in with its own IAM access key and secret.\n", opts.publicURL); err != nil {
 		return errors.New("cannot print console startup information")
 	}
 	serveError := make(chan error, 1)

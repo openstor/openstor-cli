@@ -102,7 +102,7 @@ func TestLifecycleTargetProtocolPreflight(t *testing.T) {
 			requests := 0
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				requests++
-				if r.Method != http.MethodGet || r.URL.Path != "/otterio/admin/v3/list-remote-targets" ||
+				if r.Method != http.MethodGet || r.URL.Path != "/openstor/admin/v3/list-remote-targets" ||
 					r.URL.Query().Get("bucket") != "source" || r.URL.Query().Get("type") != "ilm" || !strings.HasPrefix(r.Header.Get("Authorization"), "AWS4-HMAC-SHA256 ") || r.Header.Get("X-Amz-Security-Token") != "synthetic-token" {
 					t.Error("preflight must issue one signed read on the management endpoint")
 				}

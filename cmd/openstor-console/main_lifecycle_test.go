@@ -21,7 +21,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/soulteary/mc/internal/consoleapi"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
 )
 
 // lifecycleOutput allows run's startup writer and the test to observe the real
@@ -51,7 +51,7 @@ func (w *lifecycleOutput) String() string {
 
 func TestRunLocalConsoleLifecycle(t *testing.T) {
 	// A user's environment must not replace this test's explicit local alias.
-	for _, name := range []string{"OC_HOST_lifecycle", "MC_HOST_lifecycle", "OC_ADMIN_URL", "OC_ADMIN_URL_lifecycle", "OC_ADMIN_CA", "OC_ADMIN_CA_lifecycle"} {
+	for _, name := range []string{"OPENSTOR_CLI_HOST_lifecycle", "OPENSTOR_CLI_HOST_lifecycle", "OPENSTOR_CLI_ADMIN_URL", "OPENSTOR_CLI_ADMIN_URL_lifecycle", "OPENSTOR_CLI_ADMIN_CA", "OPENSTOR_CLI_ADMIN_CA_lifecycle"} {
 		t.Setenv(name, "")
 	}
 	const accessKey = "lifecycle-private-access"
@@ -263,7 +263,7 @@ func TestRunLocalConsoleLifecycle(t *testing.T) {
 	}
 	afterBytes, err := os.ReadFile(configPath)
 	if err != nil || !bytes.Equal(afterBytes, original) {
-		t.Fatal("console modified the OC configuration")
+		t.Fatal("console modified the OpenStor CLI configuration")
 	}
 	after, err := os.Stat(configPath)
 	if err != nil || after.Mode() != before.Mode() || !after.ModTime().Equal(before.ModTime()) {

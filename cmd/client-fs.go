@@ -31,19 +31,18 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/openstor/openstor-cli/internal/notify"
 	"github.com/pkg/xattr"
-	"github.com/soulteary/mc/internal/notify"
 
-	"github.com/soulteary/mc/pkg/disk"
-	"github.com/soulteary/mc/pkg/hookreader"
-	"github.com/soulteary/mc/pkg/ioutils"
-	"github.com/soulteary/mc/pkg/probe"
-	minio "github.com/soulteary/otterio-sdk/v7"
-	"github.com/soulteary/otterio-sdk/v7/pkg/encrypt"
-	"github.com/soulteary/otterio-sdk/v7/pkg/lifecycle"
-	"github.com/soulteary/otterio-sdk/v7/pkg/notification"
-	"github.com/soulteary/otterio-sdk/v7/pkg/replication"
-	"github.com/soulteary/otterio/pkg/console"
+	"github.com/openstor/openstor-cli/pkg/disk"
+	"github.com/openstor/openstor-cli/pkg/hookreader"
+	"github.com/openstor/openstor-cli/pkg/ioutils"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	minio "github.com/openstor/openstor-sdk/v8"
+	"github.com/openstor/openstor-sdk/v8/pkg/lifecycle"
+	"github.com/openstor/openstor-sdk/v8/pkg/notification"
+	"github.com/openstor/openstor-sdk/v8/pkg/replication"
+	"github.com/openstor/openstor/pkg/console"
 )
 
 // filesystem client
@@ -52,8 +51,8 @@ type fsClient struct {
 }
 
 const (
-	partSuffix       = ".part.minio"
-	partialDirPrefix = ".oc-part-"
+	partSuffix       = ".part.openstor"
+	partialDirPrefix = ".openstor-cli-part-"
 	slashSeperator   = "/"
 	metadataKey      = "X-Amz-Meta-Mc-Attrs"
 	metadataKeyS3Cmd = "X-Amz-Meta-S3cmd-Attrs"
@@ -126,14 +125,6 @@ func (f *fsClient) GetURL() ClientURL {
 	return *f.PathURL
 }
 
-// Select replies a stream of query results.
-func (f *fsClient) Select(ctx context.Context, expression string, sse encrypt.ServerSide, opts SelectObjectOpts) (io.ReadCloser, *probe.Error) {
-	return nil, probe.NewError(APINotImplemented{
-		API:     "Select",
-		APIType: "filesystem",
-	})
-}
-
 // Watches for all fs events on an input path.
 func (f *fsClient) Watch(ctx context.Context, options WatchOptions) (*WatchObject, *probe.Error) {
 	if err := ctx.Err(); err != nil {
@@ -179,7 +170,7 @@ func (f *fsClient) Watch(ctx context.Context, options WatchOptions) (*WatchObjec
 }
 
 // Only the forwarding goroutine closes its output channels, after stopping the
-// native watcher. Both context cancellation and the legacy DoneChan stop it.
+// native watcher. Both context cancellation and DoneChan stop it.
 func forwardFSWatchEvents(ctx context.Context, wo *WatchObject, events <-chan notify.EventInfo, stop func()) {
 	worker := &fsWatchStatWorker{}
 	forwardFSWatchEventsWithStat(ctx, wo, events, func() { worker.close(); stop() }, worker.stat)
@@ -587,7 +578,7 @@ func (f *fsClient) Remove(ctx context.Context, isIncomplete, isRemoveBucket, isB
 				continue
 			}
 			name := content.URL.Path
-			// Remove verified staged data or legacy partial files.
+			// Remove verified staged data or stale partial files.
 			if isIncomplete {
 				partials := []*ClientContent{content}
 				if content.fsPartialPath == "" {
@@ -1406,15 +1397,15 @@ func (f *fsClient) GetReplicationMetrics(ctx context.Context) (replication.Metri
 }
 
 // Get encryption info for a bucket, not implemented.
-func (f *fsClient) GetEncryption(ctx context.Context) (string, string, *probe.Error) {
-	return "", "", probe.NewError(APINotImplemented{
+func (f *fsClient) GetEncryption(ctx context.Context) (string, *probe.Error) {
+	return "", probe.NewError(APINotImplemented{
 		API:     "GetEncryption",
 		APIType: "filesystem",
 	})
 }
 
 // SetEncryption - Set encryption configuration on a bucket, not implemented
-func (f *fsClient) SetEncryption(ctx context.Context, algorithm, keyID string) *probe.Error {
+func (f *fsClient) SetEncryption(ctx context.Context, algorithm string) *probe.Error {
 	return probe.NewError(APINotImplemented{
 		API:     "SetEncryption",
 		APIType: "filesystem",

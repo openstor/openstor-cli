@@ -18,7 +18,7 @@ package colorjson
 
 import (
 	"github.com/fatih/color"
-	"github.com/soulteary/otterio/pkg/console"
+	"github.com/openstor/openstor/pkg/console"
 )
 
 const (

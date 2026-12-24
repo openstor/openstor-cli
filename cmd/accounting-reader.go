@@ -23,8 +23,8 @@ import (
 	"time"
 
 	"github.com/cheggaaa/pb"
-	json "github.com/soulteary/mc/pkg/colorjson"
-	"github.com/soulteary/mc/pkg/probe"
+	json "github.com/openstor/openstor-cli/pkg/colorjson"
+	"github.com/openstor/openstor-cli/pkg/probe"
 )
 
 // accounter keeps tabs of ongoing data transfer information.

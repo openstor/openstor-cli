@@ -86,9 +86,9 @@ SERVER_ALIAS_TLS="myminio-ssl"
 BUCKET_NAME="mc-test-bucket-$RANDOM"
 WATCH_OUT_FILE="$WORK_DIR/watch.out-$RANDOM"
 
-MC_CONFIG_DIR="/tmp/.mc-$RANDOM"
-MC="${OC_BINARY:-$PWD/oc}"
-declare -a MC_CMD
+OPENSTOR_CLI_CONFIG_DIR="/tmp/.openstor-cli-$RANDOM"
+MC="${OPENSTOR_CLI_BINARY:-$PWD/openstor-cli}"
+declare -a OPENSTOR_CLI_CMD
 
 function get_md5sum()
 {
@@ -194,7 +194,7 @@ function assert_failure() {
 
 function mc_cmd()
 {
-    cmd=( "${MC_CMD[@]}" "$@" )
+    cmd=( "${OPENSTOR_CLI_CMD[@]}" "$@" )
     err_file="$WORK_DIR/cmd.out.$RANDOM"
 
     "${cmd[@]}" >"$err_file" 2>&1
@@ -346,7 +346,7 @@ function test_put_object_with_metadata()
     start_time=$(get_time)
     object_name="mc-test-object-$RANDOM"
     assert_success "$start_time" "${FUNCNAME[0]}" mc_cmd cp --attr key1=val1\;key2=val2 "${FILE_1_MB}" "${SERVER_ALIAS}/${BUCKET_NAME}/${object_name}"
-    diff -bB <(echo "val1")  <("${MC_CMD[@]}"   --json stat "${SERVER_ALIAS}/${BUCKET_NAME}/${object_name}"  |  jq -r '.metadata."X-Amz-Meta-Key1"')  >/dev/null 2>&1
+    diff -bB <(echo "val1")  <("${OPENSTOR_CLI_CMD[@]}"   --json stat "${SERVER_ALIAS}/${BUCKET_NAME}/${object_name}"  |  jq -r '.metadata."X-Amz-Meta-Key1"')  >/dev/null 2>&1
     assert_success "$start_time" "${FUNCNAME[0]}" show_on_failure $? "unable to put object with metadata"
     assert_success "$start_time" "${FUNCNAME[0]}" mc_cmd rm "${SERVER_ALIAS}/${BUCKET_NAME}/${object_name}"
     log_success "$start_time" "${FUNCNAME[0]}"
@@ -388,7 +388,7 @@ function test_presigned_post_policy_error()
     start_time=$(get_time)
     object_name="mc-test-object-$RANDOM"
 
-    out=$("${MC_CMD[@]}" --json share upload "${SERVER_ALIAS}/${BUCKET_NAME}/${object_name}")
+    out=$("${OPENSTOR_CLI_CMD[@]}" --json share upload "${SERVER_ALIAS}/${BUCKET_NAME}/${object_name}")
     assert_success "$start_time" "${FUNCNAME[0]}" show_on_failure $? "unable to get presigned post policy and put object url"
 
     # Support IPv6 address, IPv6 is specifed as [host]:9000 form, we should
@@ -429,7 +429,7 @@ function test_presigned_put_object()
     start_time=$(get_time)
     object_name="mc-test-object-$RANDOM"
 
-    out=$("${MC_CMD[@]}" --json share upload "${SERVER_ALIAS}/${BUCKET_NAME}/${object_name}")
+    out=$("${OPENSTOR_CLI_CMD[@]}" --json share upload "${SERVER_ALIAS}/${BUCKET_NAME}/${object_name}")
     assert_success "$start_time" "${FUNCNAME[0]}" show_on_failure $? "unable to get presigned put object url"
     upload=$(echo "$out" | jq -r .share | sed "s|<FILE>|$FILE_1_MB|g" | sed "s|curl|curl -sSg|g")
     $upload >/dev/null 2>&1
@@ -450,7 +450,7 @@ function test_presigned_get_object()
     object_name="mc-test-object-$RANDOM"
     assert_success "$start_time" "${FUNCNAME[0]}" mc_cmd cp "${FILE_1_MB}" "${SERVER_ALIAS}/${BUCKET_NAME}/${object_name}"
 
-    out=$("${MC_CMD[@]}" --json share download "${SERVER_ALIAS}/${BUCKET_NAME}/${object_name}")
+    out=$("${OPENSTOR_CLI_CMD[@]}" --json share download "${SERVER_ALIAS}/${BUCKET_NAME}/${object_name}")
     assert_success "$start_time" "${FUNCNAME[0]}" show_on_failure $? "unable to get presigned get object url"
     download_url=$(echo "$out" | jq -r .share)
     curl -sSg --output "${object_name}.downloaded" -X GET "$download_url"
@@ -469,7 +469,7 @@ function test_cat_object()
     start_time=$(get_time)
     object_name="mc-test-object-$RANDOM"
     assert_success "$start_time" "${FUNCNAME[0]}" mc_cmd cp "${FILE_1_MB}" "${SERVER_ALIAS}/${BUCKET_NAME}/${object_name}"
-    "${MC_CMD[@]}" cat "${SERVER_ALIAS}/${BUCKET_NAME}/${object_name}" > "${object_name}.downloaded"
+    "${OPENSTOR_CLI_CMD[@]}" cat "${SERVER_ALIAS}/${BUCKET_NAME}/${object_name}" > "${object_name}.downloaded"
     assert_success "$start_time" "${FUNCNAME[0]}" show_on_failure $? "unable to download object using 'mc cat'"
     assert_success "$start_time" "${FUNCNAME[0]}" check_md5sum "$FILE_1_MB_MD5SUM" "${object_name}.downloaded"
     assert_success "$start_time" "${FUNCNAME[0]}" mc_cmd rm "${object_name}.downloaded" "${SERVER_ALIAS}/${BUCKET_NAME}/${object_name}"
@@ -483,7 +483,7 @@ function test_cat_stdin()
 
     start_time=$(get_time)
     object_name="mc-test-object-$RANDOM"
-    echo "testcontent" | "${MC_CMD[@]}" cat > stdin.output
+    echo "testcontent" | "${OPENSTOR_CLI_CMD[@]}" cat > stdin.output
     assert_success "$start_time" "${FUNCNAME[0]}" show_on_failure $? "unable to redirect stdin to stdout using 'mc cat'"
     assert_success "$start_time" "${FUNCNAME[0]}" check_md5sum "42ed9fb3563d8e9c7bb522be443033f4" stdin.output
     assert_success "$start_time" "${FUNCNAME[0]}" mc_cmd rm stdin.output
@@ -502,7 +502,7 @@ function test_mirror_list_objects()
     assert_success "$start_time" "${FUNCNAME[0]}" mc_cmd mb "${SERVER_ALIAS}/${bucket_name}"
     assert_success "$start_time" "${FUNCNAME[0]}" mc_cmd mirror "$DATA_DIR" "${SERVER_ALIAS}/${bucket_name}"
 
-    diff -bB <(ls "$DATA_DIR") <("${MC_CMD[@]}" --json ls "${SERVER_ALIAS}/${bucket_name}/" | jq -r .key) >/dev/null 2>&1
+    diff -bB <(ls "$DATA_DIR") <("${OPENSTOR_CLI_CMD[@]}" --json ls "${SERVER_ALIAS}/${bucket_name}/" | jq -r .key) >/dev/null 2>&1
     assert_success "$start_time" "${FUNCNAME[0]}" show_on_failure $? "mirror and list differs"
 
     assert_success "$start_time" "${FUNCNAME[0]}" mc_cmd rb --force "${SERVER_ALIAS}/${bucket_name}"
@@ -521,7 +521,7 @@ function test_mirror_list_objects_storage_class()
     assert_success "$start_time" "${FUNCNAME[0]}" mc_cmd mb "${SERVER_ALIAS}/${bucket_name}"
     assert_success "$start_time" "${FUNCNAME[0]}" mc_cmd mirror --storage-class REDUCED_REDUNDANCY "$DATA_DIR" "${SERVER_ALIAS}/${bucket_name}"
 
-    diff -bB <(ls "$DATA_DIR") <("${MC_CMD[@]}" --json ls "${SERVER_ALIAS}/${bucket_name}/" | jq -r .key) >/dev/null 2>&1
+    diff -bB <(ls "$DATA_DIR") <("${OPENSTOR_CLI_CMD[@]}" --json ls "${SERVER_ALIAS}/${bucket_name}/" | jq -r .key) >/dev/null 2>&1
     assert_success "$start_time" "${FUNCNAME[0]}" show_on_failure $? "mirror and list differs"
 
     assert_success "$start_time" "${FUNCNAME[0]}" mc_cmd rb --force "${SERVER_ALIAS}/${bucket_name}"
@@ -539,7 +539,7 @@ function test_find_empty() {
     assert_success "$start_time" "${FUNCNAME[0]}" mc_cmd mirror "$DATA_DIR" "${SERVER_ALIAS}/${bucket_name}"
 
     # find --older-than 1 day should be empty, so we compare with empty string.
-    diff -bB <(echo "") <("${MC_CMD[@]}" find "${SERVER_ALIAS}/${bucket_name}" --json --older-than 1d | jq -r .key | sed "s/${SERVER_ALIAS}\/${bucket_name}\///g") >/dev/null 2>&1
+    diff -bB <(echo "") <("${OPENSTOR_CLI_CMD[@]}" find "${SERVER_ALIAS}/${bucket_name}" --json --older-than 1d | jq -r .key | sed "s/${SERVER_ALIAS}\/${bucket_name}\///g") >/dev/null 2>&1
     assert_success "$start_time" "${FUNCNAME[0]}" show_on_failure $? "mirror and list differs"
 
     assert_success "$start_time" "${FUNCNAME[0]}" mc_cmd rb --force "${SERVER_ALIAS}/${bucket_name}"
@@ -556,7 +556,7 @@ function test_find() {
     assert_success "$start_time" "${FUNCNAME[0]}" mc_cmd mb "${SERVER_ALIAS}/${bucket_name}"
     assert_success "$start_time" "${FUNCNAME[0]}" mc_cmd mirror "$DATA_DIR" "${SERVER_ALIAS}/${bucket_name}"
 
-    diff -bB <(ls "$DATA_DIR") <("${MC_CMD[@]}" --json find "${SERVER_ALIAS}/${bucket_name}/" | jq -r .key | sed "s/${SERVER_ALIAS}\/${bucket_name}\///g") >/dev/null 2>&1
+    diff -bB <(ls "$DATA_DIR") <("${OPENSTOR_CLI_CMD[@]}" --json find "${SERVER_ALIAS}/${bucket_name}/" | jq -r .key | sed "s/${SERVER_ALIAS}\/${bucket_name}\///g") >/dev/null 2>&1
     assert_success "$start_time" "${FUNCNAME[0]}" show_on_failure $? "mirror and list differs"
 
     assert_success "$start_time" "${FUNCNAME[0]}" mc_cmd rb --force "${SERVER_ALIAS}/${bucket_name}"
@@ -574,7 +574,7 @@ function test_watch_object()
     assert_success "$start_time" "${FUNCNAME[0]}" mc_cmd mb "${SERVER_ALIAS}/${bucket_name}"
 
     # start a process to watch on bucket
-    "${MC_CMD[@]}" --json watch "${SERVER_ALIAS}/${bucket_name}" > "$WATCH_OUT_FILE" &
+    "${OPENSTOR_CLI_CMD[@]}" --json watch "${SERVER_ALIAS}/${bucket_name}" > "$WATCH_OUT_FILE" &
     watch_cmd_pid=$!
     sleep 1
 
@@ -628,7 +628,7 @@ function test_config_host_add_error()
     show "${FUNCNAME[0]}"
     start_time=$(get_time)
 
-    out=$("${MC_CMD[@]}" --json alias set "${SERVER_ALIAS}1" "$ENDPOINT" "$ACCESS_KEY" "invalid-secret")
+    out=$("${OPENSTOR_CLI_CMD[@]}" --json alias set "${SERVER_ALIAS}1" "$ENDPOINT" "$ACCESS_KEY" "invalid-secret")
     assert_failure "$start_time" "${FUNCNAME[0]}" show_on_success $? "adding host should fail"
     got_code=$(echo "$out" | jq -r .error.cause.error.Code)
     if [ "${got_code}" != "SignatureDoesNotMatch" ]; then
@@ -731,7 +731,7 @@ function test_copy_object_preserve_filesystem_attr()
 {
     show "${FUNCNAME[0]}"
     assert_success "$start_time" "${FUNCNAME[0]}" mc_cmd cp -a "${FILE_1_MB}" "${SERVER_ALIAS}/${BUCKET_NAME}/${object_name}"
-    diff -bB <("${MC_CMD[@]}"   --json stat "${FILE_1_MB}"  |  jq -r '.metadata."X-Amz-Meta-Mc-Attrs"')  >/dev/null 2>&1 <("${MC_CMD[@]}"   --json stat "${SERVER_ALIAS}/${BUCKET_NAME}/${object_name}"  |  jq -r '.metadata."X-Amz-Meta-Mc-Attrs"')  >/dev/null 2>&1
+    diff -bB <("${OPENSTOR_CLI_CMD[@]}"   --json stat "${FILE_1_MB}"  |  jq -r '.metadata."X-Amz-Meta-Mc-Attrs"')  >/dev/null 2>&1 <("${OPENSTOR_CLI_CMD[@]}"   --json stat "${SERVER_ALIAS}/${BUCKET_NAME}/${object_name}"  |  jq -r '.metadata."X-Amz-Meta-Mc-Attrs"')  >/dev/null 2>&1
     assert_success "$start_time" "${FUNCNAME[0]}" show_on_failure $? "unable to put object with file system attribute"
     assert_success "$start_time" "${FUNCNAME[0]}" mc_cmd rm "${SERVER_ALIAS}/${BUCKET_NAME}/${object_name}"
     log_success "$start_time" "${FUNCNAME[0]}"
@@ -751,7 +751,7 @@ function test_copy_object_with_sse_rewrite()
     # now do a server side copy and store it unencrypted.
     assert_success "$start_time" "${FUNCNAME[0]}" mc_cmd cp --encrypt-key "${cli_flag}" "${SERVER_ALIAS}/${BUCKET_NAME}/${prefix}/${object_name}" "${SERVER_ALIAS}/${BUCKET_NAME}/${object_name}"
     # cat the unencrypted destination object. should return data without any error
-    "${MC_CMD[@]}" cat "${SERVER_ALIAS}/${BUCKET_NAME}/${object_name}" >"${object_name}.downloaded"
+    "${OPENSTOR_CLI_CMD[@]}" cat "${SERVER_ALIAS}/${BUCKET_NAME}/${object_name}" >"${object_name}.downloaded"
     assert_success "$start_time" "${FUNCNAME[0]}" show_on_failure $? "unable to download object using 'mc cat'"
     assert_success "$start_time" "${FUNCNAME[0]}" check_md5sum "$FILE_1_MB_MD5SUM" "${object_name}.downloaded"
     assert_success "$start_time" "${FUNCNAME[0]}" mc_cmd rm "${object_name}.downloaded"
@@ -778,7 +778,7 @@ function test_copy_object_with_sse_dest()
     # now do a server side copy and store it eith different encryption key.
     assert_success "$start_time" "${FUNCNAME[0]}" mc_cmd cp --encrypt-key "${cli_flag1},${cli_flag2}"  "${SERVER_ALIAS}/${BUCKET_NAME}/${prefix}/${object_name}" "${SERVER_ALIAS}/${BUCKET_NAME}/${object_name}"
     # cat the destination object with the new key. should return data without any error
-    "${MC_CMD[@]}" cat --encrypt-key "${cli_flag2}" "${SERVER_ALIAS}/${BUCKET_NAME}/${object_name}" > "${object_name}.downloaded"
+    "${OPENSTOR_CLI_CMD[@]}" cat --encrypt-key "${cli_flag2}" "${SERVER_ALIAS}/${BUCKET_NAME}/${object_name}" > "${object_name}.downloaded"
     assert_success "$start_time" "${FUNCNAME[0]}" show_on_failure $? "unable to download object using 'mc cat'"
     assert_success "$start_time" "${FUNCNAME[0]}" check_md5sum "$FILE_1_MB_MD5SUM" "${object_name}.downloaded"
     assert_success "$start_time" "${FUNCNAME[0]}" mc_cmd rm "${object_name}.downloaded"
@@ -807,7 +807,7 @@ function test_sse_key_rotation()
     # now do a server side copy on same object and do a key rotation
     assert_success "$start_time" "${FUNCNAME[0]}" mc_cmd cp --encrypt-key "${cli_flag1},${cli_flag2}"  "${SERVER_ALIAS}/${BUCKET_NAME}/${prefix}/${object_name}" "${SERVER_ALIAS_TLS}/${BUCKET_NAME}/${object_name}"
     # cat the object with the new key. should return data without any error
-    "${MC_CMD[@]}" cat --encrypt-key "${cli_flag2}" "${SERVER_ALIAS_TLS}/${BUCKET_NAME}/${object_name}" > "${object_name}.downloaded"
+    "${OPENSTOR_CLI_CMD[@]}" cat --encrypt-key "${cli_flag2}" "${SERVER_ALIAS_TLS}/${BUCKET_NAME}/${object_name}" > "${object_name}.downloaded"
     assert_success "$start_time" "${FUNCNAME[0]}" show_on_failure $? "unable to download object using 'mc cat'"
     assert_success "$start_time" "${FUNCNAME[0]}" check_md5sum "$FILE_1_MB_MD5SUM" "${object_name}.downloaded"
     assert_success "$start_time" "${FUNCNAME[0]}" mc_cmd rm "${object_name}.downloaded"
@@ -828,7 +828,7 @@ function test_mirror_with_sse()
 
     assert_success "$start_time" "${FUNCNAME[0]}" mc_cmd mb "${SERVER_ALIAS}/${bucket_name}"
     assert_success "$start_time" "${FUNCNAME[0]}" mc_cmd mirror --encrypt-key "${cli_flag}" "$DATA_DIR" "${SERVER_ALIAS}/${bucket_name}"
-    diff -bB <(ls "$DATA_DIR") <("${MC_CMD[@]}" --json ls "${SERVER_ALIAS}/${bucket_name}/" | jq -r .key) >/dev/null 2>&1
+    diff -bB <(ls "$DATA_DIR") <("${OPENSTOR_CLI_CMD[@]}" --json ls "${SERVER_ALIAS}/${bucket_name}/" | jq -r .key) >/dev/null 2>&1
     assert_success "$start_time" "${FUNCNAME[0]}" show_on_failure $? "mirror and list differs"
     # Remove the test bucket with its contents
     assert_success "$start_time" "${FUNCNAME[0]}" mc_cmd rb --force "${SERVER_ALIAS}/${bucket_name}"
@@ -943,7 +943,7 @@ function __init__()
 
         # If mc executable binary is not available in current directory, use it in the path.
         if [ ! -x "$MC" ]; then
-            if ! MC=$(which mc 2>/dev/null); then
+            if ! MC=$(which openstor-cli 2>/dev/null); then
                 echo "'mc' executable binary not found in current directory and in path"
                 exit 1
             fi
@@ -955,8 +955,8 @@ function __init__()
         exit 1
     fi
 
-    mkdir -p "$MC_CONFIG_DIR"
-    MC_CMD=( "${MC}" --config-dir "$MC_CONFIG_DIR" --quiet --no-color )
+    mkdir -p "$OPENSTOR_CLI_CONFIG_DIR"
+    OPENSTOR_CLI_CMD=( "${MC}" --config-dir "$OPENSTOR_CLI_CONFIG_DIR" --quiet --no-color )
 
     if [ ! -e "$FILE_0_B" ]; then
         base64 /dev/urandom | head -c 0 >"$FILE_0_B"
@@ -1001,7 +1001,7 @@ function main()
     ( run_test )
     rv=$?
 
-    rm -fr "$MC_CONFIG_DIR" "$WATCH_OUT_FILE"
+    rm -fr "$OPENSTOR_CLI_CONFIG_DIR" "$WATCH_OUT_FILE"
     if [ -z "$MINT_MODE" ]; then
         rm -fr "$WORK_DIR" "$DATA_DIR"
     fi

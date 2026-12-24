@@ -21,7 +21,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/soulteary/mc/pkg/probe"
+	"github.com/openstor/openstor-cli/pkg/probe"
 )
 
 type dummyErr error
@@ -62,7 +62,7 @@ var errInvalidAlias = func(alias string) *probe.Error {
 type invalidURLErr error
 
 var errInvalidURL = func(URL string) *probe.Error {
-	msg := "URL `" + URL + "` for OC client should be of the form scheme://host[:port]/ without resource component."
+	msg := "URL `" + URL + "` for OpenStor CLI client should be of the form scheme://host[:port]/ without resource component."
 	return probe.NewError(invalidURLErr(errors.New(msg)))
 }
 

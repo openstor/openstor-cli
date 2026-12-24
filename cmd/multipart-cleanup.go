@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	minio "github.com/soulteary/otterio-sdk/v7"
+	minio "github.com/openstor/openstor-sdk/v8"
 )
 
 type multipartCleanupError struct{ cause error }
@@ -61,7 +61,7 @@ func putWithCleanup(ctx context.Context, api *minio.Client, bucket, object strin
 		id := session.id
 		session.Unlock()
 		if id != "" {
-			// The SDK's abort inherits the canceled upload context. OC owns a bounded
+			// The SDK's abort inherits the canceled upload context. OpenStor CLI owns a bounded
 			// cleanup context so cancellation also removes the server-side session.
 			cleanup, cancel := context.WithTimeout(context.WithoutCancel(ctx), 2*time.Second)
 			defer cancel()

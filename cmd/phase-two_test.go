@@ -15,7 +15,7 @@ import (
 	"time"
 
 	jwtgo "github.com/dgrijalva/jwt-go"
-	"github.com/soulteary/otterio/pkg/madmin"
+	"github.com/openstor/openstor/pkg/madmin"
 	"github.com/urfave/cli/v3"
 	yaml "gopkg.in/yaml.v2"
 )
@@ -34,23 +34,23 @@ func TestAdminEndpointValidation(t *testing.T) {
 }
 
 func TestAdminSettingsPrecedence(t *testing.T) {
-	t.Setenv("OC_ADMIN_URL", "http://global:9001")
-	t.Setenv("OC_ADMIN_URL_test", "http://alias:9001")
-	if actual := adminSetting("http://command:9001", "OC_ADMIN_URL", "test", "http://configured:9001", "http://s3:9000"); actual != "http://command:9001" {
+	t.Setenv("OPENSTOR_CLI_ADMIN_URL", "http://global:9001")
+	t.Setenv("OPENSTOR_CLI_ADMIN_URL_test", "http://alias:9001")
+	if actual := adminSetting("http://command:9001", "OPENSTOR_CLI_ADMIN_URL", "test", "http://configured:9001", "http://s3:9000"); actual != "http://command:9001" {
 		t.Fatal(actual)
 	}
-	if actual := adminSetting("", "OC_ADMIN_URL", "test", "http://configured:9001", "http://s3:9000"); actual != "http://alias:9001" {
+	if actual := adminSetting("", "OPENSTOR_CLI_ADMIN_URL", "test", "http://configured:9001", "http://s3:9000"); actual != "http://alias:9001" {
 		t.Fatal(actual)
 	}
-	t.Setenv("OC_ADMIN_URL_test", "")
-	if actual := adminSetting("", "OC_ADMIN_URL", "test", "http://configured:9001", "http://s3:9000"); actual != "http://global:9001" {
+	t.Setenv("OPENSTOR_CLI_ADMIN_URL_test", "")
+	if actual := adminSetting("", "OPENSTOR_CLI_ADMIN_URL", "test", "http://configured:9001", "http://s3:9000"); actual != "http://global:9001" {
 		t.Fatal(actual)
 	}
-	t.Setenv("OC_ADMIN_URL", "")
-	if actual := adminSetting("", "OC_ADMIN_URL", "test", "http://configured:9001", "http://s3:9000"); actual != "http://configured:9001" {
+	t.Setenv("OPENSTOR_CLI_ADMIN_URL", "")
+	if actual := adminSetting("", "OPENSTOR_CLI_ADMIN_URL", "test", "http://configured:9001", "http://s3:9000"); actual != "http://configured:9001" {
 		t.Fatal(actual)
 	}
-	if actual := adminSetting("", "OC_ADMIN_URL", "test", "", "http://s3:9000"); actual != "http://s3:9000" {
+	if actual := adminSetting("", "OPENSTOR_CLI_ADMIN_URL", "test", "", "http://s3:9000"); actual != "http://s3:9000" {
 		t.Fatal(actual)
 	}
 }
@@ -141,7 +141,7 @@ func TestAdminIndependentCA(t *testing.T) {
 func TestPrometheusSplitTargetAndModes(t *testing.T) {
 	cfg := &aliasConfigV10{URL: "https://s3.example:9000", AdminURL: "https://admin.example:9001", AccessKey: "test-access", SecretKey: "test-secret"}
 	info := madmin.InfoMessage{Servers: []madmin.ServerProperties{{Version: "development"}}}
-	for kind, path := range map[string]string{"cluster": "/otterio/v2/metrics/cluster", "node": "/otterio/v2/metrics/node", "legacy": "/otterio/prometheus/metrics"} {
+	for kind, path := range map[string]string{"cluster": "/openstor/v2/metrics/cluster", "node": "/openstor/v2/metrics/node"} {
 		output, err := buildPrometheusConfig(cfg, info, kind, false)
 		if err != nil {
 			t.Fatal(err)
@@ -166,8 +166,10 @@ func TestPrometheusSplitTargetAndModes(t *testing.T) {
 	if _, err := buildPrometheusConfig(cfg, madmin.InfoMessage{}, "cluster", false); err == nil {
 		t.Fatal("empty server info accepted")
 	}
-	if _, err := buildPrometheusConfig(cfg, info, "unknown", false); err == nil {
-		t.Fatal("unknown metrics type accepted")
+	for _, kind := range []string{"unknown", "legacy"} {
+		if _, err := buildPrometheusConfig(cfg, info, kind, false); err == nil {
+			t.Fatalf("unsupported metrics type %q accepted", kind)
+		}
 	}
 	cfg.SessionToken = "temporary"
 	if _, err := buildPrometheusConfig(cfg, info, "cluster", false); err == nil {
@@ -227,7 +229,7 @@ func TestAdminCommandOverrideAcrossNestedContexts(t *testing.T) {
 
 func TestAdminBodylessPolicyRequest(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodPut || r.URL.Path != "/otterio/admin/v3/set-user-or-group-policy" {
+		if r.Method != http.MethodPut || r.URL.Path != "/openstor/admin/v3/set-user-or-group-policy" {
 			t.Error("wrong policy request")
 		}
 		if r.ContentLength != 0 || len(r.TransferEncoding) != 0 {

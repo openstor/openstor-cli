@@ -23,14 +23,14 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/soulteary/mc/internal/clienttransport"
-	"github.com/soulteary/mc/internal/console/web"
-	"github.com/soulteary/mc/internal/consoleapi"
+	"github.com/openstor/openstor-cli/internal/clienttransport"
+	"github.com/openstor/openstor-cli/internal/console/web"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
 )
 
 const (
-	nativeCookieName = "__Host-oc_console_session"
-	cookieName       = "oc_console_session"
+	nativeCookieName = "__Host-openstor_console_session"
+	cookieName       = "openstor_console_session"
 	maxSessions      = 16
 	maxLoginBody     = 1024
 	maxQueryLength   = 24 * 1024
@@ -301,7 +301,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	// this browser session and cancels its request; Origin and CSRF checks
 	// still run below. Storage actions and new logins remain blocked.
 	if rotating && r.URL.Path != "/api/logout" {
-		writeError(w, http.StatusServiceUnavailable, "credential_change_pending", "The account secret is being changed. Wait for the result before restarting OC.")
+		writeError(w, http.StatusServiceUnavailable, "credential_change_pending", "The account secret is being changed. Wait for the result before restarting openstor-console.")
 		return
 	}
 	if !strings.HasPrefix(r.URL.Path, "/api/") {
@@ -680,7 +680,7 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 		if closed {
 			writeError(w, http.StatusServiceUnavailable, "console_closed", "The console has stopped.")
 		} else if rotating {
-			writeError(w, http.StatusServiceUnavailable, "credential_change_pending", "The account secret is being changed. Wait for the result before restarting OC.")
+			writeError(w, http.StatusServiceUnavailable, "credential_change_pending", "The account secret is being changed. Wait for the result before restarting openstor-console.")
 		} else if r.Context().Err() != nil {
 			writeError(w, http.StatusServiceUnavailable, "connection_unavailable", "The sign-in request stopped.")
 		} else {

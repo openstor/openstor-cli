@@ -19,18 +19,18 @@
 
 /*
  * Below main package has canonical imports for 'go get' and 'go build'
- * to work with all other clones of github.com/soulteary/mc repository. For
+ * to work with all other clones of github.com/openstor/openstor-cli repository. For
  * more information refer https://golang.org/doc/go1.4#canonicalimports
  */
 
-package main // import "github.com/soulteary/mc"
+package main // import "github.com/openstor/openstor-cli"
 
 import (
 	"os"
 
-	mc "github.com/soulteary/mc/cmd"
+	cli "github.com/openstor/openstor-cli/cmd"
 )
 
 func main() {
-	mc.Main(os.Args)
+	cli.Main(os.Args)
 }

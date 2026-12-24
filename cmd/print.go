@@ -17,7 +17,7 @@
 package cmd
 
 import (
-	"github.com/soulteary/otterio/pkg/console"
+	"github.com/openstor/openstor/pkg/console"
 )
 
 // message interface for all structured messages implementing JSON(), String() methods.

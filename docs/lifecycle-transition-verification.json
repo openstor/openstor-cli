@@ -6,11 +6,11 @@
   "goVersion": "go version go1.27.1 darwin/arm64",
   "bases": {
     "oc": "69a9e7ca8447df14301c4dcdf3f3e6e8f1ba9160",
-    "otterio": "6f6d0835ddff68020f1491c403b958fade22841f"
+    "openstor": "6f6d0835ddff68020f1491c403b958fade22841f"
   },
   "modules": {
-    "otterio": "v0.0.0-20261008035209-6f6d0835ddff",
-    "storageSDK": "github.com/soulteary/otterio-sdk/v7 v7.3.1",
+    "openstor": "v0.0.0-20261008035209-6f6d0835ddff",
+    "storageSDK": "github.com/openstor/openstor-sdk/v8 v7.3.1",
     "lockFilesUnchanged": true,
     "noModuleReplace": true,
     "moduleCacheNotEdited": true
@@ -25,7 +25,7 @@
         "GOOS": "darwin"
       }
     },
-    "oc-console": {
+    "openstor-console": {
       "sha256": "b42c13dd3719525be71b9b13a3afd5be1fe78084829b775743d5b25dfc4099d9",
       "goVersion": "go1.27.1",
       "platform": {
@@ -34,7 +34,7 @@
         "GOOS": "darwin"
       }
     },
-    "otterio-with-transition": {
+    "openstor-with-transition": {
       "sha256": "d7af7e6e5f1cedf16b1348ad32f90cc56fd6dbbf3ce88e1bf1e32194eaaabcd0",
       "goVersion": "go1.27.1",
       "platform": {
@@ -43,7 +43,7 @@
         "GOOS": "darwin"
       }
     },
-    "otterio-unpatched": {
+    "openstor-unpatched": {
       "sha256": "d93dcd4bd47ce89cce5781c64989b6199c831e015a7ebb5a1b1bc3c8fd69e2e4",
       "goVersion": "go1.27.1",
       "platform": {
@@ -52,7 +52,7 @@
         "GOOS": "darwin"
       }
     },
-    "oc-console-linux-amd64": {
+    "openstor-console-linux-amd64": {
       "sha256": "e2f61740a3c8aeab5e98886cd6cba7590db9da73bfc10baa8d54008cc64a0fdd",
       "goVersion": "go1.27.1",
       "platform": {
@@ -61,7 +61,7 @@
         "GOOS": "linux"
       }
     },
-    "oc-console-windows-amd64": {
+    "openstor-console-windows-amd64": {
       "sha256": "07470811c47785b4df403627ce09e421027ef4a2963e1d6e2f623a706a1f1ed0",
       "goVersion": "go1.27.1",
       "platform": {
@@ -331,7 +331,7 @@
       "name": "exact patched server affected cmd race",
       "status": "passed",
       "logSHA256": "878b998c851a5a7f4230e666082bcc23e3f6b81933b68c66e22ac3ceeed11d27",
-      "output": "ok  \tgithub.com/soulteary/otterio/cmd\t56.543s",
+      "output": "ok  \tgithub.com/openstor/openstor/cmd\t56.543s",
       "selector": "TestBucketConfig|TestSelfCredentials|TestBucketTarget|TestTransition|TestXLStorageInline|TestLifecycleTransition|TestLifecycleQueues|TestScannerLifecycle|TestExpiry|TestParseRestore|TestRestoreRequest|TestBeginRestore|TestRestoredVersion|TestPutObjectExpiry|TestConfiguration|TestFiber|TestGetBucket|TestPutBucket|TestDeleteBucket|TestAccountInfo|TestFindFileInfoInQuorum|TestXLV2FormatData|TestErasureDeleteObjectBasic|TestErasureDeleteObjectsErasureSet|TestBucketMetadata",
       "count": 1
     },
@@ -339,18 +339,18 @@
       "name": "exact patched server full lifecycle package race",
       "status": "passed",
       "logSHA256": "f0cbbf2014160c27dafc171e4d7179831f93acf78634f1e9584c41d18903a936",
-      "output": "ok  \tgithub.com/soulteary/otterio/pkg/bucket/lifecycle\t1.700s",
+      "output": "ok  \tgithub.com/openstor/openstor/pkg/bucket/lifecycle\t1.700s",
       "count": 1
     },
     {
       "name": "OC final affected packages race",
       "status": "passed",
       "logSHA256": "bf5aeeb9c25b4fe28f2b7d04f1a3fdc322e9c7c97e80350d8dac104bdfb89384",
-      "output": "ok  \tgithub.com/soulteary/mc/internal/clienttransport\t(cached)\nok  \tgithub.com/soulteary/mc/internal/console\t4.124s\nok  \tgithub.com/soulteary/mc/cmd/oc-console\t1.945s\nok  \tgithub.com/soulteary/mc/cmd\t42.475s",
+      "output": "ok  \tgithub.com/openstor/openstor-cli/internal/clienttransport\t(cached)\nok  \tgithub.com/openstor/openstor-cli/internal/console\t4.124s\nok  \tgithub.com/openstor/openstor-cli/cmd/openstor-console\t1.945s\nok  \tgithub.com/openstor/openstor-cli/cmd\t42.475s",
       "packages": [
         "internal/clienttransport",
         "internal/console",
-        "cmd/oc-console",
+        "cmd/openstor-console",
         "cmd"
       ]
     },
@@ -358,7 +358,7 @@
       "name": "OC complete storageclient race",
       "status": "passed",
       "logSHA256": "f9026f711a43ca322904e054f8704f8d9f45b6dd131f99350a992862f0c62325",
-      "output": "ok  \tgithub.com/soulteary/mc/internal/storageclient\t23.302s",
+      "output": "ok  \tgithub.com/openstor/openstor-cli/internal/storageclient\t23.302s",
       "count": 1
     },
     {
@@ -559,7 +559,7 @@
     "note": "Bounded review and tests; not proof of absence of all defects."
   },
   "notValidated": [
-    "Full OtterIO test suite and remote CI execution",
+    "Full OpenStor test suite and remote CI execution",
     "Distributed clusters, gateways, filesystem tiering and multi-pool erasure",
     "External S3 providers, remote retention policies and provider-specific version allocation",
     "Disk exhaustion, prolonged soak and every erasure layout",

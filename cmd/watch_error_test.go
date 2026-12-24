@@ -16,7 +16,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/soulteary/mc/pkg/probe"
+	"github.com/openstor/openstor-cli/pkg/probe"
 	"github.com/urfave/cli/v3"
 )
 
@@ -69,11 +69,11 @@ func TestWrappedAPINotImplementedClassification(t *testing.T) {
 }
 
 func TestWatchErrorCLIHelper(t *testing.T) {
-	if os.Getenv("OC_TEST_WATCH_ERROR_HELPER") != "1" {
+	if os.Getenv("OPENSTOR_CLI_TEST_WATCH_ERROR_HELPER") != "1" {
 		return
 	}
-	args := []string{"oc", "--config-dir", os.Getenv("OC_TEST_WATCH_ERROR_CONFIG")}
-	if os.Getenv("OC_TEST_WATCH_ERROR_TEXT") != "1" {
+	args := []string{"oc", "--config-dir", os.Getenv("OPENSTOR_CLI_TEST_WATCH_ERROR_CONFIG")}
+	if os.Getenv("OPENSTOR_CLI_TEST_WATCH_ERROR_TEXT") != "1" {
 		args = append(args, "--json")
 	}
 	Main(append(args, "watch", "store/bucket"))
@@ -201,14 +201,14 @@ func newWatchErrorCommand(t *testing.T, ctx context.Context, endpoint string, te
 	for _, entry := range os.Environ() {
 		name, _, _ := strings.Cut(entry, "=")
 		switch name {
-		case "OC_HOST_store", "MC_HOST_store", "OC_HOSTS_store", "MC_HOSTS_store", "OC_TEST_WATCH_ERROR_HELPER", "OC_TEST_WATCH_ERROR_CONFIG", "OC_TEST_WATCH_ERROR_TEXT":
+		case "OPENSTOR_CLI_HOST_store", "OPENSTOR_CLI_HOSTS_store", "OPENSTOR_CLI_TEST_WATCH_ERROR_HELPER", "OPENSTOR_CLI_TEST_WATCH_ERROR_CONFIG", "OPENSTOR_CLI_TEST_WATCH_ERROR_TEXT":
 			continue
 		}
 		command.Env = append(command.Env, entry)
 	}
-	command.Env = append(command.Env, "OC_TEST_WATCH_ERROR_HELPER=1", "OC_TEST_WATCH_ERROR_CONFIG="+dir)
+	command.Env = append(command.Env, "OPENSTOR_CLI_TEST_WATCH_ERROR_HELPER=1", "OPENSTOR_CLI_TEST_WATCH_ERROR_CONFIG="+dir)
 	if text {
-		command.Env = append(command.Env, "OC_TEST_WATCH_ERROR_TEXT=1")
+		command.Env = append(command.Env, "OPENSTOR_CLI_TEST_WATCH_ERROR_TEXT=1")
 	}
 	return command
 }

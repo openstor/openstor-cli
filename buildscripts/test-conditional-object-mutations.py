@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright 2026 soulteary. Licensed under the Apache License, Version 2.0.
-"""Test conditional console mutations against disposable local OtterIO processes."""
+"""Test conditional console mutations against disposable local OpenStor processes."""
 import argparse
 import hashlib
 import json
@@ -58,7 +58,7 @@ def main():
     if not binary.is_file() or not server_source.is_dir() or not (oc / 'go.mod').is_file():
         parser.error('Provide an existing OC worktree, local server binary and its source worktree.')
     module = (oc / 'go.mod').read_text()
-    pin = re.search(r'^\s*github\.com/soulteary/otterio-sdk/v7\s+(\S+)', module, re.M)
+    pin = re.search(r'^\s*github\.com/openstor/openstor-sdk/v7\s+(\S+)', module, re.M)
     if not pin or re.search(r'^replace\b', module, re.M):
         parser.error('The OC worktree must use its declared storage SDK dependency without module replacements.')
     if args.server_overlay and not args.server_overlay.is_file():
@@ -70,7 +70,7 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     overlay = output / 'overlay.json'
     overlay.write_text(json.dumps({'Replace': {str(oc / 'internal/storageclient/conditional_object_mutations_live_test.go'): str(fixture)}}, indent=2)+'\n')
-    env = dict(os.environ, GOTOOLCHAIN='local', GOMAXPROCS='2', OC_CONDITIONAL_SERVER_BINARY=str(binary))
+    env = dict(os.environ, GOTOOLCHAIN='local', GOMAXPROCS='2', OPENSTOR_CLI_CONDITIONAL_SERVER_BINARY=str(binary))
     command = [str(go), 'test', '-mod=readonly', '-p', '2', '-count=1', '-timeout=8m', '-json', '-overlay='+str(overlay)]
     if args.race:
         command.append('-race')

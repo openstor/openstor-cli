@@ -199,7 +199,7 @@ func (s *localPartial) cleanup() error {
 func openLocalPartial(dir string) (*os.Root, localPartialManifest, error) {
 	var manifest localPartialManifest
 	if !partialDirCandidate(dir) {
-		return nil, manifest, fmt.Errorf("not an OC staging directory")
+		return nil, manifest, fmt.Errorf("not an OpenStor CLI staging directory")
 	}
 	info, err := os.Lstat(dir)
 	if err != nil {
@@ -305,12 +305,12 @@ func nameTooLong(err error) bool {
 
 func localPartials(target string) ([]*ClientContent, error) {
 	var found []*ClientContent
-	legacy := target + partSuffix
-	if info, err := os.Lstat(legacy); err == nil {
+	existing := target + partSuffix
+	if info, err := os.Lstat(existing); err == nil {
 		if !info.IsDir() {
-			found = append(found, &ClientContent{URL: *newClientURL(target), Size: info.Size(), Time: info.ModTime(), Type: info.Mode(), fsPartialPath: legacy, fsPartialInfo: info})
+			found = append(found, &ClientContent{URL: *newClientURL(target), Size: info.Size(), Time: info.ModTime(), Type: info.Mode(), fsPartialPath: existing, fsPartialInfo: info})
 		}
-	} else if !os.IsNotExist(err) && !legacyPartialNameTooLong(target, err) {
+	} else if !os.IsNotExist(err) && !partialNameTooLong(target, err) {
 		return nil, err
 	}
 	entries, err := os.ReadDir(filepath.Dir(target))
@@ -330,9 +330,9 @@ func localPartials(target string) ([]*ClientContent, error) {
 }
 
 // Windows may report ERROR_INVALID_NAME instead of ERROR_FILENAME_EXCED_RANGE
-// when the legacy suffix pushes a valid filename beyond 255 UTF-16 code units.
-// Do not suppress ERROR_INVALID_NAME for an otherwise short legacy name.
-func legacyPartialNameTooLong(target string, err error) bool {
+// when the suffix pushes a valid filename beyond 255 UTF-16 code units.
+// Do not suppress ERROR_INVALID_NAME for an otherwise short name.
+func partialNameTooLong(target string, err error) bool {
 	if nameTooLong(err) {
 		return true
 	}

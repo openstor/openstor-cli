@@ -24,10 +24,10 @@ import (
 
 	humanize "github.com/dustin/go-humanize"
 	"github.com/fatih/color"
-	json "github.com/soulteary/mc/pkg/colorjson"
-	"github.com/soulteary/mc/pkg/probe"
-	"github.com/soulteary/otterio-sdk/v7/pkg/notification"
-	"github.com/soulteary/otterio/pkg/console"
+	json "github.com/openstor/openstor-cli/pkg/colorjson"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor-sdk/v8/pkg/notification"
+	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -70,16 +70,16 @@ FLAGS:
   {{range .VisibleFlags}}{{.}}
   {{end}}{{end}}
 EXAMPLES:
-  1. Watch new S3 operations on a OtterIO server
+  1. Watch new S3 operations on a OpenStor server
      {{Prompt}} {{.FullName}} store/testbucket
 
-  2. Watch new events for a specific prefix "output/"  on OtterIO server.
+  2. Watch new events for a specific prefix "output/"  on OpenStor server.
      {{Prompt}} {{.FullName}} --prefix "output/" store/testbucket
 
-  3. Watch new events for a specific suffix ".jpg" on OtterIO server.
+  3. Watch new events for a specific suffix ".jpg" on OpenStor server.
      {{Prompt}} {{.FullName}} --suffix ".jpg" store/testbucket
 
-  4. Watch new events on a specific prefix and suffix on OtterIO server.
+  4. Watch new events on a specific prefix and suffix on OpenStor server.
      {{Prompt}} {{.FullName}} --suffix ".jpg" --prefix "photos/" store/testbucket
 
   5. Site level watch (except new buckets created after running this command)

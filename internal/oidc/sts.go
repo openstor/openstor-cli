@@ -166,7 +166,7 @@ func (c *Client) assume(ctx context.Context, token string, cl claims) (Credentia
 	if c.config.SessionPolicy != "" {
 		form.Set("Policy", c.config.SessionPolicy)
 	}
-	// No DurationSeconds: pinned OtterIO retains ID token expiry as-is.
+	// No DurationSeconds: pinned OpenStor retains ID token expiry as-is.
 	b, err := c.request(ctx, "POST", c.config.STSEndpoint, form)
 	if err != nil {
 		return Credentials{}, err

@@ -12,18 +12,18 @@ RUN go mod download
 COPY . .
 ARG TARGETOS=linux
 ARG TARGETARCH
-RUN GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags "$(go run buildscripts/gen-ldflags.go)" -o /out/oc .
-RUN GOOS=$TARGETOS GOARCH=$TARGETARCH go build -mod=readonly -trimpath -o /out/oc-console ./cmd/oc-console
+RUN GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags "$(go run buildscripts/gen-ldflags.go)" -o /out/openstor-cli .
+RUN GOOS=$TARGETOS GOARCH=$TARGETARCH go build -mod=readonly -trimpath -o /out/openstor-console ./cmd/openstor-console
 
 FROM registry.access.redhat.com/ubi8/ubi-minimal:8.10
-LABEL org.opencontainers.image.title="OC" \
-      org.opencontainers.image.source="https://github.com/soulteary/mc"
-COPY --from=builder /out/oc /usr/bin/oc
-COPY --from=builder /out/oc-console /usr/bin/oc-console
+LABEL org.opencontainers.image.title="OpenStor CLI" \
+      org.opencontainers.image.source="https://github.com/openstor/openstor-cli"
+COPY --from=builder /out/openstor-cli /usr/bin/openstor-cli
+COPY --from=builder /out/openstor-console /usr/bin/openstor-console
 COPY --from=builder /src/CREDITS /licenses/CREDITS
 COPY --from=builder /src/LICENSE /licenses/LICENSE
 COPY --from=builder /src/NOTICE /licenses/NOTICE
 COPY --from=builder /src/internal/notify/LICENSE /licenses/notify-LICENSE
 COPY --from=builder /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
 ENV SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
-ENTRYPOINT ["oc"]
+ENTRYPOINT ["openstor-cli"]

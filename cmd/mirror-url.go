@@ -26,8 +26,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/soulteary/mc/pkg/probe"
-	"github.com/soulteary/otterio/pkg/wildcard"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor/pkg/wildcard"
 	"github.com/urfave/cli/v3"
 )
 
@@ -46,12 +46,6 @@ func checkMirrorSyntax(ctx context.Context, cliCtx *cli.Command, encKeyDB map[st
 	URLs := cliCtx.Args().Slice()
 	srcURL = URLs[0]
 	tgtURL = URLs[1]
-
-	if cliCtx.Bool("force") && cliCtx.Bool("remove") {
-		errorIf(errInvalidArgument().Trace(URLs...), "`--force` is deprecated, please use `--overwrite` instead with `--remove` for the same functionality.")
-	} else if cliCtx.Bool("force") {
-		errorIf(errInvalidArgument().Trace(URLs...), "`--force` is deprecated, please use `--overwrite` instead for the same functionality.")
-	}
 
 	_, expandedSourcePath, _ := mustExpandAlias(srcURL)
 	srcClient := newClientURL(expandedSourcePath)

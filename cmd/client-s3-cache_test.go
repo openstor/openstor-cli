@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/soulteary/mc/pkg/probe"
-	minio "github.com/soulteary/otterio-sdk/v7"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	minio "github.com/openstor/openstor-sdk/v8"
 )
 
 func TestS3CacheIsolation(t *testing.T) {
@@ -30,7 +30,7 @@ func TestS3CacheIsolation(t *testing.T) {
 		{"access key", func(c *Config) { c.AccessKey = "other" }},
 		{"secret key", func(c *Config) { c.SecretKey = "othersecret" }},
 		{"session token", func(c *Config) { c.SessionToken = "othertoken" }},
-		{"signature", func(c *Config) { c.Signature = "s3v2" }},
+		{"signature", func(c *Config) { c.Signature = "invalid" }},
 		{"insecure", func(c *Config) { c.Insecure = true }},
 		{"debug", func(c *Config) { c.Debug = true }},
 		{"lookup", func(c *Config) { c.Lookup = minio.BucketLookupPath }},
@@ -67,12 +67,12 @@ func TestS3CacheUserAgentIsolation(t *testing.T) {
 		fmt.Fprint(w, "</Name></Bucket></Buckets></ListAllMyBucketsResult>")
 	}))
 	defer server.Close()
-	previousFactory, previousLoader := S3New, loadMcConfig
+	previousFactory, previousLoader := S3New, loadOpenStorCLIConfig
 	S3New = newFactory()
-	loadMcConfig = func() (*configV10, *probe.Error) { return newConfigV10(), nil }
-	t.Cleanup(func() { S3New, loadMcConfig = previousFactory, previousLoader })
-	t.Setenv("OC_HOST_cachetest", strings.Replace(server.URL, "://", "://access:secret123@", 1))
-	t.Setenv("OC_REGION", "us-east-1")
+	loadOpenStorCLIConfig = func() (*configV10, *probe.Error) { return newConfigV10(), nil }
+	t.Cleanup(func() { S3New, loadOpenStorCLIConfig = previousFactory, previousLoader })
+	t.Setenv("OPENSTOR_CLI_HOST_cachetest", strings.Replace(server.URL, "://", "://access:secret123@", 1))
+	t.Setenv("OPENSTOR_CLI_REGION", "us-east-1")
 	normal, err := newClient("cachetest")
 	if err != nil {
 		t.Fatal(err)
@@ -136,9 +136,9 @@ func TestS3CacheUserAgentIsolation(t *testing.T) {
 }
 
 func TestClientAppInfoFilesystem(t *testing.T) {
-	previousLoader := loadMcConfig
-	loadMcConfig = func() (*configV10, *probe.Error) { return newConfigV10(), nil }
-	t.Cleanup(func() { loadMcConfig = previousLoader })
+	previousLoader := loadOpenStorCLIConfig
+	loadOpenStorCLIConfig = func() (*configV10, *probe.Error) { return newConfigV10(), nil }
+	t.Cleanup(func() { loadOpenStorCLIConfig = previousLoader })
 	client, err := newClientWithAppInfo(t.TempDir(), uaMirrorAppName, "test-version")
 	if err != nil {
 		t.Fatal(err)
@@ -170,14 +170,14 @@ func TestS3CacheReuse(t *testing.T) {
 }
 
 func TestS3CacheRegionAndRoots(t *testing.T) {
-	t.Setenv("OC_REGION", "us-east-1")
+	t.Setenv("OPENSTOR_CLI_REGION", "us-east-1")
 	factory := newFactory()
 	config := Config{HostURL: "https://localhost:9000", AccessKey: "abc", SecretKey: "defghi", Signature: "s3v4"}
 	first, err := factory(&config)
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("OC_REGION", "eu-west-1")
+	t.Setenv("OPENSTOR_CLI_REGION", "eu-west-1")
 	second, err := factory(&config)
 	if err != nil {
 		t.Fatal(err)

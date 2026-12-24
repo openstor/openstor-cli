@@ -15,9 +15,9 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/soulteary/mc/internal/clienttransport"
-	"github.com/soulteary/mc/internal/storageclient"
-	"github.com/soulteary/otterio/pkg/certs"
+	"github.com/openstor/openstor-cli/internal/clienttransport"
+	"github.com/openstor/openstor-cli/internal/storageclient"
+	"github.com/openstor/openstor/pkg/certs"
 )
 
 type options struct {
@@ -48,18 +48,16 @@ type aliasConfig struct {
 var aliasName = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$`)
 
 func defaultConfigDir(getenv func(string) string) (string, error) {
-	for _, key := range []string{"OC_CONFIG_DIR", "MC_CONFIG_DIR"} {
-		if dir := getenv(key); dir != "" {
-			return dir, nil
-		}
+	if dir := getenv("OPENSTOR_CLI_CONFIG_DIR"); dir != "" {
+		return dir, nil
 	}
 	homeDir, err := os.UserHomeDir()
 	if err != nil {
-		return "", errors.New("cannot determine the OC configuration directory; use --config-dir")
+		return "", errors.New("cannot determine the OpenStor CLI configuration directory; use --config-dir")
 	}
-	name := ".oc"
+	name := ".openstor-cli"
 	if runtime.GOOS == "windows" {
-		name = "oc"
+		name = "openstor-cli"
 	}
 	return filepath.Join(homeDir, name), nil
 }
@@ -82,38 +80,38 @@ func loadClientConfig(opts options, getenv func(string) string) (storageclient.C
 	}
 	file, err := os.Open(filepath.Join(opts.configDir, "config.json"))
 	if err != nil {
-		return result, errors.New("cannot read OC config.json; configure an alias with oc or select --config-dir")
+		return result, errors.New("cannot read OpenStor CLI config.json; configure an alias with openstor-cli or select --config-dir")
 	}
 	defer file.Close()
 	const maxConfigSize = 4 << 20
 	data, err := io.ReadAll(io.LimitReader(file, maxConfigSize+1))
 	if err != nil || len(data) > maxConfigSize {
-		return result, errors.New("OC configuration cannot be read or exceeds 4 MiB")
+		return result, errors.New("OpenStor CLI configuration cannot be read or exceeds 4 MiB")
 	}
 	var cfg struct {
 		Version string                 `json:"version"`
 		Aliases map[string]aliasConfig `json:"aliases"`
 	}
 	if json.Unmarshal(data, &cfg) != nil || cfg.Version != "10" {
-		return result, errors.New("oc-console requires a valid OC version 10 configuration")
+		return result, errors.New("openstor-console requires a valid OpenStor CLI version 10 configuration")
 	}
 	selected, ok := cfg.Aliases[opts.alias]
 	if !ok {
-		return result, errors.New("selected alias is absent from OC config.json")
+		return result, errors.New("selected alias is absent from OpenStor CLI config.json")
 	}
-	if getenv("OC_HOST_"+opts.alias) != "" || getenv("MC_HOST_"+opts.alias) != "" {
-		return result, errors.New("host environment overrides are not supported by oc-console; configure the selected alias in config.json")
+	if getenv("OPENSTOR_CLI_HOST_"+opts.alias) != "" {
+		return result, errors.New("host environment overrides are not supported by openstor-console; configure the selected alias in config.json")
 	}
 	result = storageclient.Config{
 		S3URL:     selected.URL,
-		AdminURL:  adminSetting(opts.adminURL, "OC_ADMIN_URL", opts.alias, selected.AdminURL, selected.URL, getenv),
+		AdminURL:  adminSetting(opts.adminURL, "OPENSTOR_CLI_ADMIN_URL", opts.alias, selected.AdminURL, selected.URL, getenv),
 		AccessKey: selected.AccessKey, SecretKey: selected.SecretKey, SessionToken: selected.SessionToken,
-		API: selected.API, Path: selected.Path, AppName: "oc-console", AppVersion: version,
+		API: selected.API, Path: selected.Path, AppName: "openstor-console", AppVersion: version,
 	}
-	result.ShareURL = adminSetting(opts.shareURL, "OC_SHARE_URL", opts.alias, "", "", getenv)
+	result.ShareURL = adminSetting(opts.shareURL, "OPENSTOR_CLI_SHARE_URL", opts.alias, "", "", getenv)
 	result.RootCAs, err = certs.GetRootCAs(filepath.Join(opts.configDir, "certs", "CAs"))
 	if err != nil {
-		return storageclient.Config{}, errors.New("cannot load OC certificates from certs/CAs")
+		return storageclient.Config{}, errors.New("cannot load OpenStor CLI certificates from certs/CAs")
 	}
 	if opts.s3CA != "" {
 		result.RootCAs, _, err = clienttransport.LoadCAFile(opts.s3CA)
@@ -123,7 +121,7 @@ func loadClientConfig(opts options, getenv func(string) string) (storageclient.C
 	}
 	// Match the CLI fallback when no independent management CA is selected.
 	result.AdminRootCAs = result.RootCAs
-	adminCA := adminSetting(opts.adminCA, "OC_ADMIN_CA", opts.alias, selected.AdminCAFile, "", getenv)
+	adminCA := adminSetting(opts.adminCA, "OPENSTOR_CLI_ADMIN_CA", opts.alias, selected.AdminCAFile, "", getenv)
 	if adminCA != "" {
 		result.AdminRootCAs, _, err = clienttransport.LoadCAFile(adminCA)
 		if err != nil {
@@ -140,7 +138,7 @@ func validateListenAddress(address string) error {
 	}
 	ip, err := netip.ParseAddr(host)
 	if err != nil || !ip.IsLoopback() || ip.Zone() != "" {
-		return errors.New("oc-console currently accepts only literal loopback listen addresses")
+		return errors.New("openstor-console currently accepts only literal loopback listen addresses")
 	}
 	number, err := strconv.Atoi(port)
 	if err != nil || number < 0 || number > 65535 {

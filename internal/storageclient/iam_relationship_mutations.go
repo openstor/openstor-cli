@@ -11,10 +11,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/soulteary/mc/internal/consoleapi"
-	"github.com/soulteary/otterio-sdk/v7/pkg/credentials"
-	"github.com/soulteary/otterio-sdk/v7/pkg/signer"
-	"github.com/soulteary/otterio/pkg/madmin"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
+	"github.com/openstor/openstor-sdk/v8/pkg/credentials"
+	"github.com/openstor/openstor-sdk/v8/pkg/signer"
+	"github.com/openstor/openstor/pkg/madmin"
 )
 
 var _ consoleapi.IAMRelationshipMutationsBackend = (*Client)(nil)
@@ -53,8 +53,8 @@ func (c *Client) dispatchRelationshipMutation(ctx context.Context, route string,
 	// snapshots before any network mutation. The server rechecks atomically.
 	relationData, _ := json.Marshal(relation)
 	header := http.Header{}
-	header.Set("X-Otterio-IAM-Relationships", "v1")
-	header.Set("X-Otterio-IAM-Impact-Revision", relation.Revision)
+	header.Set("X-OpenStor-IAM-Relationships", "v1")
+	header.Set("X-OpenStor-IAM-Impact-Revision", relation.Revision)
 	if _, err := decodeIAMRelationships(relationData, header, binding.Kind, binding.Target, time.Now().UTC()); err != nil {
 		return result, err
 	}
@@ -68,7 +68,7 @@ func (c *Client) dispatchRelationshipMutation(ctx context.Context, route string,
 			return result, invalidRequest()
 		}
 	}
-	endpoint, err := url.Parse(c.adminEndpoint + "/otterio/admin/v3/" + route)
+	endpoint, err := url.Parse(c.adminEndpoint + "/openstor/admin/v3/" + route)
 	if err != nil {
 		return result, configError()
 	}
@@ -83,8 +83,8 @@ func (c *Client) dispatchRelationshipMutation(ctx context.Context, route string,
 	}
 	request.Header.Set("User-Agent", c.appName+"/"+c.appVersion)
 	request.Header.Set(iamBindingsCondition, binding.Revision)
-	request.Header.Set("X-Otterio-IAM-Impact-If-Match", relation.Revision)
-	request.Header.Set("X-Otterio-IAM-Impact-Expires", relation.ExpiresAt.UTC().Format(time.RFC3339Nano))
+	request.Header.Set("X-OpenStor-IAM-Impact-If-Match", relation.Revision)
+	request.Header.Set("X-OpenStor-IAM-Impact-Expires", relation.ExpiresAt.UTC().Format(time.RFC3339Nano))
 	setPayloadHash(request, data)
 	request = signer.SignV4(*request, credential.AccessKeyID, credential.SecretAccessKey, credential.SessionToken, "")
 	// One dispatch only: do not replay an IAM mutation after an uncertain result.

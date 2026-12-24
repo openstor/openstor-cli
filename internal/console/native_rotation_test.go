@@ -9,7 +9,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/soulteary/mc/internal/consoleapi"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
 )
 
 func nativeRotationFixture(t *testing.T, rotate func(context.Context, string) error, loginGate func(NativeCredentials)) *Server {

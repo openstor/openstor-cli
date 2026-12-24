@@ -8,8 +8,8 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/soulteary/mc/internal/consoleapi"
-	"github.com/soulteary/mc/internal/oidc"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
+	"github.com/openstor/openstor-cli/internal/oidc"
 )
 
 // OIDCConfig contains only administrator-selected endpoints and a client factory.
@@ -29,7 +29,7 @@ type oidcRequestSession struct {
 	hash [32]byte
 }
 
-const oidcBindingCookie = "__Host-oc_oidc_binding"
+const oidcBindingCookie = "__Host-openstor_oidc_binding"
 
 func sameSession(a, b *session) bool {
 	return a == b || (a != nil && b != nil && a.oidc != nil && a.oidc == b.oidc)

@@ -17,7 +17,7 @@
 package cmd
 
 import (
-	"github.com/soulteary/mc/pkg/probe"
+	"github.com/openstor/openstor-cli/pkg/probe"
 )
 
 // URLs contains source and target urls

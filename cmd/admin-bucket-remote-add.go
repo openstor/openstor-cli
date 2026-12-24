@@ -26,11 +26,11 @@ import (
 
 	humanize "github.com/dustin/go-humanize"
 	"github.com/fatih/color"
-	json "github.com/soulteary/mc/pkg/colorjson"
-	"github.com/soulteary/mc/pkg/probe"
-	"github.com/soulteary/otterio/pkg/auth"
-	"github.com/soulteary/otterio/pkg/console"
-	"github.com/soulteary/otterio/pkg/madmin"
+	json "github.com/openstor/openstor-cli/pkg/colorjson"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor/pkg/auth"
+	"github.com/openstor/openstor/pkg/console"
+	"github.com/openstor/openstor/pkg/madmin"
 	"github.com/urfave/cli/v3"
 )
 
@@ -98,14 +98,14 @@ FLAGS:
   {{range .VisibleFlags}}{{.}}
   {{end}}
 EXAMPLES:
-  1. Set a new remote replication target "targetbucket" in region "us-west-1" on https://minio.siteb.example.com for bucket 'sourcebucket'.
-     {{Prompt}} {{.FullName}} sitea/sourcebucket https://foobar:foo12345@minio.siteb.example.com/targetbucket \
+  1. Set a new remote replication target "targetbucket" in region "us-west-1" on https://s3.siteb.example.com for bucket 'sourcebucket'.
+     {{Prompt}} {{.FullName}} sitea/sourcebucket https://foobar:foo12345@s3.siteb.example.com/targetbucket \
          --service "replication" --region "us-west-1"
 
-  2. Set a new remote replication target 'targetbucket' in region "us-west-1" on https://minio.siteb.example.com for
+  2. Set a new remote replication target 'targetbucket' in region "us-west-1" on https://s3.siteb.example.com for
 	 bucket 'sourcebucket' with bandwidth set to 2 gigabits per second. Enable synchronous replication to the target
 	 and perform health check of target every 100 seconds
-     {{Prompt}} {{.FullName}} sitea/sourcebucket https://foobar:foo12345@minio.siteb.example.com/targetbucket \
+     {{Prompt}} {{.FullName}} sitea/sourcebucket https://foobar:foo12345@s3.siteb.example.com/targetbucket \
          --service "replication" --region "us-west-1 --bandwidth "2G" --sync
 `,
 }

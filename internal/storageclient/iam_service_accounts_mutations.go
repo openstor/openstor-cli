@@ -11,11 +11,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/soulteary/mc/internal/consoleapi"
-	"github.com/soulteary/otterio-sdk/v7/pkg/credentials"
-	"github.com/soulteary/otterio-sdk/v7/pkg/signer"
-	iampolicy "github.com/soulteary/otterio/pkg/iam/policy"
-	"github.com/soulteary/otterio/pkg/madmin"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
+	"github.com/openstor/openstor-sdk/v8/pkg/credentials"
+	"github.com/openstor/openstor-sdk/v8/pkg/signer"
+	iampolicy "github.com/openstor/openstor/pkg/iam/policy"
+	"github.com/openstor/openstor/pkg/madmin"
 )
 
 var _ consoleapi.IAMRelationshipServiceAccountsBackend = (*Client)(nil)
@@ -46,8 +46,8 @@ func (c *Client) IAMMutateRelationshipServiceAccount(ctx context.Context, args c
 	}
 	data, _ := json.Marshal(relation)
 	headers := http.Header{}
-	headers.Set("X-Otterio-IAM-Relationships", "v1")
-	headers.Set("X-Otterio-IAM-Impact-Revision", relation.Revision)
+	headers.Set("X-OpenStor-IAM-Relationships", "v1")
+	headers.Set("X-OpenStor-IAM-Impact-Revision", relation.Revision)
 	if _, err := decodeIAMRelationships(data, headers, "service-account", args.AccessKey, time.Now().UTC()); err != nil {
 		return result, err
 	}
@@ -70,7 +70,7 @@ func (c *Client) IAMMutateRelationshipServiceAccount(ctx context.Context, args c
 	if err != nil {
 		return result, invalidRequest()
 	}
-	endpoint, err := url.Parse(c.adminEndpoint + "/otterio/admin/v3/iam-relationship-service-accounts")
+	endpoint, err := url.Parse(c.adminEndpoint + "/openstor/admin/v3/iam-relationship-service-accounts")
 	if err != nil {
 		return result, configError()
 	}
@@ -81,8 +81,8 @@ func (c *Client) IAMMutateRelationshipServiceAccount(ctx context.Context, args c
 	}
 	request.Header.Set("Content-Type", "application/octet-stream")
 	request.Header.Set("User-Agent", c.appName+"/"+c.appVersion)
-	request.Header.Set("X-Otterio-IAM-Impact-If-Match", relation.Revision)
-	request.Header.Set("X-Otterio-IAM-Impact-Expires", relation.ExpiresAt.UTC().Format(time.RFC3339Nano))
+	request.Header.Set("X-OpenStor-IAM-Impact-If-Match", relation.Revision)
+	request.Header.Set("X-OpenStor-IAM-Impact-Expires", relation.ExpiresAt.UTC().Format(time.RFC3339Nano))
 	setPayloadHash(request, encrypted)
 	request = signer.SignV4(*request, credential.AccessKeyID, credential.SecretAccessKey, credential.SessionToken, "")
 	response, err := c.adminTransport.RoundTrip(request)

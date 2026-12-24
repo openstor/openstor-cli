@@ -39,7 +39,7 @@ def main():
             response = error
         with response:
             return response.status, response.headers, response.read()
-    login = {'code': args.login_code} if args.login_code else {'accessKey': os.environ['OC_RANGE_ACCESS_KEY'], 'secretKey': os.environ['OC_RANGE_SECRET_KEY']}
+    login = {'code': args.login_code} if args.login_code else {'accessKey': os.environ['OPENSTOR_CLI_RANGE_ACCESS_KEY'], 'secretKey': os.environ['OPENSTOR_CLI_RANGE_SECRET_KEY']}
     status, _, _ = request('/api/login', 'POST', {'Content-Type': 'application/json'}, json.dumps(login).encode())
     assert status == 200, ('login', status)
     path = args.object_path

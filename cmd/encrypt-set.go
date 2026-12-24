@@ -22,9 +22,9 @@ import (
 	"strings"
 
 	"github.com/fatih/color"
-	json "github.com/soulteary/mc/pkg/colorjson"
-	"github.com/soulteary/mc/pkg/probe"
-	"github.com/soulteary/otterio/pkg/console"
+	json "github.com/openstor/openstor-cli/pkg/colorjson"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -48,14 +48,12 @@ EXAMPLES:
   1. Enable SSE-S3 auto encryption on bucket "mybucket" for alias "store".
      {{Prompt}} {{.FullName}} sse-s3 store/mybucket
 
-  2. Enable SSE-KMS auto encryption with kms key on bucket "mybucket" for alias "s3".
-     {{Prompt}} {{.FullName}} sse-kms arn:aws:kms:us-east-1:xxx:key/xxx s3/mybucket{{"  "}}
 `,
 }
 
 // checkEncryptSetSyntax - validate all the passed arguments
 func checkEncryptSetSyntax(ctx *cli.Command) {
-	if ctx.Args().Len() < 2 || ctx.Args().Len() > 3 {
+	if ctx.Args().Len() != 2 {
 		cli.ShowCommandHelpAndExit(context.Background(), ctx, "set", 1) // last argument is exit code
 	}
 }
@@ -66,7 +64,6 @@ type encryptSetMessage struct {
 	URL        string `json:"url"`
 	Encryption struct {
 		Algorithm string `json:"algorithm,omitempty"`
-		KeyID     string `json:"keyId,omitempty"`
 	} `json:"encryption,omitempty"`
 }
 
@@ -95,18 +92,11 @@ func mainEncryptSet(cliCtx *cli.Command) error {
 	// Create a new Client
 	client, err := newClient(aliasedURL)
 	fatalIf(err, "Unable to initialize connection.")
-	var algorithm, keyID string
-	switch len(args) {
-	case 3:
-		algorithm = strings.ToLower(args[0])
-		keyID = args[1]
-	case 2:
-		algorithm = strings.ToLower(args[0])
-	}
-	if algorithm != "sse-s3" && algorithm != "sse-kms" {
+	algorithm := strings.ToLower(args[0])
+	if algorithm != "sse-s3" {
 		fatalIf(probe.NewError(fmt.Errorf("unknown argument `%s` passed", algorithm)), "Invalid encryption algorithm")
 	}
-	fatalIf(client.SetEncryption(ctx, algorithm, keyID), "Unable to enable auto encryption")
+	fatalIf(client.SetEncryption(ctx, algorithm), "Unable to enable auto encryption")
 	msg := encryptSetMessage{
 		Op:     "set",
 		Status: "success",

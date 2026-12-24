@@ -1,9 +1,9 @@
 FROM registry.access.redhat.com/ubi8/ubi-minimal:8.10
 
-LABEL org.opencontainers.image.title="OC" \
-      org.opencontainers.image.source="https://github.com/soulteary/mc"
+LABEL org.opencontainers.image.title="OpenStor CLI" \
+      org.opencontainers.image.source="https://github.com/openstor/openstor-cli"
 
-COPY oc /usr/bin/oc
+COPY openstor-cli /usr/bin/openstor-cli
 COPY CREDITS /licenses/CREDITS
 COPY LICENSE /licenses/LICENSE
 COPY NOTICE /licenses/NOTICE
@@ -11,4 +11,4 @@ COPY internal/notify/LICENSE /licenses/notify-LICENSE
 
 RUN microdnf install ca-certificates --nodocs && microdnf clean all
 
-ENTRYPOINT ["oc"]
+ENTRYPOINT ["openstor-cli"]

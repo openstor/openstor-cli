@@ -5,8 +5,8 @@ import (
 	"errors"
 	"net"
 
-	minio "github.com/soulteary/otterio-sdk/v7"
-	"github.com/soulteary/otterio/pkg/madmin"
+	minio "github.com/openstor/openstor-sdk/v8"
+	"github.com/openstor/openstor/pkg/madmin"
 )
 
 var errWatchStreamClosed = errors.New("watch notification stream closed unexpectedly")

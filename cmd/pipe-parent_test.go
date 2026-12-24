@@ -24,7 +24,7 @@ func TestPipeHelperExitsAfterParentKilled(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	parent := exec.CommandContext(ctx, executable, "-test.run=^TestFSWatchCLIHelper$")
-	parent.Env = append(os.Environ(), "OC_TEST_WATCH_CLI_ARGS="+string(raw))
+	parent.Env = append(os.Environ(), "OPENSTOR_CLI_TEST_WATCH_CLI_ARGS="+string(raw))
 	stdin, err := parent.StdinPipe()
 	if err != nil {
 		t.Fatal(err)

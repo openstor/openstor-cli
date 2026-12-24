@@ -26,10 +26,10 @@ import (
 	"time"
 
 	"github.com/mattn/go-ieproxy"
-	"github.com/soulteary/mc/pkg/httptracer"
-	"github.com/soulteary/mc/pkg/probe"
-	"github.com/soulteary/otterio-sdk/v7/pkg/credentials"
-	"github.com/soulteary/otterio/pkg/madmin"
+	"github.com/openstor/openstor-cli/pkg/httptracer"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor-sdk/v8/pkg/credentials"
+	"github.com/openstor/openstor/pkg/madmin"
 )
 
 // Include every credential and transport setting; different identities, TLS
@@ -133,7 +133,7 @@ func NewAdminFactory() func(config *Config) (*madmin.AdminClient, *probe.Error) 
 			// Set app info.
 			api.SetAppInfo(config.AppName, config.AppVersion)
 
-			// Cache the new OC client with hash of config as key.
+			// Cache the new OpenStor CLI client with hash of config as key.
 			clientCache[key] = api
 		}
 

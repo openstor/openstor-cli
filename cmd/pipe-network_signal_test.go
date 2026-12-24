@@ -54,7 +54,7 @@ func TestPipeS3SignalCancelsNetworkAndAborts(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	command := exec.CommandContext(ctx, executable, "-test.run=^TestFSWatchCLIHelper$")
-	command.Env = append(os.Environ(), "OC_TEST_WATCH_CLI_ARGS="+string(raw))
+	command.Env = append(os.Environ(), "OPENSTOR_CLI_TEST_WATCH_CLI_ARGS="+string(raw))
 	command.Stdin = strings.NewReader("upload input")
 	if err := command.Start(); err != nil {
 		t.Fatal(err)

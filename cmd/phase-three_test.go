@@ -2,112 +2,32 @@ package cmd
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
-	"os"
-	"path/filepath"
 	"runtime"
 	"testing"
 	"time"
 
-	"github.com/soulteary/otterio/pkg/madmin"
+	"github.com/openstor/openstor/pkg/madmin"
 )
 
 func TestClientEnvironmentPrecedence(t *testing.T) {
-	t.Setenv("MC_REGION", "legacy")
-	t.Setenv("OC_REGION", "preferred")
-	if clientEnv("MC_REGION") != "preferred" {
-		t.Fatal("OC value must win")
+	t.Setenv("OPENSTOR_CLI_REGION", "preferred")
+	if clientEnv("OPENSTOR_CLI_REGION") != "preferred" {
+		t.Fatal("canonical CLI value missing")
 	}
-	t.Setenv("OC_REGION", "")
-	if clientEnv("MC_REGION") != "" {
-		t.Fatal("explicit empty OC value must win")
-	}
-	if err := os.Unsetenv("OC_REGION"); err != nil {
-		t.Fatal(err)
-	}
-	if clientEnv("MC_REGION") != "legacy" {
-		t.Fatal("MC fallback missing")
-	}
-	t.Setenv("MC_HOST_store", "http://old:secret@localhost:9000")
-	t.Setenv("OC_HOST_store", "http://new:secret@localhost:9001")
-	value, ok := lookupClientEnv("MC_HOST_store")
-	if !ok || value != "http://new:secret@localhost:9001" {
-		t.Fatal("alias precedence broken")
+	t.Setenv("OPENSTOR_CLI_REGION", "")
+	if clientEnv("OPENSTOR_CLI_REGION") != "" {
+		t.Fatal("explicit empty CLI value must win")
 	}
 }
 
 func TestOCConfigDirectoryIndependentOfExecutable(t *testing.T) {
-	want := ".oc/"
+	want := ".openstor-cli"
 	if runtime.GOOS == "windows" {
-		want = "oc\\"
+		want = "openstor-cli"
 	}
-	if got := defaultMCConfigDir(); got != want {
+	if got := defaultOpenStorCLIConfigDir(); got != want {
 		t.Fatalf("directory %q, want %q", got, want)
-	}
-}
-
-func TestClientConfigImportBackupAndValidation(t *testing.T) {
-	root := t.TempDir()
-	source := filepath.Join(root, "mc", "config.json")
-	dest := filepath.Join(root, "oc", "config.json")
-	for _, path := range []string{source, dest} {
-		if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
-			t.Fatal(err)
-		}
-	}
-	original := []byte(`{"version":"10","aliases":{"store":{"url":"http://localhost:9000","accessKey":"key","secretKey":"secret","api":"S3v4","path":"on","adminURL":"https://localhost:9001","adminCAFile":"ca.pem"}}}`)
-	previous := []byte(`{"version":"10","aliases":{}}`)
-	if err := os.WriteFile(source, original, 0600); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(dest, previous, 0600); err != nil {
-		t.Fatal(err)
-	}
-	count, err := importClientConfig(source, dest)
-	if err != nil || count != 1 {
-		t.Fatalf("import: %d %v", count, err)
-	}
-	unchanged, _ := os.ReadFile(source)
-	if string(unchanged) != string(original) {
-		t.Fatal("source modified")
-	}
-	backups, _ := filepath.Glob(dest + ".backup-*")
-	if len(backups) != 1 {
-		t.Fatal("missing backup")
-	}
-	backup, _ := os.ReadFile(backups[0])
-	if string(backup) != string(previous) {
-		t.Fatal("backup mismatch")
-	}
-	imported, _ := os.ReadFile(dest)
-	var cfg configV10
-	if err = json.Unmarshal(imported, &cfg); err != nil {
-		t.Fatal(err)
-	}
-	if cfg.Aliases["store"].AdminCAFile != filepath.Join(filepath.Dir(source), "ca.pem") {
-		t.Fatal("relative CA not preserved")
-	}
-	if runtime.GOOS != "windows" {
-		info, _ := os.Stat(dest)
-		if info.Mode().Perm() != 0600 {
-			t.Fatal("credentials file is not private")
-		}
-	}
-	for _, bad := range []string{`{"version":"10","aliases":{"store":{"url":"http://localhost:badport","api":"S3v4"}}}`, `{"version":"10","aliases":{"store":{"url":"http://bad host","api":"S3v4"}}}`, `{"version":"10","aliases":{"store":{"url":"http://localhost?x=1","api":"S3v4"}}}`, `{"version":"10","aliases":{"store":{"url":"http://localhost#fragment","api":"S3v4"}}}`, `{"version":"9","aliases":{}}`, `{"version":"10"}`, `{"version":"10","aliases":{"bad/name":{"url":"http://localhost","api":"S3v4"}}}`, `{"version":"10","aliases":{"store":{"url":"http://localhost","api":"S3v4","adminURL":"http://user:secret@localhost"}}}`} {
-		if err = os.WriteFile(source, []byte(bad), 0600); err != nil {
-			t.Fatal(err)
-		}
-		if _, err = importClientConfig(source, dest); err == nil {
-			t.Fatal("invalid source accepted")
-		}
-		current, _ := os.ReadFile(dest)
-		if string(current) != string(imported) {
-			t.Fatal("invalid import modified destination")
-		}
-	}
-	if _, err = importClientConfig(dest, dest); err == nil {
-		t.Fatal("self-import accepted")
 	}
 }
 
@@ -140,27 +60,16 @@ func TestServiceCredentialValidation(t *testing.T) {
 	}
 }
 
-func TestConsoleLogTypeMigration(t *testing.T) {
-	for input, want := range map[string]string{"minio": "otterio", "OtterIO": "otterio", "application": "application", "all": "all"} {
+func TestConsoleLogTypes(t *testing.T) {
+	for input, want := range map[string]string{"openstor": "openstor", "OpenStor": "openstor", "application": "application", "all": "all"} {
 		got, err := normalizeConsoleLogType(input)
 		if err != nil || got != want {
 			t.Fatalf("%s: %s %v", input, got, err)
 		}
 	}
-	if _, err := normalizeConsoleLogType("unknown"); err == nil {
-		t.Fatal("invalid log type accepted")
-	}
-}
-
-func TestImportEndpointValidation(t *testing.T) {
-	for _, endpoint := range []string{"http://localhost:9000", "https://[::1]:9001/"} {
-		if err := validateImportEndpoint(endpoint); err != nil {
-			t.Fatalf("valid endpoint rejected: %v", err)
-		}
-	}
-	for _, endpoint := range []string{"http://::1", "http://[invalid]:9000", "http://localhost:badport", "http://bad host", "http://localhost?x=1", "http://localhost#fragment", "http://localhost#", "http://localhost:", "http://localhost:0", "http://localhost:65536", "http://user:secret@localhost", "http://localhost/bucket"} {
-		if err := validateImportEndpoint(endpoint); err == nil {
-			t.Fatalf("invalid endpoint accepted: %q", endpoint)
+	for _, input := range []string{"minio", "unknown"} {
+		if _, err := normalizeConsoleLogType(input); err == nil {
+			t.Fatalf("invalid log type %q accepted", input)
 		}
 	}
 }

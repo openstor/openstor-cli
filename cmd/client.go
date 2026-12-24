@@ -23,11 +23,11 @@ import (
 	"os"
 	"time"
 
-	"github.com/soulteary/mc/pkg/probe"
-	minio "github.com/soulteary/otterio-sdk/v7"
-	"github.com/soulteary/otterio-sdk/v7/pkg/encrypt"
-	"github.com/soulteary/otterio-sdk/v7/pkg/lifecycle"
-	"github.com/soulteary/otterio-sdk/v7/pkg/replication"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	minio "github.com/openstor/openstor-sdk/v8"
+	"github.com/openstor/openstor-sdk/v8/pkg/encrypt"
+	"github.com/openstor/openstor-sdk/v8/pkg/lifecycle"
+	"github.com/openstor/openstor-sdk/v8/pkg/replication"
 )
 
 // DirOpt - list directory option.
@@ -113,9 +113,6 @@ type Client interface {
 	// I/O operations
 	Copy(ctx context.Context, source string, opts CopyOptions, progress io.Reader) *probe.Error
 
-	// Runs select expression on object storage on specific files.
-	Select(ctx context.Context, expression string, sse encrypt.ServerSide, opts SelectObjectOpts) (io.ReadCloser, *probe.Error)
-
 	// I/O operations with metadata.
 	Get(ctx context.Context, opts GetOptions) (reader io.ReadCloser, err *probe.Error)
 
@@ -157,8 +154,8 @@ type Client interface {
 	RemoveReplication(ctx context.Context) *probe.Error
 	GetReplicationMetrics(ctx context.Context) (replication.Metrics, *probe.Error)
 	// Encryption operations
-	GetEncryption(ctx context.Context) (string, string, *probe.Error)
-	SetEncryption(ctx context.Context, algorithm, kmsKeyID string) *probe.Error
+	GetEncryption(ctx context.Context) (string, *probe.Error)
+	SetEncryption(ctx context.Context, algorithm string) *probe.Error
 	DeleteEncryption(ctx context.Context) *probe.Error
 	// Bucket info operation
 	GetBucketInfo(ctx context.Context) (BucketInfo, *probe.Error)
@@ -209,11 +206,4 @@ type Config struct {
 	Insecure     bool
 	Lookup       minio.BucketLookupType
 	Transport    *http.Transport
-}
-
-// SelectObjectOpts - opts entered for select API
-type SelectObjectOpts struct {
-	InputSerOpts    map[string]map[string]string
-	OutputSerOpts   map[string]map[string]string
-	CompressionType minio.SelectCompressionType
 }

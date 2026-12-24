@@ -6,11 +6,11 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/soulteary/mc/internal/consoleapi"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
 )
 
 func TestIAMMutationLockedAuthorizationDenialIsConclusive(t *testing.T) {
-	for _, code := range []string{"XOtterioIAMActionNotAllowed", "XMinioIAMActionNotAllowed"} {
+	for _, code := range []string{"XOpenStorIAMActionNotAllowed", "XMinioIAMActionNotAllowed"} {
 		data, _ := json.Marshal(map[string]string{"Code": code, "Message": "operation not allowed"})
 		observer := iamTransport{dispatched: true, status: 403, data: data, allowBody: true}
 		var result *consoleapi.Error

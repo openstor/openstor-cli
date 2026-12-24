@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Console acceptance against disposable real OtterIO instances.
+"""Console acceptance against disposable real OpenStor instances.
 
 No external Python dependencies. Never reads a user's OC configuration. All
 fixtures and credentials are temporary, and all processes stop in finally.
@@ -46,9 +46,9 @@ def wait_for_writable_server(server, endpoint, context=None, timeout=30):
         if remaining <= 0:
             raise RuntimeError('fixture server did not become writable before deadline')
         try:
-            with local_urlopen(endpoint + '/otterio/health/cluster',
+            with local_urlopen(endpoint + '/openstor/health/cluster',
                                timeout=min(1, remaining), context=context) as reply:
-                if (reply.status == 200 and reply.headers.get('X-OtterIO-Server-Status') != 'offline'
+                if (reply.status == 200 and reply.headers.get('X-OpenStor-Server-Status') != 'offline'
                         and time.monotonic() < deadline):
                     return
         except urllib.error.HTTPError as error:
@@ -77,14 +77,14 @@ def digest(path):
 
 
 def verify_binary_identity(build_info, sdk_pin, server_source):
-    for name in ('oc', 'oc-console'):
+    for name in ('oc', 'openstor-console'):
         dependencies = build_info[name].get('Deps', [])
         if any('Replace' in item for item in dependencies):
             raise ValueError(f'{name} binary uses a dependency replacement')
-        sdk = next((item for item in dependencies if item['Path'] == 'github.com/soulteary/otterio'), None)
+        sdk = next((item for item in dependencies if item['Path'] == 'github.com/openstor/openstor'), None)
         if sdk is None or sdk.get('Version') != sdk_pin:
             raise ValueError(f'{name} binary SDK differs from the requested module pin')
-    settings = {item['Key']: item.get('Value', '') for item in build_info['otterio'].get('Settings', [])}
+    settings = {item['Key']: item.get('Value', '') for item in build_info['openstor'].get('Settings', [])}
     revision = settings.get('vcs.revision')
     if revision and revision != server_source:
         raise ValueError('server binary VCS revision differs from the supplied source')
@@ -179,16 +179,16 @@ def scenario(args, name, preview=False, record=None):
     record = {} if record is None else record
     record.update(scenario=name, status='running', checks=checks)
     server = console = restricted_console = write_console = restricted_writer = None
-    with tempfile.TemporaryDirectory(prefix='oc-console-real-') as temp:
+    with tempfile.TemporaryDirectory(prefix='openstor-console-real-') as temp:
         root = Path(temp)
         cfg_dir = root / 'config'
         cfg_dir.mkdir()
         access, secret = 'console-' + secrets.token_hex(6), secrets.token_hex(24)
         restricted_access, restricted_secret = 'viewer-' + secrets.token_hex(6), secrets.token_hex(24)
         credentials = [access, secret, restricted_access, restricted_secret]
-        env = {k: v for k, v in os.environ.items() if not k.startswith(('OC_', 'MC_', 'OTTERIO_'))}
-        env.update(OTTERIO_ROOT_USER=access, OTTERIO_ROOT_PASSWORD=secret,
-                   OTTERIO_BROWSER='off', NO_PROXY='*', no_proxy='*')
+        env = {k: v for k, v in os.environ.items() if not k.startswith(('OPENSTOR_CLI_', 'OPENSTOR_CLI_', 'OPENSTOR_'))}
+        env.update(OPENSTOR_ROOT_USER=access, OPENSTOR_ROOT_PASSWORD=secret,
+                   OPENSTOR_BROWSER='off', NO_PROXY='*', no_proxy='*')
         ports = [free_port(), free_port()] if split else [free_port()]
         while split and ports[0] == ports[1]:
             ports[1] = free_port()
@@ -291,24 +291,24 @@ def scenario(args, name, preview=False, record=None):
             deadline = time.monotonic() + 30
             while True:
                 if server.poll() is not None:
-                    raise RuntimeError('disposable OtterIO exited before readiness')
+                    raise RuntimeError('disposable OpenStor exited before readiness')
                 try:
-                    with local_urlopen(endpoint + '/otterio/health/ready', timeout=1, context=context) as response:
+                    with local_urlopen(endpoint + '/openstor/health/ready', timeout=1, context=context) as response:
                         if response.status == 200:
                             break
                 except (OSError, urllib.error.HTTPError):
                     pass
                 if time.monotonic() > deadline:
-                    raise RuntimeError('OtterIO readiness timeout')
+                    raise RuntimeError('OpenStor readiness timeout')
                 time.sleep(0.1)
             # Browser=off must remove legacy routes without removing Admin.
             legacy_endpoint = admin
             legacy_context = ssl.create_default_context(cafile=str(adminca)) if tls else None
-            for method, path in [('GET', '/otterio/'),
-                                 ('POST', '/otterio/webrpc'),
-                                 ('PUT', '/otterio/upload/console-fixture/legacy.txt'),
-                                 ('GET', '/otterio/download/console-fixture/legacy.txt?token=invalid'),
-                                 ('POST', '/otterio/zip?token=invalid')]:
+            for method, path in [('GET', '/openstor/'),
+                                 ('POST', '/openstor/webrpc'),
+                                 ('PUT', '/openstor/upload/console-fixture/legacy.txt'),
+                                 ('GET', '/openstor/download/console-fixture/legacy.txt?token=invalid'),
+                                 ('POST', '/openstor/zip?token=invalid')]:
                 req = urllib.request.Request(legacy_endpoint + path, method=method,
                     headers={'User-Agent': 'Mozilla/5.0', 'Content-Type': 'application/json'},
                     data=b'{"id":1,"jsonrpc":"2.0","method":"web.Login","params":{"username":"disabled-web-probe","password":"disabled-web-probe"}}' if method == 'POST' else (b'probe' if method == 'PUT' else None))
@@ -566,14 +566,14 @@ def main():
     result = {}
     try:
         output.write_text(json.dumps(report, indent=2) + '\n')
-        report['sdkPin'] = args.sdk_pin or json.loads((Path(__file__).resolve().parents[1] / 'docs' / 'compatibility.json').read_text())['otterioSDK']
+        report['sdkPin'] = args.sdk_pin or json.loads((Path(__file__).resolve().parents[1] / 'docs' / 'compatibility.json').read_text())['openstorSDK']
         report['binaries'] = {name: {'sha256': digest(path)} for name, path in
-                              [('oc', args.cli), ('oc-console', args.console), ('otterio', args.server)]}
+                              [('oc', args.cli), ('openstor-console', args.console), ('openstor', args.server)]}
         report['harnesses'] = [{'name': path.name, 'sha256': digest(path)} for path in harness_paths]
         if args.server_patch:
             report['serverPatches'] = [{'name': Path(patch).name, 'sha256': digest(patch)} for patch in args.server_patch]
         build_info = {name: json.loads(subprocess.check_output(['go', 'version', '-m', '-json', path], text=True))
-                      for name, path in [('oc', args.cli), ('oc-console', args.console), ('otterio', args.server)]}
+                      for name, path in [('oc', args.cli), ('openstor-console', args.console), ('openstor', args.server)]}
         for name, info in build_info.items():
             report['binaries'][name]['buildInfo'] = info
         report['identityEvidence'] = verify_binary_identity(build_info, report['sdkPin'], args.server_source)

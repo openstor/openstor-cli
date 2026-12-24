@@ -21,7 +21,7 @@ LICENSES = {
     'CREDITS': 'CREDITS',
     'licenses/notify-LICENSE': 'internal/notify/LICENSE',
 }
-ARCHIVE_FILES = {'oc', 'oc-console', *LICENSES, 'README.md', 'README_zh_CN.md', 'docs/compatibility.json'}
+ARCHIVE_FILES = {'openstor-cli', 'openstor-console', *LICENSES, 'README.md', 'README_zh_CN.md', 'docs/compatibility.json'}
 
 
 def sha256(path):
@@ -59,7 +59,7 @@ def image_assets(manifest, tag, source_sha):
         names.add(name)
         targets.add(target)
         if target in PLATFORMS:
-            expected = f'oc-{tag}-{target.replace("/", "-")}.tar.gz'
+            expected = f'openstor-cli-{tag}-{target.replace("/", "-")}.tar.gz'
             if name != expected:
                 raise ValueError(f'{target} archive name does not match the requested release')
             selected[target] = asset
@@ -69,7 +69,7 @@ def image_assets(manifest, tag, source_sha):
 
 
 def read_archive(archive, tag, target, expected_licenses):
-    stem = f'oc-{tag}-{target.replace("/", "-")}'
+    stem = f'openstor-cli-{tag}-{target.replace("/", "-")}'
     extracted, seen = {}, set()
     with tarfile.open(archive, 'r:gz') as data:
         for index, member in enumerate(data):
@@ -85,9 +85,9 @@ def read_archive(archive, tag, target, expected_licenses):
             if relative in seen:
                 raise ValueError(f'{archive.name}: duplicate archive entry {member.name!r}')
             seen.add(relative)
-            if relative not in ('oc', 'oc-console') and relative not in LICENSES:
+            if relative not in ('openstor-cli', 'openstor-console') and relative not in LICENSES:
                 continue
-            maximum = 256 * 1024 * 1024 if relative in ('oc', 'oc-console') else 4 * 1024 * 1024
+            maximum = 256 * 1024 * 1024 if relative in ('openstor-cli', 'openstor-console') else 4 * 1024 * 1024
             if member.size <= 0 or member.size > maximum:
                 raise ValueError(f'{archive.name}: invalid size for {relative}')
             source = data.extractfile(member)
@@ -100,7 +100,7 @@ def read_archive(archive, tag, target, expected_licenses):
             if relative in LICENSES and payload != expected_licenses[relative]:
                 raise ValueError(f'{archive.name}: {relative} differs from the source license')
             extracted[relative] = payload
-    missing = {'oc', 'oc-console', *LICENSES} - set(extracted)
+    missing = {'openstor-cli', 'openstor-console', *LICENSES} - set(extracted)
     if missing:
         raise ValueError(f'{archive.name}: missing required entries: {", ".join(sorted(missing))}')
     return extracted
@@ -135,7 +135,7 @@ def prepare(root, artifacts, destination, tag, source_sha):
     # Validate every input before creating output. A staged directory also avoids
     # leaving a partially prepared context when a filesystem operation fails.
     destination.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix='.oc-release-image-', dir=destination.parent) as temporary:
+    with tempfile.TemporaryDirectory(prefix='.openstor-cli-release-image-', dir=destination.parent) as temporary:
         stage = Path(temporary) / 'context'
         (stage / 'dist').mkdir(parents=True)
         (stage / 'licenses').mkdir()
@@ -145,7 +145,7 @@ def prepare(root, artifacts, destination, tag, source_sha):
         recipe.write_bytes(dockerfile)
         recipe.chmod(0o644)
         for arch, payloads in binaries.items():
-            for name in ('oc', 'oc-console'):
+            for name in ('openstor-cli', 'openstor-console'):
                 executable = stage / 'dist' / f'{name}-linux-{arch}'
                 executable.write_bytes(payloads[name])
                 executable.chmod(0o755)

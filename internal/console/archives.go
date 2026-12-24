@@ -17,7 +17,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/soulteary/mc/internal/consoleapi"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
 )
 
 const archiveTTL = 10 * time.Minute
@@ -398,7 +398,7 @@ func (s *Server) prepareArchive(task *archiveTask, reader consoleapi.ReferenceBa
 		failure = task.ctx.Err()
 		return
 	}
-	file, err := os.CreateTemp(s.archiveDir, "oc-console-archive-*.zip")
+	file, err := os.CreateTemp(s.archiveDir, "openstor-console-archive-*.zip")
 	if err != nil {
 		failure = errors.New("archive temporary storage unavailable")
 		return

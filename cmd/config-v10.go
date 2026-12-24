@@ -19,8 +19,8 @@ package cmd
 import (
 	"sync"
 
-	"github.com/soulteary/mc/pkg/probe"
-	"github.com/soulteary/otterio/pkg/quick"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor-cli/pkg/quick"
 )
 
 const (
@@ -56,7 +56,7 @@ type configV10 struct {
 // newConfigV10 - new config version.
 func newConfigV10() *configV10 {
 	cfg := new(configV10)
-	cfg.Version = globalMCConfigVersion
+	cfg.Version = globalOpenStorCLIConfigVersion
 	cfg.Aliases = make(map[string]aliasConfigV10)
 	return cfg
 }
@@ -70,7 +70,7 @@ func (c *configV10) setAlias(alias string, cfg aliasConfigV10) {
 
 // load default values for missing entries.
 func (c *configV10) loadDefaults() {
-	// OtterIO server running locally.
+	// OpenStor server running locally.
 	c.setAlias("local", aliasConfigV10{
 		URL:       "http://localhost:9000",
 		AccessKey: "",
@@ -93,7 +93,7 @@ func (c *configV10) loadDefaults() {
 		URL:       "https://storage.googleapis.com",
 		AccessKey: defaultAccessKey,
 		SecretKey: defaultSecretKey,
-		API:       "S3v2",
+		API:       "S3v4",
 		Path:      "dns",
 	})
 
@@ -109,19 +109,19 @@ func loadConfigV10() (*configV10, *probe.Error) {
 		return cacheCfgV10, nil
 	}
 
-	if !isMcConfigExists() {
+	if !isOpenStorCLIConfigExists() {
 		return nil, errInvalidArgument().Trace()
 	}
 
 	// Initialize a new config loader.
-	qc, e := quick.NewConfig(newConfigV10(), nil)
+	qc, e := quick.NewConfig(newConfigV10())
 	if e != nil {
 		return nil, probe.NewError(e)
 	}
 
 	// Load config at configPath, fails if config is not
 	// accessible, malformed or version missing.
-	if e = qc.Load(mustGetMcConfigPath()); e != nil {
+	if e = qc.Load(mustGetOpenStorCLIConfigPath()); e != nil {
 		return nil, probe.NewError(e)
 	}
 
@@ -139,7 +139,7 @@ func saveConfigV10(cfgV10 *configV10) *probe.Error {
 	cfgMutex.Lock()
 	defer cfgMutex.Unlock()
 
-	qs, e := quick.NewConfig(cfgV10, nil)
+	qs, e := quick.NewConfig(cfgV10)
 	if e != nil {
 		return probe.NewError(e)
 	}
@@ -147,9 +147,9 @@ func saveConfigV10(cfgV10 *configV10) *probe.Error {
 	// update the cache.
 	cacheCfgV10 = cfgV10
 
-	e = qs.Save(mustGetMcConfigPath())
+	e = qs.Save(mustGetOpenStorCLIConfigPath())
 	if e != nil {
-		return probe.NewError(e).Trace(mustGetMcConfigPath())
+		return probe.NewError(e).Trace(mustGetOpenStorCLIConfigPath())
 	}
 	return nil
 }

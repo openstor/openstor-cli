@@ -17,7 +17,7 @@
 package cmd
 
 import (
-	"github.com/soulteary/mc/pkg/probe"
+	"github.com/openstor/openstor-cli/pkg/probe"
 	"github.com/urfave/cli/v3"
 )
 
@@ -35,7 +35,7 @@ USAGE:
   {{.FullName}} ALIAS TARGET-ACCOUNT
 
 TARGET-ACCOUNT:
-  Could be a OtterIO user, STS or LDAP account.
+  Could be a native IAM, STS, or service account.
 
 FLAGS:
   {{range .VisibleFlags}}{{.}}

@@ -14,12 +14,12 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/soulteary/mc/internal/clienttransport"
-	"github.com/soulteary/mc/internal/consoleapi"
-	minio "github.com/soulteary/otterio-sdk/v7"
-	"github.com/soulteary/otterio-sdk/v7/pkg/credentials"
-	"github.com/soulteary/otterio-sdk/v7/pkg/s3utils"
-	"github.com/soulteary/otterio/pkg/madmin"
+	"github.com/openstor/openstor-cli/internal/clienttransport"
+	"github.com/openstor/openstor-cli/internal/consoleapi"
+	minio "github.com/openstor/openstor-sdk/v8"
+	"github.com/openstor/openstor-sdk/v8/pkg/credentials"
+	"github.com/openstor/openstor-sdk/v8/pkg/s3utils"
+	"github.com/openstor/openstor/pkg/madmin"
 )
 
 type Config struct {
@@ -78,11 +78,6 @@ func New(cfg Config) (*Client, error) {
 	s3Credentials := credentials.NewStaticV4(cfg.AccessKey, cfg.SecretKey, cfg.SessionToken)
 	switch strings.ToLower(cfg.API) {
 	case "", "s3v4":
-	case "s3v2":
-		if cfg.SessionToken != "" {
-			return nil, configError()
-		}
-		s3Credentials = credentials.NewStaticV2(cfg.AccessKey, cfg.SecretKey, "")
 	default:
 		return nil, configError()
 	}

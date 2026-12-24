@@ -23,13 +23,12 @@ import (
 	"math/rand"
 	"os"
 	"path/filepath"
-	"strings"
 	"time"
 
 	"github.com/fatih/color"
-	"github.com/soulteary/mc/pkg/probe"
-	minio "github.com/soulteary/otterio-sdk/v7"
-	"github.com/soulteary/otterio/pkg/console"
+	"github.com/openstor/openstor-cli/pkg/probe"
+	minio "github.com/openstor/openstor-sdk/v8"
+	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 	"golang.org/x/term"
 )
@@ -44,7 +43,7 @@ var aliasSetFlags = []cli.Flag{
 	},
 	&cli.StringFlag{
 		Name:  "api",
-		Usage: "API signature. Valid options are '[S3v4, S3v2]'",
+		Usage: "API signature. Only S3v4 is supported",
 	},
 }
 
@@ -53,7 +52,7 @@ var aliasSetCmd = &cli.Command{
 	Aliases: []string{"s"},
 	Usage:   "set a new alias to configuration file",
 	Action: commandAction(func(cli *cli.Command) error {
-		return mainAliasSet(cli, false)
+		return mainAliasSet(cli)
 	}),
 	OnUsageError:    onUsageError,
 	Before:          commandBefore(setGlobalsFromContext),
@@ -69,15 +68,15 @@ FLAGS:
   {{range .VisibleFlags}}{{.}}
   {{end}}
 EXAMPLES:
-  1. Add OtterIO service under "store" alias. For security reasons turn off bash history momentarily.
+  1. Add OpenStor service under "store" alias. For security reasons turn off bash history momentarily.
      {{DisableHistory}}
-     {{Prompt}} {{.FullName}} store http://localhost:9000 minio minio123
+     {{Prompt}} {{.FullName}} store http://localhost:9000 openstor openstor123
      {{EnableHistory}}
 
-  2. Add OtterIO service under "store" alias, to use dns style bucket lookup. For security reasons
+  2. Add OpenStor service under "store" alias, to use dns style bucket lookup. For security reasons
      turn off bash history momentarily.
      {{DisableHistory}}
-     {{Prompt}} {{.FullName}} store http://localhost:9000 minio minio123 --api "s3v4" --path "off"
+     {{Prompt}} {{.FullName}} store http://localhost:9000 openstor openstor123 --api "s3v4" --path "off"
      {{EnableHistory}}
 
   3. Add Amazon S3 storage service under "mys3" alias. For security reasons turn off bash history momentarily.
@@ -100,7 +99,7 @@ EXAMPLES:
 }
 
 // checkAliasSetSyntax - verifies input arguments to 'alias set'.
-func checkAliasSetSyntax(ctx *cli.Command, accessKey string, secretKey string, deprecated bool) {
+func checkAliasSetSyntax(ctx *cli.Command, accessKey string, secretKey string) {
 	args := ctx.Args().Slice()
 	argsNr := len(args)
 	if argsNr > 4 || argsNr < 2 {
@@ -112,7 +111,6 @@ func checkAliasSetSyntax(ctx *cli.Command, accessKey string, secretKey string, d
 	url := argumentAt(args, 1)
 	api := ctx.String("api")
 	path := ctx.String("path")
-	bucketLookup := ctx.String("lookup")
 
 	if !isValidAlias(alias) {
 		fatalIf(errInvalidAlias(alias), "Invalid alias.")
@@ -134,32 +132,25 @@ func checkAliasSetSyntax(ctx *cli.Command, accessKey string, secretKey string, d
 
 	if api != "" && !isValidAPI(api) { // Empty value set to default "S3v4".
 		fatalIf(errInvalidArgument().Trace(api),
-			"Unrecognized API signature. Valid options are `[S3v4, S3v2]`.")
+			"Unrecognized API signature. Only `S3v4` is supported.")
 	}
 
-	if deprecated {
-		if !isValidLookup(bucketLookup) {
-			fatalIf(errInvalidArgument().Trace(bucketLookup),
-				"Unrecognized bucket lookup. Valid options are `[dns,auto, path]`.")
-		}
-	} else {
-		if !isValidPath(path) {
-			fatalIf(errInvalidArgument().Trace(bucketLookup),
-				"Unrecognized path value. Valid options are `[auto, on, off]`.")
-		}
+	if !isValidPath(path) {
+		fatalIf(errInvalidArgument().Trace(path),
+			"Unrecognized path value. Valid options are `[auto, on, off]`.")
 	}
 }
 
 // setAlias - set an alias config.
 func setAlias(alias string, aliasCfgV10 aliasConfigV10) aliasMessage {
-	mcCfgV10, err := loadMcConfig()
-	fatalIf(err.Trace(globalMCConfigVersion), "Unable to load config `"+mustGetMcConfigPath()+"`.")
+	mcCfgV10, err := loadOpenStorCLIConfig()
+	fatalIf(err.Trace(globalOpenStorCLIConfigVersion), "Unable to load config `"+mustGetOpenStorCLIConfigPath()+"`.")
 
 	// Add new host.
 	mcCfgV10.Aliases[alias] = aliasCfgV10
 
-	err = saveMcConfig(mcCfgV10)
-	fatalIf(err.Trace(alias), "Unable to update hosts in config version `"+mustGetMcConfigPath()+"`.")
+	err = saveOpenStorCLIConfig(mcCfgV10)
+	fatalIf(err.Trace(alias), "Unable to update hosts in config version `"+mustGetOpenStorCLIConfigPath()+"`.")
 
 	return aliasMessage{
 		Alias:       alias,
@@ -173,8 +164,7 @@ func setAlias(alias string, aliasCfgV10 aliasConfigV10) aliasMessage {
 	}
 }
 
-// probeS3Signature - auto probe S3 server signature: issue a Stat call
-// using v4 signature then v2 in case of failure.
+// probeS3Signature checks that the S3 endpoint accepts SigV4 credentials.
 func probeS3Signature(ctx context.Context, accessKey, secretKey, url string) (string, *probe.Error) {
 	probeBucketName := randString(60, rand.NewSource(time.Now().UnixNano()), "probe-bucket-sign-")
 	// Test s3 connection for API auto probe
@@ -215,10 +205,7 @@ func probeS3Signature(ctx context.Context, accessKey, secretKey, url string) (st
 
 	stype, err := probeSignatureType("s3v4")
 	if err != nil {
-		if stype, err = probeSignatureType("s3v2"); err != nil {
-			return "", err.Trace("s3v4", "s3v2")
-		}
-		return stype, nil
+		return "", err.Trace("s3v4")
 	}
 	return stype, nil
 }
@@ -287,7 +274,7 @@ func fetchAliasKeys(args []string) (string, string) {
 	return accessKey, secretKey
 }
 
-func mainAliasSet(cli *cli.Command, deprecated bool) error {
+func mainAliasSet(cli *cli.Command) error {
 	console.SetColor("AliasMessage", color.New(color.FgGreen))
 	var (
 		args  = cli.Args().Slice()
@@ -296,20 +283,6 @@ func mainAliasSet(cli *cli.Command, deprecated bool) error {
 		api   = cli.String("api")
 		path  = cli.String("path")
 	)
-
-	// Support deprecated lookup flag
-	if deprecated {
-		lookup := strings.ToLower(strings.TrimSpace(cli.String("lookup")))
-		switch lookup {
-		case "", "auto":
-			path = "auto"
-		case "path":
-			path = "on"
-		case "dns":
-			path = "off"
-		default:
-		}
-	}
 
 	adminURL := commandStringOverride(cli, "admin-url")
 	adminCA := commandStringOverride(cli, "admin-ca")
@@ -330,7 +303,7 @@ func mainAliasSet(cli *cli.Command, deprecated bool) error {
 		}
 	}
 	accessKey, secretKey := fetchAliasKeys(args)
-	checkAliasSetSyntax(cli, accessKey, secretKey, deprecated)
+	checkAliasSetSyntax(cli, accessKey, secretKey)
 
 	ctx, cancelAliasAdd := context.WithCancel(globalContext)
 	defer cancelAliasAdd()
@@ -349,9 +322,6 @@ func mainAliasSet(cli *cli.Command, deprecated bool) error {
 	}) // Add an alias with specified credentials.
 
 	msg.op = "set"
-	if deprecated {
-		msg.op = "add"
-	}
 
 	printMsg(msg)
 	return nil
