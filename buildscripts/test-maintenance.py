@@ -18,6 +18,8 @@ import traceback
 spec = importlib.util.spec_from_file_location('sbom', Path(__file__).with_name('generate-sbom.py'))
 sbom = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(sbom)
+SUPPORT = json.loads((Path(__file__).resolve().parents[1] / 'docs' / 'compatibility.json').read_text())
+CLI_FRAMEWORK_VERSION = SUPPORT['cliFramework']['version']
 
 class MaintenanceTests(unittest.TestCase):
     def test_console_cli_failure_does_not_disclose_credentials(self):
@@ -98,7 +100,7 @@ class MaintenanceTests(unittest.TestCase):
             clean = {'vcs':'git', 'vcs.modified':'false','vcs.revision':'abc123','vcs.time':'2026-10-07T00:00:00Z'}
             variants = [{k:v for k,v in clean.items() if k != 'vcs'}, {}, {'vcs.modified':'false'}, dict(clean, **{'vcs.modified':'true'}), clean]
             for settings in variants:
-                info = {'GoVersion':'go1.27.1','Main':{'Version':'v1.0.0'},'Deps':[{'Path':'github.com/urfave/cli/v3','Version':'v3.14.0'}], 'Settings':[{'Key':k,'Value':v} for k,v in settings.items()] + [{'Key':'GO_EXTLINK_ENABLED'}]}
+                info = {'GoVersion':'go1.27.1','Main':{'Version':'v1.0.0'},'Deps':[{'Path':'github.com/urfave/cli/v3','Version':CLI_FRAMEWORK_VERSION}], 'Settings':[{'Key':k,'Value':v} for k,v in settings.items()] + [{'Key':'GO_EXTLINK_ENABLED'}]}
                 with patch.object(sbom.subprocess,'check_output',return_value=json.dumps(info).encode()):
                     if settings == clean:
                         sbom.inventory(binary, True)
@@ -109,9 +111,9 @@ class MaintenanceTests(unittest.TestCase):
                 with self.assertRaises(ValueError): sbom.inventory(binary, True)
 
     def test_compiled_cli_boundary(self):
-        sbom.validate_cli_modules([{'Path': 'github.com/urfave/cli/v3', 'Version': 'v3.14.0'},
+        sbom.validate_cli_modules([{'Path': 'github.com/urfave/cli/v3', 'Version': CLI_FRAMEWORK_VERSION},
                                    {'Path': 'github.com/openstor/openstor-sdk/v8', 'Version': 'v7.0.0'}], True)
-        for modules in ([], [{'Path': 'github.com/urfave/cli/v3', 'Version': 'v3.13.0'}],
+        for modules in ([], [{'Path': 'github.com/urfave/cli/v3', 'Version': 'v0.0.1'}],
                         [{'Path': 'github.com/minio/cli', 'Version': 'v1.24.2'}],
                         [{'Path': 'github.com/minio/cli/v2', 'Version': 'v2.0.0'}]):
             with self.subTest(modules=modules), self.assertRaises(ValueError):
