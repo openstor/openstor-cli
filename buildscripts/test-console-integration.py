@@ -36,15 +36,34 @@ def free_port():
         return sock.getsockname()[1]
 
 
-def wait_for_writable_server(server, endpoint, context=None, timeout=30):
+def fixture_log_tail(path, secret_values=()):
+    """Return a short secret-redacted tail of a fixture process log."""
+    try:
+        text = path.read_text(encoding='utf-8', errors='replace')
+    except OSError:
+        return '<log unavailable>'
+    for secret in secret_values:
+        if secret:
+            text = text.replace(secret, '<redacted>')
+    lines = text.splitlines()[-12:]
+    return ' | '.join(lines)[-1500:] or '<empty log>'
+
+
+def wait_for_writable_server(server, endpoint, context=None, timeout=30, log_path=None, secret_values=()):
     """Wait for initialized IAM and write quorum, without retrying fixture writes."""
     deadline = time.monotonic() + timeout
     while True:
         if server.poll() is not None:
-            raise RuntimeError('fixture server exited before write readiness')
+            detail = ''
+            if log_path is not None:
+                detail = ': ' + fixture_log_tail(pathlib.Path(log_path), secret_values)
+            raise RuntimeError('fixture server exited before write readiness' + detail)
         remaining = deadline - time.monotonic()
         if remaining <= 0:
-            raise RuntimeError('fixture server did not become writable before deadline')
+            detail = ''
+            if log_path is not None:
+                detail = ': ' + fixture_log_tail(pathlib.Path(log_path), secret_values)
+            raise RuntimeError('fixture server did not become writable before deadline' + detail)
         try:
             with local_urlopen(endpoint + '/openstor/health/cluster',
                                timeout=min(1, remaining), context=context) as reply:

@@ -14,6 +14,17 @@ import urllib.request
 parser = argparse.ArgumentParser()
 parser.add_argument('--server', required=True)
 options = parser.parse_args()
+
+
+def log_tail(path, secret):
+    try:
+        text = Path(path).read_text(encoding='utf-8', errors='replace')
+    except OSError:
+        return '<log unavailable>'
+    text = text.replace(secret, '<redacted>')
+    return ' | '.join(text.splitlines()[-12:])[-1500:] or '<empty log>'
+
+
 repo = Path(__file__).resolve().parents[1]
 opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 with tempfile.TemporaryDirectory(prefix='oc-diagnostics-') as data:
@@ -34,14 +45,14 @@ with tempfile.TemporaryDirectory(prefix='oc-diagnostics-') as data:
             url = f'http://127.0.0.1:{port}'
             for _ in range(100):
                 if process.poll() is not None:
-                    raise RuntimeError('isolated server exited before readiness')
+                    raise RuntimeError('isolated server exited before readiness: ' + log_tail(data + '/server.log', 'diagnostic-test-root-secret'))
                 try:
                     with opener.open(url + '/openstor/health/ready', timeout=.3):
                         break
                 except (urllib.error.URLError, TimeoutError):
                     time.sleep(.1)
             else:
-                raise RuntimeError('isolated server did not become healthy')
+                raise RuntimeError('isolated server did not become healthy: ' + log_tail(data + '/server.log', 'diagnostic-test-root-secret'))
             env.update(OPENSTOR_CLI_DIAGNOSTICS_TEST_URL=url,
                        OPENSTOR_CLI_DIAGNOSTICS_TEST_ACCESS='diagnostic-test-root',
                        OPENSTOR_CLI_DIAGNOSTICS_TEST_SECRET='diagnostic-test-root-secret')
