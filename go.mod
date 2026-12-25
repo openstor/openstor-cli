@@ -12,7 +12,7 @@ require (
 	github.com/mattn/go-ieproxy v0.0.12
 	github.com/mattn/go-isatty v0.0.24
 	github.com/openstor/openstor v0.0.0-20261225032803-99ab70f35702
-	github.com/openstor/openstor-sdk/v8 v8.0.1
+	github.com/openstor/openstor-sdk/v8 v8.0.2-0.20261225191628-7043a44c1237
 	github.com/pkg/xattr v0.4.12
 	github.com/prometheus/client_golang v1.25.0
 	github.com/rjeczalik/notify v0.9.3
