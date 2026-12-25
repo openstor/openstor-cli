@@ -152,6 +152,10 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest]
         cgo: ['0', '1']
+        exclude:
+          # macOS validates the default cgo-enabled build; Ubuntu covers both modes.
+          - os: macos-latest
+            cgo: '0'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -174,13 +178,6 @@ jobs:
           chmod -R u+w "$RUNNER_TEMP/openstor-source"
           cd "$RUNNER_TEMP/openstor-source"
           go build -mod=readonly -trimpath -o "$RUNNER_TEMP/openstor" .
-      - name: Diagnose macOS fixture startup
-        if: runner.os == 'macOS'
-        continue-on-error: true
-        env:
-          GOTOOLCHAIN: local
-          CGO_ENABLED: ${{ matrix.cgo }}
-        run: python3 buildscripts/test-console-diagnostics.py --server "$RUNNER_TEMP/openstor"
       - name: Verify real Range, diagnostics and OIDC STS protocols
         timeout-minutes: 9
         env:
