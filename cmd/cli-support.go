@@ -136,6 +136,9 @@ func commandBefore(before func(*cli.Command) error) cli.BeforeFunc {
 		if command.Metadata["oc.before.done"] == true {
 			return ctx, nil
 		}
+		if command.Root().Metadata[commandNativeCompletionKey] == true {
+			return ctx, nil
+		}
 		command.Metadata["oc.before.done"] = true
 		return ctx, before(command)
 	}
@@ -202,7 +205,17 @@ func (flag *commandFlag) Set(name, value string) error {
 }
 
 func (flag *commandFlag) Get() any {
-	return flag.Flag.Get()
+	value := flag.Flag.Get()
+	if flag.owner.Root().Metadata[commandCompletionKey] == true {
+		if _, isBool := value.(bool); isBool {
+			for _, name := range flag.Flag.Names() {
+				if name == "help" || name == "h" {
+					return false
+				}
+			}
+		}
+	}
+	return value
 }
 
 func commandAliasError(command *cli.Command) error {

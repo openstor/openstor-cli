@@ -14,10 +14,10 @@ import (
 	"testing"
 	"time"
 
-	jwtgo "github.com/dgrijalva/jwt-go"
+	jwtgo "github.com/golang-jwt/jwt/v5"
 	"github.com/openstor/openstor/pkg/madmin"
 	"github.com/urfave/cli/v3"
-	yaml "gopkg.in/yaml.v2"
+	yaml "go.yaml.in/yaml/v3"
 )
 
 func TestAdminEndpointValidation(t *testing.T) {
@@ -150,7 +150,7 @@ func TestPrometheusSplitTargetAndModes(t *testing.T) {
 		if scrape.MetricsPath != path || scrape.StaticConfigs[0].Targets[0] != "s3.example:9000" || scrape.Scheme != "https" {
 			t.Fatalf("wrong scrape target: %+v", scrape)
 		}
-		token, err := jwtgo.Parse(scrape.BearerToken, func(token *jwtgo.Token) (interface{}, error) { return []byte(cfg.SecretKey), nil })
+		token, err := jwtgo.Parse(scrape.BearerToken, func(token *jwtgo.Token) (any, error) { return []byte(cfg.SecretKey), nil })
 		if err != nil || !token.Valid {
 			t.Fatalf("invalid JWT: %v", err)
 		}

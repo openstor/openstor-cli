@@ -18,6 +18,9 @@ package cmd
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/urfave/cli/v3"
@@ -60,28 +63,95 @@ func TestAutoCompletionCompletness(t *testing.T) {
 }
 
 func TestAutoCompletionVisibilityAndAliases(t *testing.T) {
-	command := cmdToCompleteCmd(&cli.Command{
-		Name: "admin",
-		Flags: []cli.Flag{
-			&cli.BoolFlag{Name: "hidden-option", Aliases: []string{"x"}, Hidden: true},
-		},
-		Commands: []*cli.Command{
-			{Name: "visible", Aliases: []string{"short"}},
-			{Name: "hidden-command", Hidden: true},
-		},
-	}, "")
-	if _, present := command.Flags["--hidden-option"]; !present {
-		t.Fatal("legacy completion includes hidden flags")
-	}
-	if _, present := command.Flags["-x"]; !present {
-		t.Fatal("flag alias missing")
-	}
-	if _, present := command.Sub["visible"]; !present {
+	root := cloneCommand(&cli.Command{
+		Name: "oc",
+		Commands: []*cli.Command{{
+			Name: "admin",
+			Flags: []cli.Flag{
+				&cli.BoolFlag{Name: "hidden-option", Aliases: []string{"x"}, Hidden: true},
+				&cli.StringFlag{Name: "visible-option"},
+			},
+			Commands: []*cli.Command{
+				{Name: "visible", Aliases: []string{"short"}},
+				{Name: "hidden-command", Hidden: true},
+			},
+		}},
+	})
+	configureCommandCompletion(root, "")
+	visible := root.Command("admin")
+	if visible == nil || visible.Command("visible") == nil {
 		t.Fatal("visible command missing")
 	}
-	for _, excluded := range []string{"short", "hidden-command"} {
-		if _, present := command.Sub[excluded]; present {
-			t.Fatalf("legacy completion excludes %q", excluded)
+	if visible.Command("hidden-command") != nil {
+		// Hidden commands remain part of the command tree but must not be
+		// suggested by completion.
+		if !visible.Command("hidden-command").Hidden {
+			t.Fatal("hidden command lost its hidden marker")
 		}
+	}
+	for _, flag := range visible.Flags {
+		visibleFlag, ok := flag.(interface{ IsVisible() bool })
+		if !ok {
+			t.Fatalf("flag %q does not report visibility", flag.Names()[0])
+		}
+		switch flag.Names()[0] {
+		case "hidden-option":
+			if visibleFlag.IsVisible() {
+				t.Fatal("hidden flag marked visible")
+			}
+		case "visible-option":
+			if !visibleFlag.IsVisible() {
+				t.Fatal("visible flag marked hidden")
+			}
+		}
+	}
+}
+
+func TestNativeShellCompletionScriptsAndPredictions(t *testing.T) {
+	for _, shell := range []string{"bash", "zsh", "fish"} {
+		script, err := completionScript(shell, "openstor-cli")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(script, "openstor-cli") || !strings.Contains(script, "--generate-shell-completion") {
+			t.Fatalf("unexpected %s completion script: %q", shell, script)
+		}
+	}
+	if _, err := completionScript("unsupported", "openstor-cli"); err == nil {
+		t.Fatal("unsupported shell accepted")
+	}
+	dir := t.TempDir()
+	path := filepath.Join(dir, "file with space.txt")
+	if err := os.WriteFile(path, []byte("x"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	preds := predictFiles(filepath.Join(dir, "file"))
+	if len(preds) != 1 || preds[0] != path {
+		t.Fatalf("file prediction = %q, want %q", preds, path)
+	}
+}
+
+func TestInstallCompletionForShell(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	already, err := installCompletionForShell("bash", "openstor-cli")
+	if err != nil || already {
+		t.Fatalf("first bash install: already=%v err=%v", already, err)
+	}
+	rc, err := os.ReadFile(filepath.Join(home, ".bashrc"))
+	if err != nil || !strings.Contains(string(rc), "source <(openstor-cli completion bash)") {
+		t.Fatalf("bashrc=%q err=%v", rc, err)
+	}
+	already, err = installCompletionForShell("bash", "openstor-cli")
+	if err != nil || !already {
+		t.Fatalf("second bash install: already=%v err=%v", already, err)
+	}
+	already, err = installCompletionForShell("fish", "openstor-cli")
+	if err != nil || already {
+		t.Fatalf("fish install: already=%v err=%v", already, err)
+	}
+	fishPath := filepath.Join(home, ".config", "fish", "completions", "openstor-cli.fish")
+	if data, err := os.ReadFile(fishPath); err != nil || !strings.Contains(string(data), "openstor-cli") {
+		t.Fatalf("fish completion=%q err=%v", data, err)
 	}
 }

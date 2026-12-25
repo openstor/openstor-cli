@@ -9,9 +9,10 @@ import (
 )
 
 const (
-	commandCompletionKey      = "oc.cli.completion"
-	commandCompletionNextKey  = "oc.cli.completion.error.next"
-	commandCompletionTailsKey = "oc.cli.completion.flag.tails"
+	commandCompletionKey       = "oc.cli.completion"
+	commandCompletionNextKey   = "oc.cli.completion.error.next"
+	commandCompletionTailsKey  = "oc.cli.completion.flag.tails"
+	commandNativeCompletionKey = "oc.cli.completion.native"
 )
 
 // The old hidden terminal marker is independent of the posener completion

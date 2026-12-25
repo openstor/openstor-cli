@@ -17,6 +17,14 @@ func runCLICommand(ctx context.Context, command *cli.Command, args []string) err
 	if len(args) == 0 {
 		return command.Run(ctx, args)
 	}
+	if len(args) > 1 && (args[len(args)-1] == "--generate-shell-completion" || args[1] == "completion") {
+		if command.Metadata == nil {
+			command.Metadata = make(map[string]any)
+		}
+		command.Metadata[commandNativeCompletionKey] = true
+		defer delete(command.Metadata, commandNativeCompletionKey)
+		return command.Run(ctx, args)
+	}
 	completion := len(args) > 1 && args[len(args)-1] == "--generate-bash-completion"
 	if completion {
 		args = append([]string(nil), args[:len(args)-1]...)
@@ -76,7 +84,7 @@ func (lex *commandArgumentLexer) scope(command *cli.Command, args []string) []st
 		return append([]string(nil), args...)
 	}
 	if command.StopOnNthArg != nil && *command.StopOnNthArg == 0 {
-		return append([]string{"--"}, args...)
+		return append([]string(nil), args...)
 	}
 	var flags, positional []string
 	for i := 0; i < len(args); i++ {

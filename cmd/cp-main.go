@@ -274,7 +274,7 @@ func doCopy(ctx context.Context, cpURLs URLs, pg ProgressReader, encKeyDB map[st
 // doCopyFake - Perform a fake copy to update the progress bar appropriately.
 func doCopyFake(ctx context.Context, cpURLs URLs, pg Progress) URLs {
 	if progressReader, ok := pg.(*progressBar); ok {
-		progressReader.ProgressBar.Add64(cpURLs.SourceContent.Size)
+		progressReader.Add64(cpURLs.SourceContent.Size)
 	}
 
 	return cpURLs
@@ -598,13 +598,13 @@ loop:
 
 				errSeen = true
 				if progressReader, pgok := pg.(*progressBar); pgok {
-					if progressReader.ProgressBar.Get() > 0 {
-						writeContSize := (int)(cpURLs.SourceContent.Size)
-						totalPGSize := (int)(progressReader.ProgressBar.Total)
-						written := (int)(progressReader.ProgressBar.Get())
+					if progressReader.Get() > 0 {
+						writeContSize := cpURLs.SourceContent.Size
+						totalPGSize := progressReader.Total()
+						written := progressReader.Get()
 						if totalPGSize > writeContSize && written > writeContSize {
-							progressReader.ProgressBar.Set((written - writeContSize))
-							progressReader.ProgressBar.Update()
+							progressReader.Set(written - writeContSize)
+							progressReader.Update()
 						}
 					}
 				}
@@ -622,8 +622,8 @@ loop:
 	if progressReader, ok := pg.(*progressBar); ok {
 		if (errSeen && totalObjects == 1) || (cpAllFilesErr && totalObjects > 1) {
 			console.Eraseline()
-		} else if progressReader.ProgressBar.Get() > 0 {
-			progressReader.ProgressBar.Finish()
+		} else if progressReader.Get() > 0 {
+			progressReader.Finish()
 		}
 	} else {
 		if accntReader, ok := pg.(*accounter); ok {

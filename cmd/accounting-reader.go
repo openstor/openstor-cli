@@ -22,7 +22,6 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/cheggaaa/pb"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
 )
@@ -95,14 +94,9 @@ func (c accountStat) JSON() string {
 }
 
 func (c accountStat) String() string {
-	speedBox := pb.Format(int64(c.Speed)).To(pb.U_BYTES).String()
-	if speedBox == "" {
-		speedBox = "0 MB"
-	} else {
-		speedBox = speedBox + "/s"
-	}
-	message := fmt.Sprintf("Total: %s, Transferred: %s, Speed: %s", pb.Format(c.Total).To(pb.U_BYTES),
-		pb.Format(c.Transferred).To(pb.U_BYTES), speedBox)
+	speedBox := formatBytes(int64(c.Speed)) + "/s"
+	message := fmt.Sprintf("Total: %s, Transferred: %s, Speed: %s", formatBytes(c.Total),
+		formatBytes(c.Transferred), speedBox)
 	return message
 }
 

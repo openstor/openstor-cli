@@ -27,9 +27,9 @@ import (
 	"github.com/openstor/openstor/pkg/madmin"
 	"github.com/urfave/cli/v3"
 
-	jwtgo "github.com/dgrijalva/jwt-go"
+	jwtgo "github.com/golang-jwt/jwt/v5"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
-	yaml "gopkg.in/yaml.v2"
+	yaml "go.yaml.in/yaml/v3"
 )
 
 const (
@@ -170,9 +170,10 @@ func buildPrometheusConfig(cfg *aliasConfigV10, info madmin.InfoMessage, metrics
 		if cfg.AccessKey == "" || cfg.SecretKey == "" || cfg.SessionToken != "" {
 			return PrometheusConfig{}, fmt.Errorf("JWT metrics require static credentials; use --public only for a public metrics deployment")
 		}
-		jwt := jwtgo.NewWithClaims(jwtgo.SigningMethodHS512, jwtgo.StandardClaims{
-			ExpiresAt: UTCNow().Add(defaultPrometheusJWTExpiry).Unix(),
-			Subject:   cfg.AccessKey, Issuer: "prometheus",
+		jwt := jwtgo.NewWithClaims(jwtgo.SigningMethodHS512, jwtgo.MapClaims{
+			"exp": UTCNow().Add(defaultPrometheusJWTExpiry).Unix(),
+			"sub": cfg.AccessKey,
+			"iss": "prometheus",
 		})
 		token, err = jwt.SignedString([]byte(cfg.SecretKey))
 		if err != nil {

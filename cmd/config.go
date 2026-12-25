@@ -26,8 +26,6 @@ import (
 	"strings"
 
 	"github.com/openstor/openstor-cli/pkg/probe"
-
-	"github.com/mitchellh/go-homedir"
 )
 
 // openStorCLIConfigDir contains the whole path to the CLI config dir.
@@ -46,7 +44,7 @@ func getOpenStorCLIConfigDir() (string, *probe.Error) {
 	if dir := os.Getenv("OPENSTOR_CLI_CONFIG_DIR"); dir != "" {
 		return dir, nil
 	}
-	homeDir, e := homedir.Dir()
+	homeDir, e := os.UserHomeDir()
 	if e != nil {
 		return "", probe.NewError(e)
 	}

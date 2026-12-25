@@ -24,22 +24,17 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"regexp"
 	"runtime"
 	"sort"
 	"strconv"
 	"strings"
 	"syscall"
 
-	"github.com/cheggaaa/pb"
 	"github.com/openstor/openstor-cli/pkg/probe"
 	"github.com/openstor/openstor/pkg/console"
 	"github.com/openstor/openstor/pkg/trie"
 	"github.com/openstor/openstor/pkg/words"
-	"github.com/pkg/profile"
 	"github.com/urfave/cli/v3"
-
-	completeinstall "github.com/posener/complete/cmd/install"
 )
 
 var (
@@ -84,23 +79,12 @@ func Main(args []string) {
 
 func runMain(args []string) (exitCode int) {
 
-	if len(args) > 1 {
-		switch args[1] {
-		case "openstor-cli", filepath.Base(args[0]):
-			mainComplete()
-			return
-		}
-	}
-
 	// Enable profiling supported modes are [cpu, mem, block].
 	// ``OPENSTOR_CLI_PROFILER`` supported options are [cpu, mem, block].
-	switch clientEnv("OPENSTOR_CLI_PROFILER") {
-	case "cpu":
-		defer profile.Start(profile.CPUProfile, profile.ProfilePath(mustGetProfileDir())).Stop()
-	case "mem":
-		defer profile.Start(profile.MemProfile, profile.ProfilePath(mustGetProfileDir())).Stop()
-	case "block":
-		defer profile.Start(profile.BlockProfile, profile.ProfilePath(mustGetProfileDir())).Stop()
+	if stopProfile, err := startProfile(clientEnv("OPENSTOR_CLI_PROFILER"), mustGetProfileDir()); err != nil {
+		fatalIf(probe.NewError(err), "Unable to start profiler.")
+	} else if stopProfile != nil {
+		defer stopProfile()
 	}
 
 	probe.Init() // Set project's root source path.
@@ -109,7 +93,7 @@ func runMain(args []string) (exitCode int) {
 
 	// Fetch terminal size, if not available, automatically
 	// set globalQuiet to true.
-	if w, e := pb.GetTerminalWidth(); e != nil {
+	if w, e := terminalWidth(); e != nil {
 		globalQuiet = true
 	} else {
 		globalTermWidth = w
@@ -250,10 +234,10 @@ func getSystemData() map[string]string {
 	memstats := &runtime.MemStats{}
 	runtime.ReadMemStats(memstats)
 	mem := fmt.Sprintf("Used: %s | Allocated: %s | UsedHeap: %s | AllocatedHeap: %s",
-		pb.Format(int64(memstats.Alloc)).To(pb.U_BYTES),
-		pb.Format(int64(memstats.TotalAlloc)).To(pb.U_BYTES),
-		pb.Format(int64(memstats.HeapAlloc)).To(pb.U_BYTES),
-		pb.Format(int64(memstats.HeapSys)).To(pb.U_BYTES))
+		formatBytes(int64(memstats.Alloc)),
+		formatBytes(int64(memstats.TotalAlloc)),
+		formatBytes(int64(memstats.HeapAlloc)),
+		formatBytes(int64(memstats.HeapSys)))
 	platform := fmt.Sprintf("Host: %s | OS: %s | Arch: %s", host, runtime.GOOS, runtime.GOARCH)
 	goruntime := fmt.Sprintf("Version: %s | CPUs: %s", runtime.Version(), strconv.Itoa(runtime.NumCPU()))
 	return map[string]string{
@@ -334,27 +318,64 @@ func installAutoCompletion() {
 				"Supported shells are: bash, zsh, fish")
 	}
 
-	err := completeinstall.Install(filepath.Base(os.Args[0]))
-	var printMsg string
-	if err != nil && strings.Contains(err.Error(), "* already installed") {
-		errStr := err.Error()[strings.Index(err.Error(), "\n")+1:]
-		re := regexp.MustCompile(`[::space::]*\*.*` + shellName + `.*`)
-		relatedMsg := re.FindStringSubmatch(errStr)
-		if len(relatedMsg) > 0 {
-			printMsg = "\n" + relatedMsg[0]
-		} else {
-			printMsg = ""
-		}
+	alreadyInstalled, err := installCompletionForShell(shellName, filepath.Base(os.Args[0]))
+	fatalIf(probe.NewError(err), "Unable to install auto-completion.")
+	if alreadyInstalled {
+		console.Infoln("autocompletion is enabled.")
+		return
 	}
-	if printMsg != "" {
-		if completeinstall.IsInstalled(filepath.Base(os.Args[0])) || completeinstall.IsInstalled("mc") {
-			console.Infoln("autocompletion is enabled.", printMsg)
-		} else {
-			fatalIf(probe.NewError(err), "Unable to install auto-completion.")
-		}
+	if shellName == "fish" {
+		console.Infoln("enabled autocompletion in your fish completion directory. Please restart your shell.")
 	} else {
 		console.Infoln("enabled autocompletion in your '" + shellName + "' rc file. Please restart your shell.")
 	}
+}
+
+func installCompletionForShell(shellName, appName string) (bool, error) {
+	script, err := completionScript(shellName, appName)
+	if err != nil {
+		return false, err
+	}
+	if shellName == "fish" {
+		home, err := os.UserHomeDir()
+		if err != nil {
+			return false, err
+		}
+		dir := filepath.Join(home, ".config", "fish", "completions")
+		if err := os.MkdirAll(dir, 0o700); err != nil {
+			return false, err
+		}
+		path := filepath.Join(dir, appName+".fish")
+		if existing, err := os.ReadFile(path); err == nil && string(existing) == script {
+			return true, nil
+		}
+		return false, os.WriteFile(path, []byte(script), 0o600)
+	}
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return false, err
+	}
+	rc := filepath.Join(home, ".bashrc")
+	if shellName == "zsh" {
+		rc = filepath.Join(home, ".zshrc")
+	}
+	line := "source <(" + appName + " completion " + shellName + ")"
+	existing, err := os.ReadFile(rc)
+	if err != nil && !os.IsNotExist(err) {
+		return false, err
+	}
+	if strings.Contains(string(existing), line) {
+		return true, nil
+	}
+	body := string(existing)
+	if body != "" && !strings.HasSuffix(body, "\n") {
+		body += "\n"
+	}
+	body += line + "\n"
+	if err := os.WriteFile(rc, []byte(body), 0o600); err != nil {
+		return false, err
+	}
+	return false, nil
 }
 
 func registerBefore(ctx *cli.Command) error {
@@ -456,6 +477,8 @@ func registerApp(name string) *cli.Command {
 	}
 
 	app.HideHelpCommand = true
+	app.EnableShellCompletion = true
+	app.ConfigureShellCompletionCommand = configureCompletionScripts(name)
 	app.Usage = "OpenStor CLI for S3-compatible object storage and administration."
 	app.Commands = appCmds
 	app.Authors = []any{"OpenStor contributors"}
@@ -477,6 +500,10 @@ func registerApp(name string) *cli.Command {
 	installCommandHelpPrinter()
 
 	command := cloneCommand(app)
+	command.ShellComplete = commandShellCompleteFor("", nil)
+	for _, subCmd := range command.Commands {
+		configureCommandCompletion(subCmd, "")
+	}
 	// NewApp used the executable basename for top-level leaf HelpName even
 	// after the application's logical Name was set to oc.
 	command.Metadata[commandHelpProgramKey] = filepath.Base(os.Args[0])

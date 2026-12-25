@@ -26,7 +26,7 @@ import (
 
 	"github.com/fatih/structs"
 	"github.com/openstor/openstor/pkg/safe"
-	yaml "gopkg.in/yaml.v2"
+	yaml "go.yaml.in/yaml/v3"
 )
 
 // Config is a file-backed configuration document containing a string Version field.
