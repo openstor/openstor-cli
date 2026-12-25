@@ -9,6 +9,7 @@ from check_budgets import budgets
 
 REVIEWED_STORAGE_SDK_SOURCES = {
     'v8.0.0': '6c4bdf59c57bf48d2d9fc8e16040e07e147f542b',
+    'v8.0.1': 'b5c7ed9192b983c7e6d7f9cd241c31587fc281d3',
 }
 FORBIDDEN_IDENTITIES = (
     r'OTTERIO_', r'/otterio/', r'X-Otterio', r'ar[n]?:otterio:', r'\.otterio\.sys',
@@ -59,7 +60,7 @@ if not re.fullmatch(r'[0-9a-f]{40}', storage_sdk.get('source', '')):
 elif storage_sdk['source'] != REVIEWED_STORAGE_SDK_SOURCES.get(storage_sdk.get('version')):
     failures.append('storage SDK source does not match the reviewed release')
 kits = support.get('openstorKits', {})
-if not kits or any(not module.startswith('github.com/openstor/openstor-kits/') or required_version(module) != version for module, version in kits.items()):
+if not kits or any((module != 'github.com/openstor/openstor-kits' and not module.startswith('github.com/openstor/openstor-kits/')) or required_version(module) != version for module, version in kits.items()):
     failures.append('OpenStor kits differ from the reviewed compatibility manifest')
 framework = support.get('cliFramework', {})
 if framework.get('module') != 'github.com/urfave/cli/v3' or required_version(framework.get('module', '')) != framework.get('version'):

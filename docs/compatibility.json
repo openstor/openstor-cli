@@ -1,16 +1,15 @@
 {
   "schemaVersion": 2,
   "goToolchain": "1.27.5",
-  "openstorSDK": "v0.0.0-20261225002959-c1a76d13e900",
-  "openstorSource": "c1a76d13e9002d7823cde0ef5fc0ec821146a6df",
+  "openstorSDK": "v0.0.0-20261225012132-954f36477f39",
+  "openstorSource": "954f36477f39e0220ff20e185e60a95f1218ca53",
   "storageSDK": {
     "module": "github.com/openstor/openstor-sdk/v8",
-    "version": "v8.0.0",
-    "source": "6c4bdf59c57bf48d2d9fc8e16040e07e147f542b"
+    "version": "v8.0.1",
+    "source": "b5c7ed9192b983c7e6d7f9cd241c31587fc281d3"
   },
   "openstorKits": {
-    "github.com/openstor/openstor-kits/crc64nvme": "v1.1.7",
-    "github.com/openstor/openstor-kits/md5-simd": "v1.2.5"
+    "github.com/openstor/openstor-kits": "v1.0.0"
   },
   "cliFramework": {
     "module": "github.com/urfave/cli/v3",

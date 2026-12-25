@@ -11,8 +11,8 @@ require (
 	github.com/json-iterator/go v1.1.12
 	github.com/mattn/go-ieproxy v0.0.12
 	github.com/mattn/go-isatty v0.0.24
-	github.com/openstor/openstor v0.0.0-20261225002959-c1a76d13e900
-	github.com/openstor/openstor-sdk/v8 v8.0.0
+	github.com/openstor/openstor v0.0.0-20261225012132-954f36477f39
+	github.com/openstor/openstor-sdk/v8 v8.0.1
 	github.com/pkg/xattr v0.4.12
 	github.com/prometheus/client_golang v1.25.0
 	github.com/rjeczalik/notify v0.9.3
@@ -48,8 +48,7 @@ require (
 	github.com/montanaflynn/stats v0.16.2 // indirect
 	github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 // indirect
 	github.com/ncw/directio v1.0.5 // indirect
-	github.com/openstor/openstor-kits/crc64nvme v1.1.7 // indirect
-	github.com/openstor/openstor-kits/md5-simd v1.2.5 // indirect
+	github.com/openstor/openstor-kits v1.0.0 // indirect
 	github.com/pandatix/go-abnf v0.6.0 // indirect
 	github.com/philhofer/fwd v1.2.1 // indirect
 	github.com/power-devops/perfstat v0.0.0-20260916203055-22a1a467d9f0 // indirect
