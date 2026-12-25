@@ -11,7 +11,7 @@ require (
 	github.com/json-iterator/go v1.1.12
 	github.com/mattn/go-ieproxy v0.0.12
 	github.com/mattn/go-isatty v0.0.24
-	github.com/openstor/openstor v0.0.0-20261225021806-aa729aa52eac
+	github.com/openstor/openstor v0.0.0-20261225022728-280787b54e40
 	github.com/openstor/openstor-sdk/v8 v8.0.1
 	github.com/pkg/xattr v0.4.12
 	github.com/prometheus/client_golang v1.25.0
