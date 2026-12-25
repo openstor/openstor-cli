@@ -56,9 +56,13 @@ with tempfile.TemporaryDirectory(prefix='oc-diagnostics-') as data:
             env.update(OPENSTOR_CLI_DIAGNOSTICS_TEST_URL=url,
                        OPENSTOR_CLI_DIAGNOSTICS_TEST_ACCESS='diagnostic-test-root',
                        OPENSTOR_CLI_DIAGNOSTICS_TEST_SECRET='diagnostic-test-root-secret')
-            subprocess.run(['go', 'test', '-json', './internal/storageclient', '-timeout=60s', '-run',
-                            '^TestDiagnosticsRealServer$', '-count=1', '-v'],
-                           env=env, cwd=repo, check=True)
+            try:
+                subprocess.run(['go', 'test', '-json', './internal/storageclient', '-timeout=60s', '-run',
+                                '^TestDiagnosticsRealServer$', '-count=1', '-v'],
+                               env=env, cwd=repo, check=True)
+            except subprocess.CalledProcessError:
+                raise RuntimeError('diagnostics real server test failed: ' +
+                                   log_tail(data + '/server.log', 'diagnostic-test-root-secret')) from None
         finally:
             process.terminate()
             try:
