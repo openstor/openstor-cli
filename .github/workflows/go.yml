@@ -174,6 +174,13 @@ jobs:
           chmod -R u+w "$RUNNER_TEMP/openstor-source"
           cd "$RUNNER_TEMP/openstor-source"
           go build -mod=readonly -trimpath -o "$RUNNER_TEMP/openstor" .
+      - name: Diagnose macOS fixture startup
+        if: runner.os == 'macOS'
+        continue-on-error: true
+        env:
+          GOTOOLCHAIN: local
+          CGO_ENABLED: ${{ matrix.cgo }}
+        run: python3 buildscripts/test-console-diagnostics.py --server "$RUNNER_TEMP/openstor"
       - name: Verify real Range, diagnostics and OIDC STS protocols
         timeout-minutes: 9
         env:
