@@ -134,6 +134,7 @@ func TestNativeShellCompletionScriptsAndPredictions(t *testing.T) {
 func TestInstallCompletionForShell(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
 	already, err := installCompletionForShell("bash", "openstor-cli")
 	if err != nil || already {
 		t.Fatalf("first bash install: already=%v err=%v", already, err)
