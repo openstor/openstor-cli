@@ -1,4 +1,7 @@
 """Real-process S3 copy authorization, using only isolated fixture data."""
+import base64
+import datetime
+import hashlib
 import json
 import secrets
 import urllib.error
@@ -200,6 +203,90 @@ def verify_version_copy(root, bucket, cli, credentials, endpoint, access, secret
             copy_case(operation, 'anonymous', None, current_status, payloads[current_version], anonymous=True)
             copy_case(operation, 'anonymous', old_version, historical_status, payloads[old_version], anonymous=True)
     checks.append('real anonymous bucket-policy copy authorization distinguishes current and historical source versions for both copy operations')
+
+    if endpoint.startswith('https://'):
+        def ssec_customer_headers(secret_text):
+            raw = secret_text.encode()
+            return {
+                'X-Amz-Server-Side-Encryption-Customer-Algorithm': 'AES256',
+                'X-Amz-Server-Side-Encryption-Customer-Key': base64.b64encode(raw).decode(),
+                'X-Amz-Server-Side-Encryption-Customer-Key-MD5': base64.b64encode(hashlib.md5(raw).digest()).decode(),
+            }
+
+        # Real same-alias CLI copies must keep the requested destination SSE-C key
+        # and event hold across the small single-PUT, large multipart, and
+        # disable-multipart single-copy paths.
+        sse_source_bucket = 'sse-copy-source-' + suffix
+        sse_target_bucket = 'sse-copy-target-' + suffix
+        cli('mb', '--with-lock', 'store/' + sse_source_bucket)
+        cli('mb', '--with-lock', 'store/' + sse_target_bucket)
+        source_secret, target_secret = secrets.token_hex(16), secrets.token_hex(16)
+        encrypt_keys = f'store/{sse_source_bucket}/={source_secret},store/{sse_target_bucket}/={target_secret}'
+        retention_flags = ['--retention-mode', 'governance', '--retention-duration', '30d',
+                           '--event-hold', 'on', '--event-hold-duration', '7d']
+        payloads = {'small-source.bin': b'sse-c small copy payload ' * 100,
+                    'large-source.bin': b'0123456789abcdef' * ((65 << 20) // 16)}
+        for source_key, payload in payloads.items():
+            local = root / ('sse-' + source_key)
+            local.write_bytes(payload)
+            cli('cp', *retention_flags, '--encrypt-key', encrypt_keys,
+                str(local), f'store/{sse_source_bucket}/{source_key}')
+        for source_key, target_key, disable_multipart in (
+                ('small-source.bin', 'small-copy.bin', False),
+                ('large-source.bin', 'large-copy.bin', False),
+                ('large-source.bin', 'disable-copy.bin', True)):
+            copy_args = ['cp', *retention_flags, '--encrypt-key', encrypt_keys]
+            if disable_multipart:
+                copy_args.append('--disable-multipart')
+            copy_args += [f'store/{sse_source_bucket}/{source_key}', f'store/{sse_target_bucket}/{target_key}']
+            cli(*copy_args)
+            customer_headers = ssec_customer_headers(target_secret)
+            status, copied, _ = root_request('GET', sse_target_bucket, target_key, headers=customer_headers)
+            assert status == 200 and copied == payloads[source_key], {
+                'case': target_key, 'status': status, 'bytes': len(copied)}
+            status, _, _ = root_request('GET', sse_target_bucket, target_key)
+            assert status != 200, {'case': target_key, 'plaintextReadStatus': status}
+            status, _, headers = root_request('HEAD', sse_target_bucket, target_key, headers=customer_headers)
+            assert status == 200, {'case': target_key, 'headStatus': status}
+            assert headers.get('X-Amz-Object-Lock-Event-Hold') == 'ON', headers
+            assert headers.get('X-Amz-Object-Lock-Event-Hold-Duration-Days') == '7', headers
+            assert headers.get('X-Amz-Object-Lock-Mode') == 'GOVERNANCE', headers
+        checks.append('real candidate-server same-alias event-hold Copy preserves destination SSE-C across small single, large multipart and disable-multipart paths with decrypted bytes and event-hold headers')
+
+    # Preserving metadata while copying a selected historical version must read
+    # Object Lock/event-hold headers from that version, never the current one.
+    preserve_bucket = 'preserve-meta-' + suffix
+    cli('mb', '--with-lock', 'store/' + preserve_bucket)
+    now = datetime.datetime.now(datetime.timezone.utc)
+    old_retain = (now + datetime.timedelta(days=40)).strftime('%Y-%m-%dT%H:%M:%SZ')
+    current_retain = (now + datetime.timedelta(days=60)).strftime('%Y-%m-%dT%H:%M:%SZ')
+    old_payload, current_payload = b'preserve-old-version', b'preserve-current-version'
+    status, _, headers = root_request('PUT', preserve_bucket, 'source', old_payload,
+        headers={'X-Amz-Object-Lock-Mode': 'GOVERNANCE',
+                 'X-Amz-Object-Lock-Retain-Until-Date': old_retain,
+                 'X-Amz-Object-Lock-Event-Hold': 'ON',
+                 'X-Amz-Object-Lock-Event-Hold-Duration-Days': '7'})
+    assert status == 200 and headers.get('X-Amz-Version-Id')
+    old_version = headers['X-Amz-Version-Id']
+    status, _, headers = root_request('PUT', preserve_bucket, 'source', current_payload,
+        headers={'X-Amz-Object-Lock-Mode': 'COMPLIANCE',
+                 'X-Amz-Object-Lock-Retain-Until-Date': current_retain,
+                 'X-Amz-Object-Lock-Event-Hold': 'ON',
+                 'X-Amz-Object-Lock-Event-Hold-Duration-Days': '9'})
+    assert status == 200 and headers.get('X-Amz-Version-Id')
+    cli('cp', '--version-id', old_version, '--preserve',
+        f'store/{preserve_bucket}/source', f'store/{preserve_bucket}/preserved')
+    status, copied, _ = root_request('GET', preserve_bucket, 'preserved')
+    assert status == 200 and copied == old_payload, 'preserved copy bytes differ from selected historical version'
+    status, _, headers = root_request('HEAD', preserve_bucket, 'preserved')
+    assert status == 200, status
+    assert headers.get('X-Amz-Object-Lock-Mode') == 'GOVERNANCE', headers
+    assert headers.get('X-Amz-Object-Lock-Event-Hold') == 'ON', headers
+    assert headers.get('X-Amz-Object-Lock-Event-Hold-Duration-Days') == '7', headers
+    preserved_retain = headers.get('X-Amz-Object-Lock-Retain-Until-Date')
+    assert preserved_retain and datetime.datetime.fromisoformat(preserved_retain.replace('Z', '+00:00')) == datetime.datetime.fromisoformat(old_retain.replace('Z', '+00:00')), headers
+    checks.append('real candidate-server preserve Copy reads Object Lock/event-hold metadata from the selected historical source version without current-version leakage')
+
     # These access keys are private fixture inputs to the disclosure scanner.
     # Remove their users and equally named policies before other profiles list
     # IAM records; otherwise legitimate access-key labels look like a leak.

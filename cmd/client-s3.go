@@ -40,6 +40,7 @@ import (
 	"github.com/openstor/openstor-cli/pkg/probe"
 	minio "github.com/openstor/openstor-sdk/v8"
 	"github.com/openstor/openstor-sdk/v8/pkg/credentials"
+	"github.com/openstor/openstor-sdk/v8/pkg/encrypt"
 	"github.com/openstor/openstor-sdk/v8/pkg/lifecycle"
 	"github.com/openstor/openstor-sdk/v8/pkg/notification"
 	"github.com/openstor/openstor-sdk/v8/pkg/policy"
@@ -712,7 +713,7 @@ func copyHeaderMetadata(metadata map[string]string) map[string]string {
 		lower := strings.ToLower(key)
 		switch {
 		case strings.HasPrefix(lower, "x-amz-meta-"), strings.HasPrefix(lower, "x-amz-grant-"), strings.HasPrefix(lower, "x-amz-checksum-"),
-			strings.HasPrefix(lower, "x-amz-server-side-encryption-"), lower == "x-amz-acl",
+			strings.HasPrefix(lower, "x-amz-server-side-encryption-"), lower == "x-amz-server-side-encryption", lower == "x-amz-acl",
 			lower == "x-amz-tagging", lower == "x-amz-storage-class", lower == "x-amz-website-redirect-location",
 			lower == "content-type", lower == "cache-control", lower == "content-encoding",
 			lower == "content-disposition", lower == "content-language", lower == "expires":
@@ -806,7 +807,30 @@ func copyMetadataMap(header http.Header) map[string]string {
 	return metadata
 }
 
-func (c *S3Client) copySingleWithEventHold(ctx context.Context, srcOpts minio.CopySrcOptions, dstBucket, dstObject string, metadata map[string]string, lock copyEventHoldOptions) error {
+func validateEventHoldCopySize(opts CopyOptions) error {
+	if opts.size <= 0 {
+		return errors.New("event hold copy requires a known positive object size")
+	}
+	if opts.size > cliMaxObjectSize {
+		return fmt.Errorf("event hold copy size %d exceeds the 50 TB object ceiling", opts.size)
+	}
+	partCount := opts.size / cliMaxPartSize
+	if opts.size%cliMaxPartSize != 0 {
+		partCount++
+	}
+	if partCount > cliMaxPartsCount || opts.size > cliMaxPartSize*cliMaxPartsCount {
+		return fmt.Errorf("event hold copy requires %d parts, exceeding the %d part layout ceiling", partCount, cliMaxPartsCount)
+	}
+	if opts.disableMultipart && opts.size > cliMaxSinglePutObjectSize {
+		return fmt.Errorf("event hold single copy size %d exceeds the 5 TiB single-copy ceiling", opts.size)
+	}
+	return nil
+}
+
+func (c *S3Client) copySingleWithEventHold(ctx context.Context, srcOpts minio.CopySrcOptions, dstBucket, dstObject string, metadata map[string]string, lock copyEventHoldOptions, opts CopyOptions) error {
+	if err := validateEventHoldCopySize(opts); err != nil {
+		return err
+	}
 	headers := http.Header{}
 	for key, value := range copyHeaderMetadata(metadata) {
 		headers.Set(key, value)
@@ -815,13 +839,34 @@ func (c *S3Client) copySingleWithEventHold(ctx context.Context, srcOpts minio.Co
 		headers.Set("X-Amz-Metadata-Directive", "REPLACE")
 	}
 	writeLockHeaders(headers, lock.mode, lock.retainUntil, lock.legalHold, lock.eventHold, lock.duration)
+	if opts.tgtSSE != nil {
+		opts.tgtSSE.Marshal(headers)
+	}
 	srcOpts.Marshal(headers)
 	_, err := (minio.Core{Client: c.api}).CopyObject(ctx, srcOpts.Bucket, srcOpts.Object, dstBucket, dstObject,
-		copyMetadataMap(headers), srcOpts, minio.PutObjectOptions{})
+		copyMetadataMap(headers), srcOpts, minio.PutObjectOptions{ServerSideEncryption: opts.tgtSSE})
 	return err
 }
 
 func (c *S3Client) copyComposeWithEventHold(ctx context.Context, srcOpts minio.CopySrcOptions, dstBucket, dstObject string, metadata map[string]string, lock copyEventHoldOptions, opts CopyOptions, progress io.Reader) (err error) {
+	if err := validateEventHoldCopySize(opts); err != nil {
+		return err
+	}
+	sourceInfo, err := c.api.StatObject(ctx, srcOpts.Bucket, srcOpts.Object, minio.StatObjectOptions{
+		ServerSideEncryption: encrypt.SSE(srcOpts.Encryption),
+		VersionID:            srcOpts.VersionID,
+	})
+	if err != nil {
+		return err
+	}
+	if sourceInfo.ETag == "" {
+		return errors.New("event hold multipart copy source is missing an ETag")
+	}
+	if sourceInfo.Size != -1 && sourceInfo.Size != opts.size {
+		return fmt.Errorf("event hold multipart copy source size %d differs from expected size %d", sourceInfo.Size, opts.size)
+	}
+	srcOpts.MatchETag = sourceInfo.ETag
+
 	core := minio.Core{Client: c.api}
 	initOpts := putOptionsFromCopyMetadata(metadata, lock, opts)
 	uploadID, err := core.NewMultipartUpload(ctx, dstBucket, dstObject, initOpts)
@@ -837,19 +882,26 @@ func (c *S3Client) copyComposeWithEventHold(ctx context.Context, srcOpts minio.C
 		defer cancel()
 		_ = core.AbortMultipartUpload(cleanupCtx, dstBucket, dstObject, uploadID)
 	}()
-	partSize := cliMaxPartSize
-	if opts.size <= 0 {
-		return errors.New("event hold multipart copy requires a known object size")
+	totalSize := opts.size
+	if sourceInfo.Size > 0 {
+		totalSize = sourceInfo.Size
 	}
-	parts := make([]minio.CompletePart, 0, int((opts.size+partSize-1)/partSize))
+	partSize := cliMaxPartSize
+	parts := make([]minio.CompletePart, 0, int((totalSize+partSize-1)/partSize))
 	partNumber := 1
-	for offset := int64(0); offset < opts.size; offset += partSize {
+	for offset := int64(0); offset < totalSize; offset += partSize {
+		if int64(partNumber) > cliMaxPartsCount {
+			return errors.New("event hold multipart copy exceeded the maximum part count")
+		}
 		length := partSize
-		if remaining := opts.size - offset; remaining < length {
+		if remaining := totalSize - offset; remaining < length {
 			length = remaining
 		}
 		partHeaders := http.Header{}
 		srcOpts.Marshal(partHeaders)
+		if opts.tgtSSE != nil && opts.tgtSSE.Type() == encrypt.SSEC {
+			opts.tgtSSE.Marshal(partHeaders)
+		}
 		part, copyErr := core.CopyObjectPart(ctx, srcOpts.Bucket, srcOpts.Object, dstBucket, dstObject, uploadID, partNumber, offset, length, copyMetadataMap(partHeaders))
 		if copyErr != nil {
 			return copyErr
@@ -962,8 +1014,11 @@ func (c *S3Client) Copy(ctx context.Context, source string, opts CopyOptions, pr
 
 	var e error
 	if eventHoldPresent {
+		if err := validateEventHoldCopySize(opts); err != nil {
+			return probe.NewError(err)
+		}
 		if opts.disableMultipart || opts.size < 64*1024*1024 {
-			e = c.copySingleWithEventHold(ctx, srcOpts, dstBucket, dstObject, metadata, lock)
+			e = c.copySingleWithEventHold(ctx, srcOpts, dstBucket, dstObject, metadata, lock, opts)
 		} else {
 			e = c.copyComposeWithEventHold(ctx, srcOpts, dstBucket, dstObject, metadata, lock, opts, progress)
 		}

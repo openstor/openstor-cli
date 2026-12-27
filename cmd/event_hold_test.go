@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -233,6 +234,12 @@ func TestS3CopyComposeSendsEventHoldOnInitiation(t *testing.T) {
 		}
 		q := r.URL.Query()
 		switch {
+		case r.Method == http.MethodHead && r.URL.Path == "/bucket/source":
+			w.Header().Set("ETag", `"source-etag"`)
+			w.Header().Set("Content-Length", strconv.FormatInt(65<<20, 10))
+			w.Header().Set("Last-Modified", "Thu, 08 Oct 2026 00:00:00 GMT")
+			w.Header().Set("Content-Type", "application/octet-stream")
+			w.WriteHeader(http.StatusOK)
 		case r.Method == http.MethodPost && q.Has("uploads"):
 			initiation = r.Header.Clone()
 			fmt.Fprintf(w, `<InitiateMultipartUploadResult><Bucket>bucket</Bucket><Key>dest</Key><UploadId>%s</UploadId></InitiateMultipartUploadResult>`, uploadID)
