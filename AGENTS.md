@@ -45,6 +45,7 @@ Verify all of the following:
 - All retained `X-OpenStor-*` headers (including IAM relationship/binding headers, settings, versions, conditional operations, and lifecycle transition) match the server contract
 - Direct-backend conditional writes according to the topology matrix, version reads, ZIP, and sharing; Replication/ILM management via CLI and Server Admin APIs, without inventing new Console pages
 - `node buildscripts/test-console-web.js`, existing/new browser acceptance, Go unit tests, and applicable race tests
+- Go dependency checksums (`go.sum`) regenerated or verified against the public module proxy with a fresh empty `GOMODCACHE`; never derive or hand-edit checksums from a warm local cache, workspace checkout, or another repository. Module proxies omit symlinks and other non-module files, so local cache archives can disagree with proxy output.
 
 ## 7. Licensing and completion
 
