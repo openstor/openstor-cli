@@ -249,7 +249,7 @@ func getSourceStream(ctx context.Context, alias, urlStr, versionID string, fetch
 			copyEventHoldMetadataFromHeader(st.Metadata, oinfo.Headers)
 			st.ETag = oinfo.ETag
 		} else {
-			st, err = sourceClnt.Stat(ctx, StatOptions{preserve: preserve, sse: sse})
+			st, err = sourceClnt.Stat(ctx, StatOptions{preserve: preserve, sse: sse, versionID: versionID})
 			if err != nil {
 				return nil, nil, err.Trace(alias, urlStr)
 			}
@@ -410,7 +410,11 @@ func getAllMetadata(ctx context.Context, sourceAlias, sourceURLStr string, srcSS
 		return nil, err.Trace(sourceAlias, sourceURLStr)
 	}
 
-	st, err := sourceClnt.Stat(ctx, StatOptions{preserve: true, sse: srcSSE})
+	versionID := ""
+	if urls.SourceContent != nil {
+		versionID = urls.SourceContent.VersionID
+	}
+	st, err := sourceClnt.Stat(ctx, StatOptions{preserve: true, sse: srcSSE, versionID: versionID})
 	if err != nil {
 		return nil, err.Trace(sourceAlias, sourceURLStr)
 	}
