@@ -33,6 +33,26 @@ func TestConsoleTypedErrorsForEventHoldChecksumAndConditionalDelete(t *testing.T
 			wantStatus: http.StatusConflict, wantCode: "object_locked", wantText: "Object Lock",
 		},
 		{
+			name: "malformed-object-lock-event-hold-config", operation: "delete", status: http.StatusBadRequest,
+			code: "InvalidRequest", message: "secret-marker invalid object lock event hold configuration",
+			wantStatus: http.StatusBadRequest, wantCode: "InvalidRequest", wantText: "invalid",
+		},
+		{
+			name: "malformed-object-lock-event-hold-headers", operation: "delete", status: http.StatusBadRequest,
+			code: "InvalidRequest", message: "secret-marker invalid object lock event hold headers",
+			wantStatus: http.StatusBadRequest, wantCode: "InvalidRequest", wantText: "invalid",
+		},
+		{
+			name: "malformed-object-lock-legal-hold-config", operation: "delete", status: http.StatusBadRequest,
+			code: "InvalidRequest", message: "secret-marker invalid object lock legal hold configuration",
+			wantStatus: http.StatusBadRequest, wantCode: "InvalidRequest", wantText: "invalid",
+		},
+		{
+			name: "malformed-object-lock-headers", operation: "delete", status: http.StatusBadRequest,
+			code: "InvalidRequest", message: "secret-marker x-amz-object-lock-retain-until-date and x-amz-object-lock-mode must both be supplied",
+			wantStatus: http.StatusBadRequest, wantCode: "InvalidRequest", wantText: "invalid",
+		},
+		{
 			name: "conditional-delete-precondition", operation: "delete", status: http.StatusPreconditionFailed,
 			code: "PreconditionFailed", message: "secret-marker delete condition",
 			wantStatus: http.StatusPreconditionFailed, wantCode: "precondition_failed", wantText: "condition",

@@ -281,7 +281,7 @@ func normalizeError(err error) *consoleapi.Error {
 		return &consoleapi.Error{Status: http.StatusForbidden, Code: "AccessDenied", Message: "The configured account cannot perform this operation."}
 	case "InvalidRequest":
 		message := strings.ToLower(minio.ToErrorResponse(err).Message)
-		if strings.Contains(message, "worm protected") || strings.Contains(message, "object lock") || strings.Contains(message, "legal hold") || strings.Contains(message, "event hold") {
+		if strings.Contains(message, "worm protected") {
 			return &consoleapi.Error{Status: http.StatusConflict, Code: "object_locked", Message: "This object is protected by Object Lock retention or legal hold and cannot be changed or deleted here."}
 		}
 		if strings.Contains(message, "objectlockconfiguration") {
