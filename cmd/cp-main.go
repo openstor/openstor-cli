@@ -102,6 +102,14 @@ var (
 			Name:  lhFlag,
 			Usage: "apply legal hold to the copied object (on, off)",
 		},
+		&cli.StringFlag{
+			Name:  eventHoldFlag,
+			Usage: "apply event hold to the copied object (on, off)",
+		},
+		&cli.StringFlag{
+			Name:  eventHoldDurationFlag,
+			Usage: "event hold duration in d days or y years (required for on)",
+		},
 	}
 )
 
@@ -194,6 +202,10 @@ EXAMPLES:
 
   20. Set tags to the uploaded objects
       {{Prompt}} {{.FullName}} -r --tags "category=prod" ./data/ store/another-bucket/
+
+  21. Copy a file with event-based retention enabled and a release path
+      {{Prompt}} {{.FullName}} --retention-mode governance --retention-duration 30d --event-hold on --event-hold-duration 7d locked.txt store/locked-bucket/
+      {{Prompt}} {{.FullName}} --retention-mode governance --retention-duration 30d --event-hold off locked.txt store/locked-bucket/
 
 `,
 }
@@ -517,6 +529,13 @@ func doCopySession(ctx context.Context, cancelCopy context.CancelFunc, cli *cli.
 					cpURLs.TargetContent.LegalHold = strings.ToUpper(lh)
 					cpURLs.TargetContent.LegalHoldEnabled = true
 				}
+				if eh := cli.String(eventHoldFlag); eh != "" {
+					cpURLs.TargetContent.EventHold = strings.ToUpper(eh)
+					cpURLs.TargetContent.EventHoldEnabled = true
+				}
+				if ehd := cli.String(eventHoldDurationFlag); ehd != "" {
+					cpURLs.TargetContent.EventHoldDuration = ehd
+				}
 
 				if tags := cli.String("tags"); tags != "" {
 					cpURLs.TargetContent.Metadata["X-Amz-Tagging"] = tags
@@ -772,6 +791,8 @@ func mainCopy(cliCtx *cli.Command) error {
 	retentionMode := cliCtx.String(rmFlag)
 	retentionDuration := cliCtx.String(rdFlag)
 	legalHold := strings.ToUpper(cliCtx.String(lhFlag))
+	eventHold := cliCtx.String(eventHoldFlag)
+	eventHoldDuration := cliCtx.String(eventHoldDurationFlag)
 	tags := cliCtx.String("tags")
 	sseKeys := clientEnv("OPENSTOR_CLI_ENCRYPT_KEY")
 	if key := cliCtx.String("encrypt-key"); key != "" {
@@ -804,6 +825,8 @@ func mainCopy(cliCtx *cli.Command) error {
 			session.Header.CommandStringFlags[rmFlag] = retentionMode
 			session.Header.CommandStringFlags[rdFlag] = retentionDuration
 			session.Header.CommandStringFlags[lhFlag] = legalHold
+			session.Header.CommandStringFlags[eventHoldFlag] = eventHold
+			session.Header.CommandStringFlags[eventHoldDurationFlag] = eventHoldDuration
 			session.Header.CommandStringFlags["encrypt-key"] = sseKeys
 			session.Header.CommandStringFlags["encrypt"] = sse
 			session.Header.CommandBoolFlags["session"] = cliCtx.Bool("continue")

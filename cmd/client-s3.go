@@ -86,6 +86,24 @@ const (
 
 var timeSentinel = time.Unix(0, 0).UTC()
 
+const (
+	cliMaxObjectSize          = int64(50_000_000_000_000)
+	cliMaxSinglePutObjectSize = int64(5) * 1024 * 1024 * 1024 * 1024
+	cliMaxPartSize            = int64(5) * 1024 * 1024 * 1024
+	cliMaxPartsCount          = int64(10000)
+	cliMinPartSize            = int64(5) * 1024 * 1024
+)
+
+func cliUploadLimits() *minio.UploadLimits {
+	return &minio.UploadLimits{
+		MinPartSize:            cliMinPartSize,
+		MaxPartSize:            cliMaxPartSize,
+		MaxPartsCount:          cliMaxPartsCount,
+		MaxObjectSize:          cliMaxObjectSize,
+		MaxSinglePutObjectSize: cliMaxSinglePutObjectSize,
+	}
+}
+
 // Keep identities and SDK connection settings separate without lossy hashing
 // or ambiguous credential concatenation. Object paths belong to S3Client and
 // intentionally do not prevent sharing the underlying SDK connection.
@@ -210,6 +228,7 @@ func newFactory() func(config *Config) (Client, *probe.Error) {
 				Region:       region,
 				BucketLookup: config.Lookup,
 				Transport:    uploadSessionTransport{base: transport},
+				UploadLimits: cliUploadLimits(),
 			}
 
 			api, e = minio.New(hostName, &options)
@@ -679,6 +698,194 @@ func (c *S3Client) Get(ctx context.Context, opts GetOptions) (io.ReadCloser, *pr
 	return reader, nil
 }
 
+type copyEventHoldOptions struct {
+	mode        minio.RetentionMode
+	retainUntil time.Time
+	legalHold   minio.LegalHoldStatus
+	eventHold   minio.EventHoldStatus
+	duration    *minio.EventHoldDuration
+}
+
+func copyHeaderMetadata(metadata map[string]string) map[string]string {
+	headers := make(map[string]string, len(metadata))
+	for key, value := range metadata {
+		lower := strings.ToLower(key)
+		switch {
+		case strings.HasPrefix(lower, "x-amz-meta-"), strings.HasPrefix(lower, "x-amz-grant-"), strings.HasPrefix(lower, "x-amz-checksum-"),
+			strings.HasPrefix(lower, "x-amz-server-side-encryption-"), lower == "x-amz-acl",
+			lower == "x-amz-tagging", lower == "x-amz-storage-class", lower == "x-amz-website-redirect-location",
+			lower == "content-type", lower == "cache-control", lower == "content-encoding",
+			lower == "content-disposition", lower == "content-language", lower == "expires":
+			headers[key] = value
+		default:
+			headers["X-Amz-Meta-"+key] = value
+		}
+	}
+	return headers
+}
+
+func writeLockHeaders(header http.Header, mode minio.RetentionMode, retainUntil time.Time, legalHold minio.LegalHoldStatus, status minio.EventHoldStatus, duration *minio.EventHoldDuration) {
+	if mode != "" {
+		header.Set(AmzObjectLockMode, string(mode))
+	}
+	if !retainUntil.IsZero() {
+		header.Set(AmzObjectLockRetainUntilDate, retainUntil.UTC().Format(time.RFC3339))
+	}
+	if legalHold != "" {
+		header.Set(AmzObjectLockLegalHold, string(legalHold))
+	}
+	if status != "" {
+		header.Set(amzObjectLockEventHold, string(status))
+		if duration != nil {
+			if duration.Days != nil {
+				header.Set(amzObjectLockEventHoldDurationDays, fmt.Sprintf("%d", *duration.Days))
+			}
+			if duration.Years != nil {
+				header.Set(amzObjectLockEventHoldDurationYears, fmt.Sprintf("%d", *duration.Years))
+			}
+		}
+	}
+}
+
+func putOptionsFromCopyMetadata(metadata map[string]string, lock copyEventHoldOptions, opts CopyOptions) minio.PutObjectOptions {
+	out := minio.PutObjectOptions{
+		Mode:                 lock.mode,
+		RetainUntilDate:      lock.retainUntil,
+		LegalHold:            lock.legalHold,
+		EventHold:            lock.eventHold,
+		EventHoldDuration:    lock.duration,
+		ServerSideEncryption: opts.tgtSSE,
+		StorageClass:         strings.ToUpper(opts.storageClass),
+	}
+	userMetadata := make(map[string]string)
+	for key, value := range metadata {
+		switch strings.ToLower(key) {
+		case "content-type":
+			out.ContentType = value
+		case "cache-control":
+			out.CacheControl = value
+		case "content-encoding":
+			out.ContentEncoding = value
+		case "content-disposition":
+			out.ContentDisposition = value
+		case "content-language":
+			out.ContentLanguage = value
+		case "x-amz-website-redirect-location":
+			out.WebsiteRedirectLocation = value
+		case "x-amz-tagging":
+			if parsed, err := tags.Parse(value, true); err == nil {
+				out.UserTags = parsed.ToMap()
+			}
+		case "expires":
+			if parsed, err := http.ParseTime(value); err == nil {
+				out.Expires = parsed
+			}
+		case "x-amz-storage-class":
+		default:
+			lower := strings.ToLower(key)
+			if strings.HasPrefix(lower, "x-amz-meta-") {
+				userMetadata[key[len("x-amz-meta-"):]] = value
+			} else if strings.HasPrefix(lower, "x-amz-") || strings.HasPrefix(lower, "x-minio-") {
+				continue
+			} else {
+				userMetadata[key] = value
+			}
+		}
+	}
+	if len(userMetadata) > 0 {
+		out.UserMetadata = userMetadata
+	}
+	return out
+}
+
+func copyMetadataMap(header http.Header) map[string]string {
+	metadata := make(map[string]string, len(header))
+	for key := range header {
+		metadata[key] = header.Get(key)
+	}
+	return metadata
+}
+
+func (c *S3Client) copySingleWithEventHold(ctx context.Context, srcOpts minio.CopySrcOptions, dstBucket, dstObject string, metadata map[string]string, lock copyEventHoldOptions) error {
+	headers := http.Header{}
+	for key, value := range copyHeaderMetadata(metadata) {
+		headers.Set(key, value)
+	}
+	if len(metadata) > 0 {
+		headers.Set("X-Amz-Metadata-Directive", "REPLACE")
+	}
+	writeLockHeaders(headers, lock.mode, lock.retainUntil, lock.legalHold, lock.eventHold, lock.duration)
+	srcOpts.Marshal(headers)
+	_, err := (minio.Core{Client: c.api}).CopyObject(ctx, srcOpts.Bucket, srcOpts.Object, dstBucket, dstObject,
+		copyMetadataMap(headers), srcOpts, minio.PutObjectOptions{})
+	return err
+}
+
+func (c *S3Client) copyComposeWithEventHold(ctx context.Context, srcOpts minio.CopySrcOptions, dstBucket, dstObject string, metadata map[string]string, lock copyEventHoldOptions, opts CopyOptions, progress io.Reader) (err error) {
+	core := minio.Core{Client: c.api}
+	initOpts := putOptionsFromCopyMetadata(metadata, lock, opts)
+	uploadID, err := core.NewMultipartUpload(ctx, dstBucket, dstObject, initOpts)
+	if err != nil {
+		return err
+	}
+	completed := false
+	defer func() {
+		if completed || uploadID == "" {
+			return
+		}
+		cleanupCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
+		defer cancel()
+		_ = core.AbortMultipartUpload(cleanupCtx, dstBucket, dstObject, uploadID)
+	}()
+	partSize := cliMaxPartSize
+	if opts.size <= 0 {
+		return errors.New("event hold multipart copy requires a known object size")
+	}
+	parts := make([]minio.CompletePart, 0, int((opts.size+partSize-1)/partSize))
+	partNumber := 1
+	for offset := int64(0); offset < opts.size; offset += partSize {
+		length := partSize
+		if remaining := opts.size - offset; remaining < length {
+			length = remaining
+		}
+		partHeaders := http.Header{}
+		srcOpts.Marshal(partHeaders)
+		part, copyErr := core.CopyObjectPart(ctx, srcOpts.Bucket, srcOpts.Object, dstBucket, dstObject, uploadID, partNumber, offset, length, copyMetadataMap(partHeaders))
+		if copyErr != nil {
+			return copyErr
+		}
+		parts = append(parts, part)
+		if progress != nil {
+			if _, copyErr := io.CopyN(io.Discard, progress, length); copyErr != nil {
+				return copyErr
+			}
+		}
+		partNumber++
+	}
+	if _, err = core.CompleteMultipartUpload(ctx, dstBucket, dstObject, uploadID, parts, minio.PutObjectOptions{ServerSideEncryption: opts.tgtSSE}); err != nil {
+		return err
+	}
+	completed = true
+	return nil
+}
+
+func copyOperationError(e error, target *ClientURL, dstBucket string) *probe.Error {
+	errResponse := minio.ToErrorResponse(e)
+	if errResponse.Code == "AccessDenied" {
+		return probe.NewError(PathInsufficientPermission{Path: target.String()})
+	}
+	if errResponse.Code == "NoSuchBucket" {
+		return probe.NewError(BucketDoesNotExist{Bucket: dstBucket})
+	}
+	if errResponse.Code == "InvalidBucketName" {
+		return probe.NewError(BucketInvalid{Bucket: dstBucket})
+	}
+	if errResponse.Code == "NoSuchKey" {
+		return probe.NewError(ObjectMissing{})
+	}
+	return probe.NewError(e)
+}
+
 // Copy - copy object, uses server side copy API. Also uses an abstracted API
 // such that large file sizes will be copied in multipart manner on server
 // side.
@@ -716,21 +923,37 @@ func (c *S3Client) Copy(ctx context.Context, source string, opts CopyOptions, pr
 		Size:       opts.size,
 	}
 
+	var lock copyEventHoldOptions
 	if lockModeStr, ok := metadata[AmzObjectLockMode]; ok {
-		destOpts.Mode = minio.RetentionMode(strings.ToUpper(lockModeStr))
+		lock.mode = minio.RetentionMode(strings.ToUpper(lockModeStr))
+		destOpts.Mode = lock.mode
 		delete(metadata, AmzObjectLockMode)
 	}
 
 	if retainUntilDateStr, ok := metadata[AmzObjectLockRetainUntilDate]; ok {
 		delete(metadata, AmzObjectLockRetainUntilDate)
 		if t, e := time.Parse(time.RFC3339, retainUntilDateStr); e == nil {
+			lock.retainUntil = t.UTC()
 			destOpts.RetainUntilDate = t.UTC()
 		}
 	}
 
 	if lh, ok := metadata[AmzObjectLockLegalHold]; ok {
-		destOpts.LegalHold = minio.LegalHoldStatus(lh)
+		lock.legalHold = minio.LegalHoldStatus(strings.ToUpper(lh))
+		destOpts.LegalHold = lock.legalHold
 		delete(metadata, AmzObjectLockLegalHold)
+	}
+	eventHold, eventHoldDuration, eventHoldPresent, eventHoldErr := eventHoldMetadata(metadata)
+	if eventHoldErr != nil {
+		return eventHoldErr
+	}
+	if eventHoldPresent {
+		deleteEventHoldMetadata(metadata)
+		lock.eventHold = eventHold
+		lock.duration = eventHoldDuration
+		if err := validateEventHoldUpload(eventHold, eventHoldDuration, lock.mode, lock.retainUntil, UTCNow()); err != nil {
+			return err
+		}
 	}
 
 	// Assign metadata after irrelevant parts are delete above
@@ -738,33 +961,19 @@ func (c *S3Client) Copy(ctx context.Context, source string, opts CopyOptions, pr
 	destOpts.ReplaceMetadata = len(metadata) > 0
 
 	var e error
-	if opts.disableMultipart || opts.size < 64*1024*1024 {
+	if eventHoldPresent {
+		if opts.disableMultipart || opts.size < 64*1024*1024 {
+			e = c.copySingleWithEventHold(ctx, srcOpts, dstBucket, dstObject, metadata, lock)
+		} else {
+			e = c.copyComposeWithEventHold(ctx, srcOpts, dstBucket, dstObject, metadata, lock, opts, progress)
+		}
+	} else if opts.disableMultipart || opts.size < 64*1024*1024 {
 		_, e = c.api.CopyObject(ctx, destOpts, srcOpts)
 	} else {
 		_, e = c.api.ComposeObject(ctx, destOpts, srcOpts)
 	}
-
 	if e != nil {
-		errResponse := minio.ToErrorResponse(e)
-		if errResponse.Code == "AccessDenied" {
-			return probe.NewError(PathInsufficientPermission{
-				Path: c.targetURL.String(),
-			})
-		}
-		if errResponse.Code == "NoSuchBucket" {
-			return probe.NewError(BucketDoesNotExist{
-				Bucket: dstBucket,
-			})
-		}
-		if errResponse.Code == "InvalidBucketName" {
-			return probe.NewError(BucketInvalid{
-				Bucket: dstBucket,
-			})
-		}
-		if errResponse.Code == "NoSuchKey" {
-			return probe.NewError(ObjectMissing{})
-		}
-		return probe.NewError(e)
+		return copyOperationError(e, c.targetURL, dstBucket)
 	}
 	return nil
 }
@@ -838,6 +1047,20 @@ func (c *S3Client) Put(ctx context.Context, reader io.Reader, size int64, progre
 			retainUntilDate = t.UTC()
 		}
 	}
+	eventHold, eventHoldDuration, eventHoldPresent, eventHoldErr := eventHoldMetadata(metadata)
+	if eventHoldErr != nil {
+		return 0, eventHoldErr
+	}
+	if eventHoldPresent {
+		deleteEventHoldMetadata(metadata)
+		retainUntil := time.Time{}
+		if !retainUntilDate.IsZero() && !retainUntilDate.Equal(timeSentinel) {
+			retainUntil = retainUntilDate
+		}
+		if err := validateEventHoldUpload(eventHold, eventHoldDuration, lockMode, retainUntil, UTCNow()); err != nil {
+			return 0, err
+		}
+	}
 
 	opts := minio.PutObjectOptions{
 		UserMetadata:         metadata,
@@ -867,6 +1090,11 @@ func (c *S3Client) Put(ctx context.Context, reader io.Reader, size int64, progre
 	if lh, ok := metadata[AmzObjectLockLegalHold]; ok {
 		delete(metadata, AmzObjectLockLegalHold)
 		opts.LegalHold = minio.LegalHoldStatus(strings.ToUpper(lh))
+		opts.SendContentMd5 = true
+	}
+	if eventHoldPresent {
+		opts.EventHold = eventHold
+		opts.EventHoldDuration = eventHoldDuration
 		opts.SendContentMd5 = true
 	}
 
@@ -1799,6 +2027,7 @@ func (c *S3Client) objectInfo2ClientContent(bucket string, entry minio.ObjectInf
 	for k := range entry.Metadata {
 		content.Metadata[k] = entry.Metadata.Get(k)
 	}
+	copyEventHoldMetadataFromHeader(content.Metadata, entry.Headers)
 	attr, _ := parseAttribute(content.UserMetadata)
 	if len(attr) > 0 {
 		_, mtime, _ := parseAtimeMtime(attr)
@@ -1986,59 +2215,108 @@ func (c *S3Client) ShareUpload(ctx context.Context, isRecursive bool, expires ti
 
 // SetObjectLockConfig - Set object lock configurataion of bucket.
 func (c *S3Client) SetObjectLockConfig(ctx context.Context, mode minio.RetentionMode, validity uint64, unit minio.ValidityUnit) *probe.Error {
-	bucket, _ := c.url2BucketAndObject()
+	return c.SetObjectLockConfigWithEventHold(ctx, mode, validity, unit, nil)
+}
 
-	// S3's DefaultRetention Days and Years fields are signed 32-bit integers.
-	// Use that model's bound before converting to the SDK's platform-sized uint.
+// SetObjectLockConfigWithEventHold sets fixed and/or event-hold bucket defaults.
+func (c *S3Client) SetObjectLockConfigWithEventHold(ctx context.Context, mode minio.RetentionMode, validity uint64, unit minio.ValidityUnit, eventHold *minio.EventHoldDuration) *probe.Error {
+	bucket, _ := c.url2BucketAndObject()
 	if validity > uint64(math.MaxInt32) {
 		return errInvalidArgument().Trace(c.GetURL().String())
 	}
-
-	// FIXME: This is too ugly, fix minio-go
-	vuint := uint(validity)
-	if mode != "" && vuint > 0 && unit != "" {
-		e := c.api.SetBucketObjectLockConfig(ctx, bucket, &mode, &vuint, &unit)
-		if e != nil {
-			return probe.NewError(e).Trace(c.GetURL().String())
+	if eventHold != nil {
+		if err := validateEventHoldDurationValue(eventHold); err != nil {
+			return err.Trace(c.GetURL().String())
 		}
-		return nil
 	}
-	if mode == "" && vuint == 0 && unit == "" {
-		e := c.api.SetBucketObjectLockConfig(ctx, bucket, nil, nil, nil)
-		if e != nil {
-			return probe.NewError(e).Trace(c.GetURL().String())
+	var (
+		modePtr     *minio.RetentionMode
+		validityPtr *uint
+		unitPtr     *minio.ValidityUnit
+	)
+	if mode != "" || validity > 0 || unit != "" || eventHold != nil {
+		if !mode.IsValid() {
+			return errInvalidArgument().Trace(c.GetURL().String())
 		}
-		return nil
+		modePtr = &mode
+		if validity > 0 || unit != "" {
+			if validity == 0 || (unit != minio.Days && unit != minio.Years) {
+				return errInvalidArgument().Trace(c.GetURL().String())
+			}
+			vuint := uint(validity)
+			validityPtr = &vuint
+			unitPtr = &unit
+		}
 	}
-	return errInvalidArgument().Trace(c.GetURL().String())
+	eventHoldPtr := eventHold
+	if err := c.api.SetBucketObjectLockConfigWithEventHold(ctx, bucket, modePtr, validityPtr, unitPtr, eventHoldPtr); err != nil {
+		return probe.NewError(err).Trace(c.GetURL().String())
+	}
+	return nil
 }
 
 // PutObjectRetention - Set object retention for a given object.
 func (c *S3Client) PutObjectRetention(ctx context.Context, versionID string, mode minio.RetentionMode, retainUntilDate time.Time, bypassGovernance bool) *probe.Error {
+	return c.PutObjectRetentionWithEventHold(ctx, versionID, mode, retainUntilDate, nil, nil, bypassGovernance)
+}
+
+// PutObjectRetentionWithEventHold sets fixed retention and/or event-hold state.
+func (c *S3Client) PutObjectRetentionWithEventHold(ctx context.Context, versionID string, mode minio.RetentionMode, retainUntilDate time.Time, eventHold *minio.EventHoldStatus, eventHoldDuration *minio.EventHoldDuration, bypassGovernance bool) *probe.Error {
 	bucket, object := c.url2BucketAndObject()
-
-	var (
-		modePtr            *minio.RetentionMode
-		retainUntilDatePtr *time.Time
-	)
-
-	if mode != "" && retainUntilDate.IsZero() {
-		return errInvalidArgument().Trace(c.GetURL().String())
-	}
-
-	if mode != "" {
-		modePtr = &mode
-		retainUntilDatePtr = &retainUntilDate
-	}
-
 	opts := minio.PutObjectRetentionOptions{
-		VersionID:        versionID,
-		RetainUntilDate:  retainUntilDatePtr,
-		Mode:             modePtr,
-		GovernanceBypass: bypassGovernance,
+		VersionID:         versionID,
+		GovernanceBypass:  bypassGovernance,
+		EventHold:         eventHold,
+		EventHoldDuration: eventHoldDuration,
 	}
-	e := c.api.PutObjectRetention(ctx, bucket, object, opts)
-	if e != nil {
+	if eventHold == nil {
+		if eventHoldDuration != nil {
+			return eventHoldInvalid("event hold duration requires an event hold status").Trace(c.GetURL().String())
+		}
+		if mode != "" && retainUntilDate.IsZero() {
+			return errInvalidArgument().Trace(c.GetURL().String())
+		}
+		if mode != "" {
+			opts.Mode = &mode
+			opts.RetainUntilDate = &retainUntilDate
+		}
+	} else {
+		if err := validateEventHold(*eventHold, eventHoldDuration); err != nil {
+			return err.Trace(c.GetURL().String())
+		}
+		now := UTCNow()
+		switch *eventHold {
+		case minio.EventHoldEnabled:
+			if !mode.IsValid() {
+				return eventHoldInvalid("event hold ON requires a retention mode").Trace(c.GetURL().String())
+			}
+			if eventHoldDuration == nil {
+				return eventHoldInvalid("event hold ON requires a duration").Trace(c.GetURL().String())
+			}
+			if !retainUntilDate.IsZero() {
+				if err := validateEventHoldUpload(*eventHold, eventHoldDuration, mode, retainUntilDate, now); err != nil {
+					return err.Trace(c.GetURL().String())
+				}
+				opts.RetainUntilDate = &retainUntilDate
+			}
+			opts.Mode = &mode
+		case minio.EventHoldDisabled:
+			if eventHoldDuration != nil {
+				return eventHoldInvalid("event hold OFF cannot include a duration").Trace(c.GetURL().String())
+			}
+			if mode != "" || !retainUntilDate.IsZero() {
+				if !mode.IsValid() || retainUntilDate.IsZero() {
+					return eventHoldInvalid("event hold OFF with fixed retention requires a mode and retain-until date").Trace(c.GetURL().String())
+				}
+				if err := validateEventHoldUpload(*eventHold, nil, mode, retainUntilDate, now); err != nil {
+					return err.Trace(c.GetURL().String())
+				}
+				opts.Mode = &mode
+				opts.RetainUntilDate = &retainUntilDate
+			}
+		}
+	}
+	if e := c.api.PutObjectRetention(ctx, bucket, object, opts); e != nil {
 		return probe.NewError(e).Trace(c.GetURL().String())
 	}
 	return nil
@@ -2046,14 +2324,21 @@ func (c *S3Client) PutObjectRetention(ctx context.Context, versionID string, mod
 
 // GetObjectRetention - Get object retention for a given object.
 func (c *S3Client) GetObjectRetention(ctx context.Context, versionID string) (minio.RetentionMode, time.Time, *probe.Error) {
+	mode, until, _, _, err := c.GetObjectRetentionWithEventHold(ctx, versionID)
+	return mode, until, err
+}
+
+// GetObjectRetentionWithEventHold gets fixed and event-hold retention.
+func (c *S3Client) GetObjectRetentionWithEventHold(ctx context.Context, versionID string) (minio.RetentionMode, time.Time, minio.EventHoldStatus, *minio.EventHoldDuration, *probe.Error) {
 	bucket, object := c.url2BucketAndObject()
-	modePtr, untilPtr, e := c.api.GetObjectRetention(ctx, bucket, object, versionID)
+	modePtr, untilPtr, eventHoldPtr, duration, e := c.api.GetObjectRetentionWithEventHold(ctx, bucket, object, versionID)
 	if e != nil {
-		return "", time.Time{}, probe.NewError(e).Trace(c.GetURL().String())
+		return "", time.Time{}, "", nil, probe.NewError(e).Trace(c.GetURL().String())
 	}
 	var (
 		mode  minio.RetentionMode
 		until time.Time
+		state minio.EventHoldStatus
 	)
 	if modePtr != nil {
 		mode = *modePtr
@@ -2061,7 +2346,10 @@ func (c *S3Client) GetObjectRetention(ctx context.Context, versionID string) (mi
 	if untilPtr != nil {
 		until = *untilPtr
 	}
-	return mode, until, nil
+	if eventHoldPtr != nil {
+		state = *eventHoldPtr
+	}
+	return mode, until, state, duration, nil
 }
 
 // PutObjectLegalHold - Set object legal hold for a given object.
@@ -2105,20 +2393,30 @@ func (c *S3Client) GetObjectLegalHold(ctx context.Context, versionID string) (mi
 
 // GetObjectLockConfig - Get object lock configuration of bucket.
 func (c *S3Client) GetObjectLockConfig(ctx context.Context) (string, minio.RetentionMode, uint64, minio.ValidityUnit, *probe.Error) {
+	status, mode, validity, unit, _, err := c.GetObjectLockConfigWithEventHold(ctx)
+	return status, mode, validity, unit, err
+}
+
+// GetObjectLockConfigWithEventHold gets fixed and event-hold bucket defaults.
+func (c *S3Client) GetObjectLockConfigWithEventHold(ctx context.Context) (string, minio.RetentionMode, uint64, minio.ValidityUnit, *minio.EventHoldDuration, *probe.Error) {
 	bucket, _ := c.url2BucketAndObject()
-
-	status, mode, validity, unit, e := c.api.GetObjectLockConfig(ctx, bucket)
+	status, mode, validity, unit, eventHold, e := c.api.GetObjectLockConfigWithEventHold(ctx, bucket)
 	if e != nil {
-		return "", "", 0, "", probe.NewError(e).Trace(c.GetURL().String())
+		return "", "", 0, "", nil, probe.NewError(e).Trace(c.GetURL().String())
 	}
-
-	if mode != nil && validity != nil && unit != nil {
-		// FIXME: this is too ugly, fix minio-go
-		vuint64 := uint64(*validity)
-		return status, *mode, vuint64, *unit, nil
+	var (
+		retentionMode minio.RetentionMode
+		retValidity   uint64
+		retUnit       minio.ValidityUnit
+	)
+	if mode != nil {
+		retentionMode = *mode
 	}
-
-	return status, "", 0, "", nil
+	if validity != nil && unit != nil {
+		retValidity = uint64(*validity)
+		retUnit = *unit
+	}
+	return status, retentionMode, retValidity, retUnit, eventHold, nil
 }
 
 // GetTags - Get tags of bucket or object.
@@ -2397,7 +2695,7 @@ func (c *S3Client) GetBucketInfo(ctx context.Context) (BucketInfo, *probe.Error)
 		b.Versioning.Status = vcfg.Status
 		b.Versioning.MFADelete = vcfg.MFADelete
 	}
-	if enabled, mode, validity, unit, err := c.api.GetObjectLockConfig(ctx, bucket); err == nil {
+	if enabled, mode, validity, unit, eventHold, err := c.api.GetObjectLockConfigWithEventHold(ctx, bucket); err == nil {
 		if mode != nil {
 			b.Locking.Mode = *mode
 		}
@@ -2406,6 +2704,7 @@ func (c *S3Client) GetBucketInfo(ctx context.Context) (BucketInfo, *probe.Error)
 			vuint64 := uint64(*validity)
 			b.Locking.Validity = fmt.Sprintf("%d%s", vuint64, unit)
 		}
+		b.Locking.EventHold = formatEventHoldDuration(eventHold)
 	}
 
 	if rcfg, err := c.GetReplication(ctx); err == nil {

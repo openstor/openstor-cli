@@ -259,6 +259,9 @@ type mirrorOptions struct {
 	md5, disableMultipart             bool
 	olderThan, newerThan              string
 	storageClass                      string
+	retentionMode, retentionDuration  string
+	legalHold, eventHold              string
+	eventHoldDuration                 string
 	userMetadata                      map[string]string
 }
 

@@ -107,12 +107,14 @@ func parseInfoRetentionArgs(cliCtx *cli.Command) (target, versionID string, recu
 
 // Structured message depending on the type of console.
 type retentionInfoMessage struct {
-	Mode      minio.RetentionMode `json:"mode"`
-	Until     time.Time           `json:"until"`
-	URLPath   string              `json:"urlpath"`
-	VersionID string              `json:"versionID"`
-	Status    string              `json:"status"`
-	Err       error               `json:"error"`
+	Mode              minio.RetentionMode `json:"mode"`
+	Until             time.Time           `json:"until"`
+	EventHold         string              `json:"eventHold,omitempty"`
+	EventHoldDuration string              `json:"eventHoldDuration,omitempty"`
+	URLPath           string              `json:"urlpath"`
+	VersionID         string              `json:"versionID"`
+	Status            string              `json:"status"`
+	Err               error               `json:"error"`
 }
 
 type retentionInfoMessageList retentionInfoMessage
@@ -131,6 +133,11 @@ func (m *retentionInfoMessageList) SetMode(mode minio.RetentionMode) {
 
 func (m *retentionInfoMessageList) SetUntil(until time.Time) {
 	m.Until = until
+}
+
+func (m *retentionInfoMessageList) SetEventHold(status, duration string) {
+	m.EventHold = status
+	m.EventHoldDuration = duration
 }
 
 // Colorized message for console printing.
@@ -156,6 +163,14 @@ func (m retentionInfoMessageList) String() string {
 	}
 
 	msg += "[ " + centerText(retentionField, 18) + " ]  "
+
+	if m.EventHold != "" {
+		eventHold := m.EventHold
+		if m.EventHoldDuration != "" {
+			eventHold += " " + m.EventHoldDuration
+		}
+		msg += "[" + eventHold + "]  "
+	}
 
 	if m.VersionID != "" {
 		msg += console.Colorize("RetentionVersionID", m.VersionID+"  ")
@@ -193,6 +208,11 @@ func (m *retentionInfoMessageRecord) SetUntil(until time.Time) {
 	m.Until = until
 }
 
+func (m *retentionInfoMessageRecord) SetEventHold(status, duration string) {
+	m.EventHold = status
+	m.EventHoldDuration = duration
+}
+
 // Colorized message for console printing.
 func (m retentionInfoMessageRecord) String() string {
 	if m.Err != nil {
@@ -226,6 +246,13 @@ func (m retentionInfoMessageRecord) String() string {
 		}
 	}
 	fmt.Fprintf(&msg, "\n")
+	if m.EventHold != "" {
+		fmt.Fprintf(&msg, "EventHold: %s", console.Colorize("RetentionSuccess", m.EventHold))
+		if m.EventHoldDuration != "" {
+			fmt.Fprintf(&msg, " (%s)", m.EventHoldDuration)
+		}
+		fmt.Fprintf(&msg, "\n")
+	}
 	return msg.String()
 }
 
@@ -245,6 +272,7 @@ type retentionInfoMsg interface {
 	SetStatus(string)
 	SetMode(minio.RetentionMode)
 	SetUntil(time.Time)
+	SetEventHold(string, string)
 }
 
 // Show retention info for a single object or version
@@ -268,7 +296,7 @@ func infoRetentionSingle(ctx context.Context, alias, url, versionID string, list
 		}
 	}
 
-	mode, until, err := newClnt.GetObjectRetention(ctx, versionID)
+	mode, until, eventHold, eventHoldDuration, err := newClnt.GetObjectRetentionWithEventHold(ctx, versionID)
 	if err != nil {
 		errResp := minio.ToErrorResponse(err.ToGoError())
 		if errResp.Code != "NoSuchObjectLockConfiguration" {
@@ -283,6 +311,7 @@ func infoRetentionSingle(ctx context.Context, alias, url, versionID string, list
 	msg.SetStatus("success")
 	msg.SetMode(mode)
 	msg.SetUntil(until)
+	msg.SetEventHold(string(eventHold), formatEventHoldDuration(eventHoldDuration))
 
 	printMsg(msg)
 	return err

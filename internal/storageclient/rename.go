@@ -70,6 +70,9 @@ func (c *Client) RenameObject(ctx context.Context, bucket, key, newKey, etag str
 	}
 	source, sourceCapability, err := c.statRenameObject(ctx, bucket, key)
 	if err != nil {
+		if source.IsDeleteMarker || minio.ToErrorResponse(err).Code == "MethodNotAllowed" {
+			return &consoleapi.Error{Status: http.StatusConflict, Code: "rename_conflict", Message: "The selected object is a deletion marker and cannot be renamed. Refresh the list and try again."}
+		}
 		return normalizeError(err)
 	}
 	if !sourceCapability.deleteSupported.Load() {

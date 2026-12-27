@@ -74,6 +74,14 @@ func mutationFailure(err error) *consoleapi.Error {
 	return outcomeUnknown()
 }
 
+func uploadMutationFailure(err error) *consoleapi.Error {
+	response := minio.ToErrorResponse(err)
+	if response.Code == "PreconditionFailed" || response.Code == "ConditionalRequestConflict" {
+		return objectExists()
+	}
+	return mutationFailure(err)
+}
+
 func (c *Client) checkCreate(ctx context.Context, bucket, key string) error {
 	headCtx, cancel := context.WithTimeout(ctx, c.metadataTimeout)
 	defer cancel()
@@ -84,6 +92,13 @@ func (c *Client) checkCreate(ctx context.Context, bucket, key string) error {
 		return objectExists()
 	}
 	response := minio.ToErrorResponse(err)
+	if response.StatusCode == http.StatusForbidden && observation.supported.Load() {
+		// A missing key whose visibility is hidden by list/read policy (or a
+		// write-only identity) is indistinguishable from an explicit denial at
+		// HEAD. The commit-time create-only condition still protects any
+		// existing object; let the write itself return the authoritative error.
+		return nil
+	}
 	if response.StatusCode != http.StatusNotFound || (response.Code != "NoSuchKey" && response.Code != "NoSuchObject" && response.Code != "NotFound") {
 		return normalizeError(err)
 	}
@@ -126,6 +141,23 @@ func uploadHashes(data []byte) (string, string) {
 	md5Sum := md5.Sum(data)
 	<-shaDone
 	return base64.StdEncoding.EncodeToString(md5Sum[:]), hex.EncodeToString(shaSum[:])
+}
+
+func completePartFromObjectPart(number int, part minio.ObjectPart) minio.CompletePart {
+	return minio.CompletePart{
+		PartNumber:        number,
+		ETag:              part.ETag,
+		ChecksumCRC32:     part.ChecksumCRC32,
+		ChecksumCRC32C:    part.ChecksumCRC32C,
+		ChecksumSHA1:      part.ChecksumSHA1,
+		ChecksumSHA256:    part.ChecksumSHA256,
+		ChecksumCRC64NVME: part.ChecksumCRC64NVME,
+		ChecksumMD5:       part.ChecksumMD5,
+		ChecksumSHA512:    part.ChecksumSHA512,
+		ChecksumXXHash64:  part.ChecksumXXHash64,
+		ChecksumXXHash3:   part.ChecksumXXHash3,
+		ChecksumXXHash128: part.ChecksumXXHash128,
+	}
 }
 
 type pendingUploadPart struct {
@@ -180,7 +212,7 @@ func (c *Client) Upload(ctx context.Context, bucket, key string, body io.Reader,
 		md5Sum, shaSum := uploadHashes(buffer)
 		info, putErr := core.PutObject(ctx, bucket, key, bytes.NewReader(buffer), size, md5Sum, shaSum, putOpts)
 		if putErr != nil {
-			return result, mutationFailure(putErr)
+			return result, uploadMutationFailure(putErr)
 		}
 		if info.ETag == "" {
 			return result, outcomeUnknown()
@@ -269,7 +301,7 @@ func (c *Client) Upload(ctx context.Context, bucket, key string, body io.Reader,
 			} else if info.ETag == "" {
 				worker.err = normalizeError(errors.New("part acknowledgement missing"))
 			} else {
-				worker.part = minio.CompletePart{PartNumber: number, ETag: info.ETag}
+				worker.part = completePartFromObjectPart(number, info)
 				// Publish each ACK even if the next borrowed-body read is stalled.
 				if progress != nil {
 					progress(cumulative)
@@ -291,7 +323,7 @@ func (c *Client) Upload(ctx context.Context, bucket, key string, body io.Reader,
 	info, completeErr := core.CompleteMultipartUpload(completeCtx, bucket, key, uploadID, parts, putOpts)
 	cancelComplete()
 	if completeErr != nil {
-		return result, mutationFailure(completeErr)
+		return result, uploadMutationFailure(completeErr)
 	}
 	if info.Bucket != bucket || info.Key != key || info.ETag == "" {
 		return result, outcomeUnknown()

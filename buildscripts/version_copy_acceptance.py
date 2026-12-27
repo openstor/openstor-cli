@@ -133,6 +133,12 @@ def verify_version_copy(root, bucket, cli, credentials, endpoint, access, secret
                 part = ET.SubElement(complete, 'Part')
                 ET.SubElement(part, 'PartNumber').text = '1'
                 ET.SubElement(part, 'ETag').text = etag
+                for checksum_name in ('ChecksumCRC32', 'ChecksumCRC32C', 'ChecksumCRC64NVME',
+                                      'ChecksumSHA1', 'ChecksumSHA256', 'ChecksumSHA512',
+                                      'ChecksumMD5', 'ChecksumXXHASH64', 'ChecksumXXHASH3', 'ChecksumXXHASH128'):
+                    checksum = result.findtext('{*}' + checksum_name)
+                    if checksum:
+                        ET.SubElement(part, checksum_name).text = checksum
                 status, completed, _ = root_request('POST', destination_bucket, target, ET.tostring(complete),
                     query(uploadId=upload_id), {'Content-Type': 'application/xml'})
                 assert status == 200 and ET.fromstring(completed).tag.rsplit('}', 1)[-1] == 'CompleteMultipartUploadResult'

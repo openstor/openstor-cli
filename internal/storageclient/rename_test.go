@@ -4,6 +4,7 @@ package storageclient
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -12,6 +13,8 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+
+	"github.com/openstor/openstor-cli/internal/consoleapi"
 )
 
 func TestRenameRequiresSeparatePerRequestCapabilities(t *testing.T) {
@@ -223,5 +226,63 @@ func TestRenameRejectsWildcardBeforeDispatch(t *testing.T) {
 	assertAPIError(t, client.RenameObject(context.Background(), "bucket", "source", "target", "*"), http.StatusBadRequest, "InvalidRequest")
 	if requests.Load() != 0 {
 		t.Fatal("a wildcard rename reached storage")
+	}
+}
+
+func TestRenameRetainsIndependentFiveGiBCeiling(t *testing.T) {
+	const sourceKey = "large"
+	const targetKey = "copied"
+	var mutations atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if locationResponse(w, r) {
+			return
+		}
+		if r.Method != http.MethodHead {
+			mutations.Add(1)
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
+		if r.URL.Path == "/bucket/"+targetKey {
+			w.Header().Set(conditionalCopyHeader, "v1")
+			w.WriteHeader(http.StatusNotFound)
+			return
+		}
+		w.Header().Set(conditionalDeleteHeader, "v1")
+		w.Header().Set("ETag", `"old-etag"`)
+		w.Header().Set("Content-Length", fmt.Sprint(int64(maxUploadSize)+1))
+		w.Header().Set("Last-Modified", "Thu, 08 Oct 2026 00:00:00 GMT")
+	}))
+	defer server.Close()
+	client := testClient(t, Config{S3URL: server.URL})
+	assertAPIError(t, client.RenameObject(context.Background(), "bucket", sourceKey, targetKey, "old-etag"), http.StatusRequestEntityTooLarge, "rename_too_large")
+	if mutations.Load() != 0 {
+		t.Fatal("rename above 5 GiB dispatched a mutation")
+	}
+}
+
+func TestRenameRejectsDeleteMarkerSourceWithTypedError(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if locationResponse(w, r) {
+			return
+		}
+		switch {
+		case r.URL.Path == "/bucket/new":
+			w.Header().Set(conditionalCopyHeader, "v1")
+			w.WriteHeader(http.StatusNotFound)
+		case r.URL.Path == "/bucket/old":
+			w.Header().Set(conditionalDeleteHeader, "v1")
+			w.Header().Set("X-Amz-Delete-Marker", "true")
+			w.WriteHeader(http.StatusMethodNotAllowed)
+			fmt.Fprint(w, `<Error><Code>MethodNotAllowed</Code><Message>secret-marker delete marker</Message></Error>`)
+		default:
+			w.WriteHeader(http.StatusBadRequest)
+		}
+	}))
+	defer server.Close()
+	client := testClient(t, Config{S3URL: server.URL})
+	err := client.RenameObject(context.Background(), "bucket", "old", "new", "old-etag")
+	var apiErr *consoleapi.Error
+	if !errors.As(err, &apiErr) || apiErr.Status != http.StatusConflict || apiErr.Code != "rename_conflict" || strings.Contains(apiErr.Message, "secret-marker") {
+		t.Fatalf("rename delete marker error = %v", err)
 	}
 }

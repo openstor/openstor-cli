@@ -149,3 +149,43 @@ func TestUploadConditionOnlyOnCommit(t *testing.T) {
 		})
 	}
 }
+
+func TestMultipartCompletionForwardsPartChecksumsAndCommitCondition(t *testing.T) {
+	var completionBody string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if locationResponse(w, r) {
+			return
+		}
+		q := r.URL.Query()
+		switch {
+		case r.Method == http.MethodHead:
+			w.Header().Set("X-OpenStor-Conditional-Writes", "v1")
+			w.WriteHeader(http.StatusNotFound)
+		case r.Method == http.MethodPost && q.Has("uploads"):
+			fmt.Fprint(w, `<InitiateMultipartUploadResult><UploadId>owned</UploadId></InitiateMultipartUploadResult>`)
+		case r.Method == http.MethodPut && q.Get("uploadId") == "owned":
+			_, _ = io.Copy(io.Discard, r.Body)
+			w.Header().Set("ETag", `"part-etag"`)
+			w.Header().Set("x-amz-checksum-crc64nvme", "AAAAAA==")
+		case r.Method == http.MethodPost && q.Get("uploadId") == "owned":
+			body, _ := io.ReadAll(r.Body)
+			completionBody = string(body)
+			if r.Header.Get("If-None-Match") != "*" {
+				t.Error("multipart completion lost create-only condition")
+			}
+			fmt.Fprint(w, `<CompleteMultipartUploadResult><Bucket>bucket</Bucket><Key>object</Key><ETag>uploaded</ETag></CompleteMultipartUploadResult>`)
+		default:
+			t.Errorf("unexpected %s %s?%s", r.Method, r.URL.Path, r.URL.RawQuery)
+			w.WriteHeader(http.StatusBadRequest)
+		}
+	}))
+	defer server.Close()
+	client := testClient(t, Config{S3URL: server.URL})
+	result, err := client.Upload(context.Background(), "bucket", "object", &generatedUploadReader{remaining: uploadPartSize + 1}, uploadPartSize+1, consoleapi.UploadOptions{}, nil)
+	if err != nil || result.ETag != "uploaded" {
+		t.Fatalf("result=%#v err=%v", result, err)
+	}
+	if !strings.Contains(completionBody, "<ChecksumCRC64NVME>AAAAAA==</ChecksumCRC64NVME>") {
+		t.Fatalf("completion body lost part checksum: %s", completionBody)
+	}
+}

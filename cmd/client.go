@@ -104,6 +104,8 @@ type Client interface {
 	// Object lock config
 	SetObjectLockConfig(ctx context.Context, mode minio.RetentionMode, validity uint64, unit minio.ValidityUnit) *probe.Error
 	GetObjectLockConfig(ctx context.Context) (status string, mode minio.RetentionMode, validity uint64, unit minio.ValidityUnit, perr *probe.Error)
+	SetObjectLockConfigWithEventHold(ctx context.Context, mode minio.RetentionMode, validity uint64, unit minio.ValidityUnit, eventHold *minio.EventHoldDuration) *probe.Error
+	GetObjectLockConfigWithEventHold(ctx context.Context) (status string, mode minio.RetentionMode, validity uint64, unit minio.ValidityUnit, eventHold *minio.EventHoldDuration, perr *probe.Error)
 
 	// Access policy operations.
 	GetAccess(ctx context.Context) (access string, policyJSON string, error *probe.Error)
@@ -121,6 +123,8 @@ type Client interface {
 	// Object Locking related API
 	PutObjectRetention(ctx context.Context, versionID string, mode minio.RetentionMode, retainUntilDate time.Time, bypassGovernance bool) *probe.Error
 	GetObjectRetention(ctx context.Context, versionID string) (minio.RetentionMode, time.Time, *probe.Error)
+	PutObjectRetentionWithEventHold(ctx context.Context, versionID string, mode minio.RetentionMode, retainUntilDate time.Time, eventHold *minio.EventHoldStatus, eventHoldDuration *minio.EventHoldDuration, bypassGovernance bool) *probe.Error
+	GetObjectRetentionWithEventHold(ctx context.Context, versionID string) (minio.RetentionMode, time.Time, minio.EventHoldStatus, *minio.EventHoldDuration, *probe.Error)
 	PutObjectLegalHold(ctx context.Context, versionID string, hold minio.LegalHoldStatus) *probe.Error
 	GetObjectLegalHold(ctx context.Context, versionID string) (minio.LegalHoldStatus, *probe.Error)
 
@@ -185,6 +189,9 @@ type ClientContent struct {
 	BypassGovernance  bool
 	LegalHoldEnabled  bool
 	LegalHold         string
+	EventHoldEnabled  bool
+	EventHold         string
+	EventHoldDuration string
 	VersionID         string
 	IsDeleteMarker    bool
 	IsLatest          bool

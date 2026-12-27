@@ -274,13 +274,32 @@ func normalizeError(err error) *consoleapi.Error {
 	}
 	switch code {
 	case "PreconditionFailed", "ConditionalRequestConflict":
-		return objectExists()
+		return &consoleapi.Error{Status: http.StatusPreconditionFailed, Code: "precondition_failed", Message: "The storage condition was not met. Refresh the object and try again."}
 	case "NoSuchBucket", "NoSuchKey", "NoSuchObject", "NotFound":
 		return &consoleapi.Error{Status: http.StatusNotFound, Code: "NotFound", Message: "The requested bucket or object was not found."}
 	case "AccessDenied", "AllAccessDisabled", "InvalidAccessKeyId", "SignatureDoesNotMatch", "InvalidToken", "ExpiredToken", "TokenRefreshRequired":
 		return &consoleapi.Error{Status: http.StatusForbidden, Code: "AccessDenied", Message: "The configured account cannot perform this operation."}
-	case "InvalidBucketName", "InvalidObjectName", "InvalidArgument", "InvalidRequest", "InvalidContinuationToken":
+	case "InvalidRequest":
+		message := strings.ToLower(minio.ToErrorResponse(err).Message)
+		if strings.Contains(message, "worm protected") || strings.Contains(message, "object lock") || strings.Contains(message, "legal hold") || strings.Contains(message, "event hold") {
+			return &consoleapi.Error{Status: http.StatusConflict, Code: "object_locked", Message: "This object is protected by Object Lock retention or legal hold and cannot be changed or deleted here."}
+		}
+		if strings.Contains(message, "objectlockconfiguration") {
+			return &consoleapi.Error{Status: http.StatusBadRequest, Code: "object_lock_unavailable", Message: "Object Lock is not enabled for this bucket."}
+		}
 		return invalidRequest()
+	case "InvalidBucketName", "InvalidObjectName", "InvalidArgument", "InvalidContinuationToken":
+		return invalidRequest()
+	case "BadDigest", "XAmzContentSHA256Mismatch":
+		return &consoleapi.Error{Status: http.StatusBadRequest, Code: "checksum_mismatch", Message: "The upload did not match its checksum and was not saved. Check the file and retry the upload."}
+	case "InvalidDigest", "MissingContentMD5":
+		return &consoleapi.Error{Status: http.StatusBadRequest, Code: "checksum_invalid", Message: "The upload checksum was missing or malformed. Retry the upload with a supported checksum."}
+	case "IncompleteBody":
+		return &consoleapi.Error{Status: http.StatusBadRequest, Code: "upload_incomplete", Message: "The upload ended before all declared bytes were received. Nothing was saved; retry the upload."}
+	case "EntityTooLarge":
+		return &consoleapi.Error{Status: http.StatusRequestEntityTooLarge, Code: "upload_too_large", Message: "The upload exceeds the storage server's object size limit."}
+	case "EntityTooSmall", "InvalidPart", "InvalidPartOrder":
+		return &consoleapi.Error{Status: http.StatusBadRequest, Code: "upload_invalid_part", Message: "One or more uploaded parts were rejected. Nothing was saved; retry the upload."}
 	case "AdminRedirectDisabled":
 		return &consoleapi.Error{Status: http.StatusBadGateway, Code: "AdminRedirectDisabled", Message: "The management endpoint redirected the request. Check its configured address."}
 	case "NotImplemented", "XMinioAdminNotImplemented":

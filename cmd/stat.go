@@ -270,9 +270,10 @@ type BucketInfo struct {
 		Algorithm string `json:"algorithm,omitempty"`
 	} `json:"Encryption,omitempty"`
 	Locking struct {
-		Enabled  string              `json:"enabled"`
-		Mode     minio.RetentionMode `json:"mode"`
-		Validity string              `json:"validity"`
+		Enabled   string              `json:"enabled"`
+		Mode      minio.RetentionMode `json:"mode"`
+		Validity  string              `json:"validity"`
+		EventHold string              `json:"eventHold,omitempty"`
 	} `json:"ObjectLock,omitempty"`
 	Replication struct {
 		Enabled bool               `json:"enabled"`
@@ -362,14 +363,23 @@ func (v bucketInfoMessage) String() string {
 	}
 	fmt.Fprintln(&b)
 
-	if info.Locking.Mode != "" {
+	if info.Locking.Mode != "" || info.Locking.EventHold != "" {
 		fmt.Fprintf(&b, "%2s%s", placeHolder, "LockConfiguration: ")
-		fmt.Fprintf(&b, "%4s%s", placeHolder, "RetentionMode: ")
-		fmt.Fprint(&b, console.Colorize("Value", info.Locking.Mode))
-		fmt.Fprintln(&b)
-		fmt.Fprintf(&b, "%4s%s", placeHolder, "Retention Until Date: ")
-		fmt.Fprint(&b, console.Colorize("Value", info.Locking.Validity))
-		fmt.Fprintln(&b)
+		if info.Locking.Mode != "" {
+			fmt.Fprintf(&b, "%4s%s", placeHolder, "RetentionMode: ")
+			fmt.Fprint(&b, console.Colorize("Value", info.Locking.Mode))
+			fmt.Fprintln(&b)
+		}
+		if info.Locking.Validity != "" {
+			fmt.Fprintf(&b, "%4s%s", placeHolder, "Retention Until Date: ")
+			fmt.Fprint(&b, console.Colorize("Value", info.Locking.Validity))
+			fmt.Fprintln(&b)
+		}
+		if info.Locking.EventHold != "" {
+			fmt.Fprintf(&b, "%4s%s", placeHolder, "Default Event Hold: ")
+			fmt.Fprint(&b, console.Colorize("Value", info.Locking.EventHold))
+			fmt.Fprintln(&b)
+		}
 	}
 	if len(info.Notification.Config.TopicConfigs) > 0 {
 		fmt.Fprintf(&b, "%2s%s", placeHolder, "Notification: ")

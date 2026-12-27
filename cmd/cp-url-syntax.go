@@ -77,12 +77,8 @@ func checkCopySyntax(ctx context.Context, cliCtx *cli.Command, encKeyDB map[stri
 		}
 	}
 
-	if cliCtx.String(rdFlag) != "" && cliCtx.String(rmFlag) == "" {
-		fatalIf(errInvalidArgument().Trace(), fmt.Sprintf("Both object retention flags `--%s` and `--%s` are required.\n", rdFlag, rmFlag))
-	}
-
-	if cliCtx.String(rdFlag) == "" && cliCtx.String(rmFlag) != "" {
-		fatalIf(errInvalidArgument().Trace(), fmt.Sprintf("Both object retention flags `--%s` and `--%s` are required.\n", rdFlag, rmFlag))
+	if _, perr := parseUploadLockOptions(cliCtx.String(rmFlag), cliCtx.String(rdFlag), cliCtx.String(eventHoldFlag), cliCtx.String(eventHoldDurationFlag), UTCNow()); perr != nil {
+		fatalIf(perr.Trace(), "Invalid object lock options.")
 	}
 
 	operation := "copy"

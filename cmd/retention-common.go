@@ -21,6 +21,7 @@ import (
 	"fmt"
 	"math"
 	"strconv"
+	"strings"
 	"time"
 
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
@@ -31,13 +32,15 @@ import (
 
 // Structured message depending on the type of console.
 type retentionCmdMessage struct {
-	Op        lockOpType          `json:"op"`
-	Mode      minio.RetentionMode `json:"mode"`
-	Validity  string              `json:"validity"`
-	URLPath   string              `json:"urlpath"`
-	VersionID string              `json:"versionID"`
-	Status    string              `json:"status"`
-	Err       error               `json:"error"`
+	Op                lockOpType          `json:"op"`
+	Mode              minio.RetentionMode `json:"mode"`
+	Validity          string              `json:"validity"`
+	EventHold         string              `json:"eventHold,omitempty"`
+	EventHoldDuration string              `json:"eventHoldDuration,omitempty"`
+	URLPath           string              `json:"urlpath"`
+	VersionID         string              `json:"versionID"`
+	Status            string              `json:"status"`
+	Err               error               `json:"error"`
 }
 
 // Colorized message for console printing.
@@ -57,6 +60,12 @@ func (m retentionCmdMessage) String() string {
 	}
 	if m.VersionID != "" {
 		msg += fmt.Sprintf(" (version-id=%s)", m.VersionID)
+	}
+	if m.EventHold != "" {
+		msg += " event-hold=" + m.EventHold
+		if m.EventHoldDuration != "" {
+			msg += " (" + m.EventHoldDuration + ")"
+		}
 	}
 	msg += "."
 	return console.Colorize(color, msg)
@@ -82,11 +91,12 @@ const (
 
 // Structured message depending on the type of console.
 type retentionBucketMessage struct {
-	Op       lockOpType          `json:"op"`
-	Enabled  string              `json:"enabled"`
-	Mode     minio.RetentionMode `json:"mode"`
-	Validity string              `json:"validity"`
-	Status   string              `json:"status"`
+	Op                lockOpType          `json:"op"`
+	Enabled           string              `json:"enabled"`
+	Mode              minio.RetentionMode `json:"mode"`
+	Validity          string              `json:"validity"`
+	EventHoldDuration string              `json:"eventHoldDuration,omitempty"`
+	Status            string              `json:"status"`
 }
 
 // Colorized message for console printing.
@@ -95,11 +105,26 @@ func (m retentionBucketMessage) String() string {
 		return console.Colorize("RetentionSuccess", "Object lock configuration cleared successfully.")
 	}
 	// info/set command
-	if m.Mode == "" {
+	if m.Mode == "" && m.EventHoldDuration == "" {
 		return console.Colorize("RetentionNotFound", "No locking mode is enabled.")
 	}
-	return console.Colorize("RetentionSuccess", fmt.Sprintf("%s mode is enabled for %s.",
-		console.Colorize("Mode", m.Mode), console.Colorize("Validity", m.Validity)))
+	if m.EventHoldDuration == "" {
+		if m.Validity == "" {
+			return console.Colorize("RetentionSuccess", fmt.Sprintf("%s mode is enabled.", console.Colorize("Mode", m.Mode)))
+		}
+		return console.Colorize("RetentionSuccess", fmt.Sprintf("%s mode is enabled for %s.",
+			console.Colorize("Mode", m.Mode), console.Colorize("Validity", m.Validity)))
+	}
+	details := []string{}
+	if m.Mode != "" {
+		modeText := string(m.Mode)
+		if m.Validity != "" {
+			modeText += " for " + m.Validity
+		}
+		details = append(details, modeText)
+	}
+	details = append(details, "event hold for "+m.EventHoldDuration)
+	return console.Colorize("RetentionSuccess", "Object lock configuration: "+strings.Join(details, ", ")+".")
 }
 
 // JSON'ified message for scripting.
@@ -152,6 +177,10 @@ func getRetainUntilDateFrom(now time.Time, validity uint64, unit minio.ValidityU
 }
 
 func setRetentionSingle(ctx context.Context, op lockOpType, alias, url, versionID string, mode minio.RetentionMode, retainUntil time.Time, bypassGovernance bool) *probe.Error {
+	return setRetentionSingleWithEventHold(ctx, op, alias, url, versionID, mode, retainUntil, bypassGovernance, "", nil)
+}
+
+func setRetentionSingleWithEventHold(ctx context.Context, op lockOpType, alias, url, versionID string, mode minio.RetentionMode, retainUntil time.Time, bypassGovernance bool, eventHold minio.EventHoldStatus, eventHoldDuration *minio.EventHoldDuration) *probe.Error {
 	newClnt, err := newClientFromAlias(alias, url)
 	if err != nil {
 		return err
@@ -163,8 +192,17 @@ func setRetentionSingle(ctx context.Context, op lockOpType, alias, url, versionI
 		URLPath:   urlJoinPath(alias, url),
 		VersionID: versionID,
 	}
+	if eventHold != "" {
+		msg.EventHold = string(eventHold)
+		msg.EventHoldDuration = formatEventHoldDuration(eventHoldDuration)
+	}
 
-	err = newClnt.PutObjectRetention(ctx, versionID, mode, retainUntil, bypassGovernance)
+	var eventHoldPtr *minio.EventHoldStatus
+	if eventHold != "" {
+		copied := eventHold
+		eventHoldPtr = &copied
+	}
+	err = newClnt.PutObjectRetentionWithEventHold(ctx, versionID, mode, retainUntil, eventHoldPtr, eventHoldDuration, bypassGovernance)
 	if err != nil {
 		msg.Err = err.ToGoError()
 		msg.Status = "failure"
@@ -226,6 +264,11 @@ func checkObjectLockSupport(ctx context.Context, aliasedURL string) {
 // Apply Retention for one object/version or many objects within a given prefix.
 func applyRetention(ctx context.Context, op lockOpType, target, versionID string, timeRef time.Time, withOlderVersions, isRecursive bool,
 	mode minio.RetentionMode, validity uint64, unit minio.ValidityUnit, bypassGovernance bool) error {
+	return applyRetentionWithEventHold(ctx, op, target, versionID, timeRef, withOlderVersions, isRecursive, mode, validity, unit, bypassGovernance, "", nil)
+}
+
+func applyRetentionWithEventHold(ctx context.Context, op lockOpType, target, versionID string, timeRef time.Time, withOlderVersions, isRecursive bool,
+	mode minio.RetentionMode, validity uint64, unit minio.ValidityUnit, bypassGovernance bool, eventHold minio.EventHoldStatus, eventHoldDuration *minio.EventHoldDuration) error {
 	clnt, err := newClient(target)
 	if err != nil {
 		fatalIf(err.Trace(), "Unable to parse the provided url.")
@@ -238,23 +281,38 @@ func applyRetention(ctx context.Context, op lockOpType, target, versionID string
 		fatal(errDummy().Trace(), "Retention is supported only for S3 servers.")
 	}
 
+	now := UTCNow()
 	var until time.Time
-	if mode != "" {
+	if mode != "" && validity > 0 {
 		timeStr, err := getRetainUntilDate(validity, unit)
 		if err != nil {
 			return err.ToGoError()
-
 		}
 		var e error
 		until, e = time.Parse(time.RFC3339, timeStr)
 		if e != nil {
 			return e
 		}
+		if eventHold != "" {
+			if err := validateEventHoldUpload(eventHold, eventHoldDuration, mode, until, now); err != nil {
+				return err.ToGoError()
+			}
+		}
+	}
+	if eventHold != "" && eventHold != minio.EventHoldDisabled && mode == "" {
+		if err := validateEventHoldUpload(eventHold, eventHoldDuration, mode, until, now); err != nil {
+			return err.ToGoError()
+		}
+	}
+	if eventHold == minio.EventHoldDisabled && mode != "" {
+		if err := validateEventHoldUpload(eventHold, nil, mode, until, now); err != nil {
+			return err.ToGoError()
+		}
 	}
 
 	alias, urlStr, _ := mustExpandAlias(target)
 	if versionID != "" || !isRecursive && !withOlderVersions {
-		err := setRetentionSingle(ctx, op, alias, urlStr, versionID, mode, until, bypassGovernance)
+		err := setRetentionSingleWithEventHold(ctx, op, alias, urlStr, versionID, mode, until, bypassGovernance, eventHold, eventHoldDuration)
 		fatalIf(err.Trace(), "Unable to set retention on `%s`", target)
 		return nil
 	}
@@ -285,7 +343,7 @@ func applyRetention(ctx context.Context, op lockOpType, target, versionID string
 			break
 		}
 
-		err := setRetentionSingle(ctx, op, alias, content.URL.String(), content.VersionID, mode, until, bypassGovernance)
+		err := setRetentionSingleWithEventHold(ctx, op, alias, content.URL.String(), content.VersionID, mode, until, bypassGovernance, eventHold, eventHoldDuration)
 		if err != nil {
 			errorIf(err.Trace(clnt.GetURL().String()), "Invalid URL")
 			continue
@@ -304,6 +362,10 @@ func applyRetention(ctx context.Context, op lockOpType, target, versionID string
 
 // applyBucketLock - set object lock configuration.
 func applyBucketLock(op lockOpType, urlStr string, mode minio.RetentionMode, validity uint64, unit minio.ValidityUnit) error {
+	return applyBucketLockWithEventHold(op, urlStr, mode, validity, unit, nil)
+}
+
+func applyBucketLockWithEventHold(op lockOpType, urlStr string, mode minio.RetentionMode, validity uint64, unit minio.ValidityUnit, eventHold *minio.EventHoldDuration) error {
 	client, err := newClient(urlStr)
 	if err != nil {
 		fatalIf(err.Trace(), "Unable to parse the provided url.")
@@ -312,19 +374,24 @@ func applyBucketLock(op lockOpType, urlStr string, mode minio.RetentionMode, val
 	ctx, cancelLock := context.WithCancel(globalContext)
 	defer cancelLock()
 	if op == lockOpClear || mode != "" {
-		err = client.SetObjectLockConfig(ctx, mode, validity, unit)
+		err = client.SetObjectLockConfigWithEventHold(ctx, mode, validity, unit, eventHold)
 		fatalIf(err, "Unable to apply object lock configuration on the specified bucket.")
 	} else {
-		_, mode, validity, unit, err = client.GetObjectLockConfig(ctx)
+		_, mode, validity, unit, eventHold, err = client.GetObjectLockConfigWithEventHold(ctx)
 		fatalIf(err, "Unable to apply object lock configuration on the specified bucket.")
 	}
 
+	validityText := ""
+	if validity > 0 && unit != "" {
+		validityText = fmt.Sprintf("%d%s", validity, unit)
+	}
 	printMsg(retentionBucketMessage{
-		Op:       op,
-		Enabled:  "Enabled",
-		Mode:     mode,
-		Validity: fmt.Sprintf("%d%s", validity, unit),
-		Status:   "success",
+		Op:                op,
+		Enabled:           "Enabled",
+		Mode:              mode,
+		Validity:          validityText,
+		EventHoldDuration: formatEventHoldDuration(eventHold),
+		Status:            "success",
 	})
 
 	return nil
@@ -340,15 +407,20 @@ func showBucketLock(urlStr string) error {
 	ctx, cancelLock := context.WithCancel(globalContext)
 	defer cancelLock()
 
-	status, mode, validity, unit, err := client.GetObjectLockConfig(ctx)
+	status, mode, validity, unit, eventHold, err := client.GetObjectLockConfigWithEventHold(ctx)
 	fatalIf(err, "Unable to get object lock configuration on the specified bucket.")
 
+	validityText := ""
+	if validity > 0 && unit != "" {
+		validityText = fmt.Sprintf("%d%s", validity, unit)
+	}
 	printMsg(retentionBucketMessage{
-		Op:       lockOpInfo,
-		Enabled:  status,
-		Mode:     mode,
-		Validity: fmt.Sprintf("%d%s", validity, unit),
-		Status:   "success",
+		Op:                lockOpInfo,
+		Enabled:           status,
+		Mode:              mode,
+		Validity:          validityText,
+		EventHoldDuration: formatEventHoldDuration(eventHold),
+		Status:            "success",
 	})
 
 	return nil

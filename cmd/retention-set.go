@@ -18,6 +18,7 @@ package cmd
 
 import (
 	"context"
+	"fmt"
 	"strings"
 	"time"
 
@@ -54,6 +55,14 @@ var (
 			Name:  "default",
 			Usage: "set bucket default retention mode",
 		},
+		&cli.StringFlag{
+			Name:  eventHoldFlag,
+			Usage: "event hold state for the object retention request (on, off)",
+		},
+		&cli.StringFlag{
+			Name:  eventHoldDurationFlag,
+			Usage: "event hold duration in d days or y years (required for on)",
+		},
 	}
 )
 
@@ -68,13 +77,18 @@ var retentionSetCmd = &cli.Command{
   {{.FullName}} - {{.Usage}}
 
 USAGE:
-  {{.FullName}} [FLAGS] [governance | compliance] VALIDITY TARGET
+  {{.FullName}} [FLAGS] [governance | compliance] [VALIDITY] TARGET
+  {{.FullName}} --event-hold off TARGET
 
 FLAGS:
   {{range .VisibleFlags}}{{.}}
   {{end}}
 VALIDITY:
   This argument must be formatted like Nd or Ny where 'd' denotes days and 'y' denotes years e.g. 10d, 3y.
+  Event hold durations use the same format and are limited to 1-36500 days or 1-100 years.
+  For event-hold ON, MODE and --event-hold-duration are required; VALIDITY is optional unless a fixed retention floor is wanted.
+  For event-hold OFF on an existing object, no mode or validity is required to release it.
+  Bucket defaults accept --event-hold-duration to enable the default event hold (with optional fixed validity).
 
 EXAMPLES:
   1. Set object retention for a specific object
@@ -91,30 +105,154 @@ EXAMPLES:
 
   5. Set default lock retention configuration for a bucket
      $ {{.FullName}} --default governance 30d store/mybucket/
+
+  6. Enable event-based retention on an object
+     $ {{.FullName}} --event-hold on --event-hold-duration 7d governance store/mybucket/obj
+
+  7. Release an active event hold on an object
+     $ {{.FullName}} --event-hold off store/mybucket/obj
+
+  8. Set an event-only bucket default and combined fixed/event defaults
+     $ {{.FullName}} --default --event-hold-duration 7d governance store/mybucket/
+     $ {{.FullName}} --default governance 30d --event-hold-duration 7d store/mybucket/
 `}
 
-func parseSetRetentionArgs(cliCtx *cli.Command) (target, versionID string, recursive bool, timeRef time.Time, withVersions bool, mode minio.RetentionMode, validity uint64, unit minio.ValidityUnit, bypass, bucketMode bool) {
-	args := cliCtx.Args().Slice()
-	mode = minio.RetentionMode(strings.ToUpper(args[0]))
-	if !mode.IsValid() {
-		fatalIf(errInvalidArgument().Trace(args...), "invalid retention mode '%v'", mode)
+type retentionSetOptions struct {
+	target            string
+	versionID         string
+	recursive         bool
+	timeRef           time.Time
+	withVersions      bool
+	mode              minio.RetentionMode
+	validity          uint64
+	unit              minio.ValidityUnit
+	bypassGovernance  bool
+	bucketMode        bool
+	eventHold         minio.EventHoldStatus
+	eventHoldDuration *minio.EventHoldDuration
+}
+
+type retentionSetFlagValues struct {
+	versionID         string
+	rewind            string
+	eventHold         string
+	eventHoldDuration string
+	versions          bool
+	recursive         bool
+	bypass            bool
+	defaultMode       bool
+}
+
+func parseSetRetentionArgs(cliCtx *cli.Command) (retentionSetOptions, *probe.Error) {
+	return parseRetentionSetFlags(cliCtx.Args().Slice(), retentionSetFlagValues{
+		versionID: cliCtx.String("version-id"), rewind: cliCtx.String("rewind"),
+		eventHold: cliCtx.String(eventHoldFlag), eventHoldDuration: cliCtx.String(eventHoldDurationFlag),
+		versions: cliCtx.Bool("versions"), recursive: cliCtx.Bool("recursive"),
+		bypass: cliCtx.Bool("bypass"), defaultMode: cliCtx.Bool("default"),
+	})
+}
+
+func parseRetentionSetFlags(args []string, flags retentionSetFlagValues) (retentionSetOptions, *probe.Error) {
+	opts := retentionSetOptions{
+		versionID: flags.versionID, timeRef: parseRewindFlag(flags.rewind), withVersions: flags.versions,
+		recursive: flags.recursive, bypassGovernance: flags.bypass, bucketMode: flags.defaultMode,
+	}
+	now := UTCNow()
+	if flags.defaultMode {
+		status, err := parseEventHoldStatus(flags.eventHold)
+		if err != nil {
+			return opts, err
+		}
+		duration, err := parseEventHoldDuration(flags.eventHoldDuration)
+		if err != nil {
+			return opts, err
+		}
+		if status == minio.EventHoldDisabled {
+			return opts, eventHoldInvalid("event hold OFF cannot be a bucket default")
+		}
+		if status == minio.EventHoldEnabled && duration == nil {
+			return opts, eventHoldInvalid("event hold ON bucket default requires --event-hold-duration")
+		}
+		opts.eventHold = status
+		opts.eventHoldDuration = duration
+		if len(args) != 2 && len(args) != 3 {
+			return opts, eventHoldInvalid("bucket default retention requires [governance | compliance] [VALIDITY] TARGET")
+		}
+		opts.mode = minio.RetentionMode(strings.ToUpper(args[0]))
+		if !opts.mode.IsValid() {
+			return opts, eventHoldInvalid(fmt.Sprintf("invalid retention mode %q: use governance or compliance", args[0]))
+		}
+		if len(args) == 3 {
+			validity, unit, err := parseRetentionValidity(args[1])
+			if err != nil {
+				return opts, eventHoldInvalid(fmt.Sprintf("invalid validity argument %q", args[1]))
+			}
+			opts.validity, opts.unit = validity, unit
+		} else if duration == nil {
+			return opts, eventHoldInvalid("bucket default retention requires VALIDITY or --event-hold-duration")
+		}
+		opts.target = args[len(args)-1]
+		if opts.target == "" {
+			return opts, eventHoldInvalid("invalid target url")
+		}
+		return opts, nil
 	}
 
-	var err *probe.Error
-	validity, unit, err = parseRetentionValidity(args[1])
-	fatalIf(err.Trace(args[1]), "invalid validity argument")
-
-	target = args[2]
-	if target == "" {
-		fatalIf(errInvalidArgument().Trace(), "invalid target url '%v'", target)
+	status, duration, err := parseEventHoldOptions(flags.eventHold, flags.eventHoldDuration)
+	if err != nil {
+		return opts, err
 	}
-
-	versionID = cliCtx.String("version-id")
-	timeRef = parseRewindFlag(cliCtx.String("rewind"))
-	withVersions = cliCtx.Bool("versions")
-	recursive = cliCtx.Bool("recursive")
-	bucketMode = cliCtx.Bool("default")
-	return
+	opts.eventHold = status
+	opts.eventHoldDuration = duration
+	switch len(args) {
+	case 1:
+		if status != minio.EventHoldDisabled || duration != nil {
+			return opts, eventHoldInvalid("retention requires [governance | compliance] VALIDITY TARGET")
+		}
+		opts.target = args[0]
+	case 2:
+		if status != minio.EventHoldEnabled || duration == nil {
+			return opts, eventHoldInvalid("retention requires [governance | compliance] VALIDITY TARGET, or an event-hold ON mode and duration")
+		}
+		opts.mode = minio.RetentionMode(strings.ToUpper(args[0]))
+		if !opts.mode.IsValid() {
+			return opts, eventHoldInvalid(fmt.Sprintf("invalid retention mode %q: use governance or compliance", args[0]))
+		}
+		if err := validateEventHoldUpload(status, duration, opts.mode, time.Time{}, now); err != nil {
+			return opts, err
+		}
+		opts.target = args[1]
+	case 3:
+		opts.mode = minio.RetentionMode(strings.ToUpper(args[0]))
+		if !opts.mode.IsValid() {
+			return opts, eventHoldInvalid(fmt.Sprintf("invalid retention mode %q: use governance or compliance", args[0]))
+		}
+		validity, unit, err := parseRetentionValidity(args[1])
+		if err != nil {
+			return opts, eventHoldInvalid(fmt.Sprintf("invalid validity argument %q", args[1]))
+		}
+		opts.validity, opts.unit = validity, unit
+		opts.target = args[2]
+		date, dateErr := getRetainUntilDateFrom(now, validity, unit)
+		if dateErr != nil {
+			return opts, eventHoldInvalid(fmt.Sprintf("invalid validity argument %q", args[1]))
+		}
+		retainUntil, parseErr := time.Parse(time.RFC3339, date)
+		if parseErr != nil {
+			return opts, eventHoldInvalid(fmt.Sprintf("invalid validity argument %q", args[1]))
+		}
+		if status != "" {
+			if err := validateEventHoldUpload(status, duration, opts.mode, retainUntil, now); err != nil {
+				return opts, err
+			}
+		}
+	default:
+		return opts, eventHoldInvalid("retention requires [governance | compliance] VALIDITY TARGET")
+	}
+	if opts.target == "" {
+		return opts, eventHoldInvalid("invalid target url")
+	}
+	return opts, nil
 }
 
 // Set Retention for one object/version or many objects within a given prefix.
@@ -123,8 +261,17 @@ func setRetention(ctx context.Context, target, versionID string, timeRef time.Ti
 	return applyRetention(ctx, lockOpSet, target, versionID, timeRef, withOlderVersions, isRecursive, mode, validity, unit, bypassGovernance)
 }
 
+func setRetentionWithEventHold(ctx context.Context, target, versionID string, timeRef time.Time, withOlderVersions, isRecursive bool,
+	mode minio.RetentionMode, validity uint64, unit minio.ValidityUnit, bypassGovernance bool, eventHold minio.EventHoldStatus, eventHoldDuration *minio.EventHoldDuration) error {
+	return applyRetentionWithEventHold(ctx, lockOpSet, target, versionID, timeRef, withOlderVersions, isRecursive, mode, validity, unit, bypassGovernance, eventHold, eventHoldDuration)
+}
+
 func setBucketLock(urlStr string, mode minio.RetentionMode, validity uint64, unit minio.ValidityUnit) error {
-	return applyBucketLock(lockOpSet, urlStr, mode, validity, unit)
+	return applyBucketLockWithEventHold(lockOpSet, urlStr, mode, validity, unit, nil)
+}
+
+func setBucketLockWithEventHold(urlStr string, mode minio.RetentionMode, validity uint64, unit minio.ValidityUnit, eventHold *minio.EventHoldDuration) error {
+	return applyBucketLockWithEventHold(lockOpSet, urlStr, mode, validity, unit, eventHold)
 }
 
 // main for retention set command.
@@ -135,21 +282,22 @@ func mainRetentionSet(cliCtx *cli.Command) error {
 	console.SetColor("RetentionSuccess", color.New(color.FgGreen, color.Bold))
 	console.SetColor("RetentionFailure", color.New(color.FgYellow))
 
-	if cliCtx.Args().Len() != 3 {
+	if cliCtx.Args().Len() < 1 || cliCtx.Args().Len() > 3 {
 		cli.ShowCommandHelpAndExit(context.Background(), cliCtx, "set", 1)
 	}
+	opts, parseErr := parseSetRetentionArgs(cliCtx)
+	fatalIf(parseErr.Trace(), "Invalid retention arguments.")
 
-	target, versionID, recursive, rewind, withVersions, mode, validity, unit, bypass, bucketMode := parseSetRetentionArgs(cliCtx)
+	checkObjectLockSupport(ctx, opts.target)
 
-	checkObjectLockSupport(ctx, target)
-
-	if bucketMode {
-		return setBucketLock(target, mode, validity, unit)
+	if opts.bucketMode {
+		return setBucketLockWithEventHold(opts.target, opts.mode, opts.validity, opts.unit, opts.eventHoldDuration)
 	}
 
-	if withVersions && rewind.IsZero() {
-		rewind = time.Now().UTC()
+	if opts.withVersions && opts.timeRef.IsZero() {
+		opts.timeRef = time.Now().UTC()
 	}
 
-	return setRetention(ctx, target, versionID, rewind, withVersions, recursive, mode, validity, unit, bypass)
+	return setRetentionWithEventHold(ctx, opts.target, opts.versionID, opts.timeRef, opts.withVersions, opts.recursive,
+		opts.mode, opts.validity, opts.unit, opts.bypassGovernance, opts.eventHold, opts.eventHoldDuration)
 }

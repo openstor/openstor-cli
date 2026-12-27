@@ -118,6 +118,26 @@ var (
 			Usage: "add custom metadata for all objects",
 		},
 		&cli.StringFlag{
+			Name:  rmFlag,
+			Usage: "retention mode to be applied on mirrored objects (governance, compliance)",
+		},
+		&cli.StringFlag{
+			Name:  rdFlag,
+			Usage: "retention duration for mirrored objects in d days or y years",
+		},
+		&cli.StringFlag{
+			Name:  lhFlag,
+			Usage: "apply legal hold to mirrored objects (on, off)",
+		},
+		&cli.StringFlag{
+			Name:  eventHoldFlag,
+			Usage: "apply event hold to mirrored objects (on, off)",
+		},
+		&cli.StringFlag{
+			Name:  eventHoldDurationFlag,
+			Usage: "event hold duration in d days or y years (required for on)",
+		},
+		&cli.StringFlag{
 			Name:  "monitoring-address",
 			Usage: "if specified, a new prometheus endpoint will be created to report mirroring activity. (eg: localhost:8081)",
 		},
@@ -198,6 +218,9 @@ EXAMPLES:
   16. Cross mirror between sites in a active-active deployment.
       Site-A: {{Prompt}} {{.FullName}} --active-active siteA siteB
       Site-B: {{Prompt}} {{.FullName}} --active-active siteB siteA
+
+  17. Mirror objects to a locked bucket with event-based retention enabled.
+      {{Prompt}} {{.FullName}} --retention-mode governance --retention-duration 30d --event-hold on --event-hold-duration 7d backup/ store/archive/
 `,
 }
 
@@ -411,6 +434,24 @@ func (mj *mirrorJob) doMirror(ctx context.Context, sURLs URLs) URLs {
 
 	if mj.opts.storageClass != "" {
 		sURLs.TargetContent.StorageClass = mj.opts.storageClass
+	}
+	if mj.opts.retentionMode != "" {
+		sURLs.TargetContent.RetentionMode = strings.ToUpper(mj.opts.retentionMode)
+		sURLs.TargetContent.RetentionEnabled = true
+	}
+	if mj.opts.retentionDuration != "" {
+		sURLs.TargetContent.RetentionDuration = mj.opts.retentionDuration
+	}
+	if mj.opts.legalHold != "" {
+		sURLs.TargetContent.LegalHold = strings.ToUpper(mj.opts.legalHold)
+		sURLs.TargetContent.LegalHoldEnabled = true
+	}
+	if mj.opts.eventHold != "" {
+		sURLs.TargetContent.EventHold = strings.ToUpper(mj.opts.eventHold)
+		sURLs.TargetContent.EventHoldEnabled = true
+	}
+	if mj.opts.eventHoldDuration != "" {
+		sURLs.TargetContent.EventHoldDuration = mj.opts.eventHoldDuration
 	}
 
 	if mj.opts.activeActive {
@@ -920,6 +961,8 @@ func runMirror(ctx context.Context, srcURL, dstURL string, cli *cli.Command, enc
 	// preserve is also expected to be overwritten if necessary
 	isMetadata := cli.Bool("a") || isWatch || len(userMetadata) > 0
 	isOverwrite = isOverwrite || isMetadata
+	lockOpts, lockErr := parseUploadLockOptions(cli.String(rmFlag), cli.String(rdFlag), cli.String(eventHoldFlag), cli.String(eventHoldDurationFlag), UTCNow())
+	fatalIf(lockErr, "Invalid object lock options.")
 
 	mopts := mirrorOptions{
 		watchRescanInterval: cli.Duration("watch-rescan-interval"),
@@ -938,6 +981,11 @@ func runMirror(ctx context.Context, srcURL, dstURL string, cli *cli.Command, enc
 		olderThan:           cli.String("older-than"),
 		newerThan:           cli.String("newer-than"),
 		storageClass:        cli.String("storage-class"),
+		retentionMode:       string(lockOpts.mode),
+		retentionDuration:   cli.String(rdFlag),
+		legalHold:           strings.ToUpper(cli.String(lhFlag)),
+		eventHold:           string(lockOpts.eventHold),
+		eventHoldDuration:   cli.String(eventHoldDurationFlag),
 		userMetadata:        userMetadata,
 		encKeyDB:            encKeyDB,
 		activeActive:        activeActive,
@@ -987,14 +1035,15 @@ func runMirror(ctx context.Context, srcURL, dstURL string, cli *cli.Command, enc
 
 			if d.Diff == differInFirst {
 				var (
-					withLock bool
-					mode     minio.RetentionMode
-					validity uint64
-					unit     minio.ValidityUnit
-					err      *probe.Error
+					withLock  bool
+					mode      minio.RetentionMode
+					validity  uint64
+					unit      minio.ValidityUnit
+					eventHold *minio.EventHoldDuration
+					err       *probe.Error
 				)
 				if preserve && mirrorBucketsToBuckets {
-					_, mode, validity, unit, err = newSrcClt.GetObjectLockConfig(ctx)
+					_, mode, validity, unit, eventHold, err = newSrcClt.GetObjectLockConfigWithEventHold(ctx)
 					if err == nil {
 						withLock = true
 					}
@@ -1006,8 +1055,8 @@ func runMirror(ctx context.Context, srcURL, dstURL string, cli *cli.Command, enc
 				}
 				if preserve && mirrorBucketsToBuckets {
 					// object lock configuration set on bucket
-					if mode != "" {
-						err = newDstClt.SetObjectLockConfig(ctx, mode, validity, unit)
+					if mode != "" || eventHold != nil {
+						err = newDstClt.SetObjectLockConfigWithEventHold(ctx, mode, validity, unit, eventHold)
 						errorIf(err, "Unable to set object lock config in `%s`.", newTgtURL)
 						if err != nil && mj.opts.activeActive {
 							return true

@@ -31,13 +31,14 @@ func TestUploadSingleRequiresPerRequestConditionalCapability(t *testing.T) {
 		overwrite  bool
 		wantStatus int
 		wantCode   string
+		wantPuts   int32
 	}{
-		{"new-supported", 404, "v1", false, 0, ""},
-		{"existing", 200, "v1", false, 409, "object_exists"},
-		{"unadvertised", 404, "", false, 501, "conditional_writes_unsupported"},
-		{"unknown-capability", 404, "v2", false, 501, "conditional_writes_unsupported"},
-		{"denied", 403, "v1", false, 403, "AccessDenied"},
-		{"explicit-overwrite", 403, "", true, 0, ""},
+		{"new-supported", 404, "v1", false, 0, "", 1},
+		{"existing", 200, "v1", false, 409, "object_exists", 0},
+		{"unadvertised", 404, "", false, 501, "conditional_writes_unsupported", 0},
+		{"unknown-capability", 404, "v2", false, 501, "conditional_writes_unsupported", 0},
+		{"denied", 403, "v1", false, 403, "AccessDenied", 1},
+		{"explicit-overwrite", 403, "", true, 0, "", 1},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			key := "folder//../中文 空格+?#%2F.txt"
@@ -71,6 +72,11 @@ func TestUploadSingleRequiresPerRequestConditionalCapability(t *testing.T) {
 					t.Error("single PUT payload changed")
 				}
 				checkPayloadHashes(t, r, data)
+				if test.name == "denied" {
+					w.WriteHeader(http.StatusForbidden)
+					fmt.Fprint(w, `<Error><Code>AccessDenied</Code><Message>denied</Message></Error>`)
+					return
+				}
 				w.Header().Set("ETag", `"uploaded"`)
 			}))
 			defer server.Close()
@@ -79,8 +85,8 @@ func TestUploadSingleRequiresPerRequestConditionalCapability(t *testing.T) {
 			result, err := client.Upload(context.Background(), "bucket", key, strings.NewReader("payload"), 7, consoleapi.UploadOptions{Overwrite: test.overwrite}, func(n int64) { acknowledged = n })
 			if test.wantStatus != 0 {
 				assertAPIError(t, err, test.wantStatus, test.wantCode)
-				if puts.Load() != 0 || acknowledged != 0 {
-					t.Fatal("rejected upload dispatched PUT or acknowledged bytes")
+				if puts.Load() != test.wantPuts || acknowledged != 0 {
+					t.Fatalf("rejected upload dispatched %d PUT(s), want %d, and acknowledged %d", puts.Load(), test.wantPuts, acknowledged)
 				}
 			} else if err != nil || result.Size != 7 || result.ETag != "uploaded" || acknowledged != 7 || puts.Load() != 1 {
 				t.Fatal("upload was not acknowledged exactly once")

@@ -10,6 +10,7 @@ from check_budgets import budgets
 REVIEWED_STORAGE_SDK_SOURCES = {
     'v8.0.0': '6c4bdf59c57bf48d2d9fc8e16040e07e147f542b',
     'v8.0.1': 'b5c7ed9192b983c7e6d7f9cd241c31587fc281d3',
+    'v8.0.2-0.20261227005821-16355978ebdf': '16355978ebdf6dc246b4b45ba6206b07b2634b2d',
 }
 FORBIDDEN_IDENTITIES = (
     r'OTTERIO_', r'/otterio/', r'X-Otterio', r'ar[n]?:otterio:', r'\.otterio\.sys',

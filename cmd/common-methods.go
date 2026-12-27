@@ -246,6 +246,7 @@ func getSourceStream(ctx context.Context, alias, urlStr, versionID string, fetch
 			for k := range oinfo.Metadata {
 				st.Metadata[k] = oinfo.Metadata.Get(k)
 			}
+			copyEventHoldMetadataFromHeader(st.Metadata, oinfo.Headers)
 			st.ETag = oinfo.ETag
 		} else {
 			st, err = sourceClnt.Stat(ctx, StatOptions{preserve: preserve, sse: sse})
@@ -285,19 +286,30 @@ func putTargetRetention(ctx context.Context, alias string, urlStr string, metada
 	lockModeStr, ok := metadata[AmzObjectLockMode]
 	lockMode := minio.RetentionMode("")
 	if ok {
-		lockMode = minio.RetentionMode(lockModeStr)
+		lockMode = minio.RetentionMode(strings.ToUpper(lockModeStr))
 		delete(metadata, AmzObjectLockMode)
 	}
 
-	retainUntilDateStr, ok := metadata[AmzObjectLockRetainUntilDate]
-	retainUntilDate := timeSentinel
-	if ok {
+	retainUntilDate := time.Time{}
+	if retainUntilDateStr, ok := metadata[AmzObjectLockRetainUntilDate]; ok {
 		delete(metadata, AmzObjectLockRetainUntilDate)
 		if t, e := time.Parse(time.RFC3339, retainUntilDateStr); e == nil {
 			retainUntilDate = t.UTC()
 		}
 	}
-	if err := targetClnt.PutObjectRetention(ctx, "", lockMode, retainUntilDate, false); err != nil {
+	eventHold, eventHoldDuration, eventHoldPresent, eventHoldErr := eventHoldMetadata(metadata)
+	if eventHoldErr != nil {
+		return eventHoldErr.Trace(alias, urlStr)
+	}
+	if eventHoldPresent {
+		deleteEventHoldMetadata(metadata)
+	}
+	var statusPtr *minio.EventHoldStatus
+	if eventHoldPresent {
+		copied := eventHold
+		statusPtr = &copied
+	}
+	if err := targetClnt.PutObjectRetentionWithEventHold(ctx, "", lockMode, retainUntilDate, statusPtr, eventHoldDuration, false); err != nil {
 		return err.Trace(alias, urlStr)
 	}
 	return nil
@@ -310,14 +322,17 @@ func putTargetStream(ctx context.Context, alias, urlStr, mode, until, legalHold 
 		return 0, err.Trace(alias, urlStr)
 	}
 
+	if opts.metadata == nil {
+		opts.metadata = map[string]string{}
+	}
 	if mode != "" {
-		opts.metadata[AmzObjectLockMode] = mode
+		opts.metadata[AmzObjectLockMode] = strings.ToUpper(mode)
 	}
 	if until != "" {
 		opts.metadata[AmzObjectLockRetainUntilDate] = until
 	}
 	if legalHold != "" {
-		opts.metadata[AmzObjectLockLegalHold] = legalHold
+		opts.metadata[AmzObjectLockLegalHold] = strings.ToUpper(legalHold)
 	}
 
 	n, err := targetClnt.Put(ctx, reader, size, progress, opts)
@@ -351,9 +366,18 @@ func copySourceToTargetURL(ctx context.Context, alias, urlStr, source, sourceVer
 
 	opts.versionID = sourceVersionID
 	opts.size = size
-	opts.metadata[AmzObjectLockMode] = mode
-	opts.metadata[AmzObjectLockRetainUntilDate] = until
-	opts.metadata[AmzObjectLockLegalHold] = legalHold
+	if opts.metadata == nil {
+		opts.metadata = map[string]string{}
+	}
+	if mode != "" {
+		opts.metadata[AmzObjectLockMode] = strings.ToUpper(mode)
+	}
+	if until != "" {
+		opts.metadata[AmzObjectLockRetainUntilDate] = until
+	}
+	if legalHold != "" {
+		opts.metadata[AmzObjectLockLegalHold] = strings.ToUpper(legalHold)
+	}
 
 	err = targetClnt.Copy(ctx, source, opts, progress)
 	if err != nil {
@@ -421,6 +445,23 @@ func uploadSourceToTargetURL(ctx context.Context, urls URLs, progress io.Reader,
 	var err *probe.Error
 	var metadata = map[string]string{}
 	var mode, until, legalHold string
+	var eventHoldStatus minio.EventHoldStatus
+	var eventHoldDuration *minio.EventHoldDuration
+	eventHoldEnabled := urls.TargetContent.EventHoldEnabled
+	if eventHoldEnabled {
+		status, perr := parseEventHoldStatus(urls.TargetContent.EventHold)
+		if perr != nil {
+			return urls.WithError(perr.Trace(targetURL.String()))
+		}
+		duration, perr := parseEventHoldDuration(urls.TargetContent.EventHoldDuration)
+		if perr != nil {
+			return urls.WithError(perr.Trace(targetURL.String()))
+		}
+		if perr := validateEventHold(status, duration); perr != nil {
+			return urls.WithError(perr.Trace(targetURL.String()))
+		}
+		eventHoldStatus, eventHoldDuration = status, duration
+	}
 
 	// add object retention fields in metadata for target, if target wants
 	// to override defaults from source, usually happens in `cp` command.
@@ -431,18 +472,35 @@ func uploadSourceToTargetURL(ctx context.Context, urls URLs, progress io.Reader,
 			return urls.WithError(probe.NewError(errors.New("invalid retention mode")).Trace(targetURL.String()))
 		}
 
-		var dur uint64
-		var unit minio.ValidityUnit
-		dur, unit, err = parseRetentionValidity(urls.TargetContent.RetentionDuration)
-		if err != nil {
-			return urls.WithError(err.Trace(targetURL.String()))
+		mode = string(m)
+		if urls.TargetContent.RetentionDuration != "" {
+			var dur uint64
+			var unit minio.ValidityUnit
+			dur, unit, err = parseRetentionValidity(urls.TargetContent.RetentionDuration)
+			if err != nil {
+				return urls.WithError(err.Trace(targetURL.String()))
+			}
+			until, err = getRetainUntilDate(dur, unit)
+			if err != nil {
+				return urls.WithError(err.Trace(sourceURL.String()))
+			}
+		} else if eventHoldStatus != minio.EventHoldEnabled {
+			return urls.WithError(eventHoldInvalid("both --retention-mode and --retention-duration are required").Trace(targetURL.String()))
 		}
-
-		mode = urls.TargetContent.RetentionMode
-
-		until, err = getRetainUntilDate(dur, unit)
-		if err != nil {
-			return urls.WithError(err.Trace(sourceURL.String()))
+		if eventHoldEnabled {
+			retainUntil := time.Time{}
+			if until != "" {
+				if parsed, parseErr := time.Parse(time.RFC3339, until); parseErr == nil {
+					retainUntil = parsed
+				}
+			}
+			if perr := validateEventHoldUpload(eventHoldStatus, eventHoldDuration, m, retainUntil, UTCNow()); perr != nil {
+				return urls.WithError(perr.Trace(targetURL.String()))
+			}
+		}
+	} else if eventHoldEnabled {
+		if perr := validateEventHoldUpload(eventHoldStatus, eventHoldDuration, "", time.Time{}, UTCNow()); perr != nil {
+			return urls.WithError(perr.Trace(targetURL.String()))
 		}
 	}
 
@@ -464,6 +522,12 @@ func uploadSourceToTargetURL(ctx context.Context, urls URLs, progress io.Reader,
 	}
 	for k, v := range urls.SourceContent.Metadata {
 		metadata[http.CanonicalHeaderKey(k)] = v
+	}
+
+	applyTargetEventHold := func(targetMetadata map[string]string) {
+		if eventHoldEnabled {
+			setEventHoldMetadataHeaders(targetMetadata, eventHoldStatus, eventHoldDuration)
+		}
 	}
 
 	// Optimize for server side copy if the host is same.
@@ -488,6 +552,7 @@ func uploadSourceToTargetURL(ctx context.Context, urls URLs, progress io.Reader,
 		for k, v := range urls.TargetContent.UserMetadata {
 			metadata[http.CanonicalHeaderKey(k)] = v
 		}
+		applyTargetEventHold(metadata)
 
 		sourcePath := filepath.ToSlash(sourceURL.Path)
 		if urls.SourceContent.RetentionEnabled {
@@ -528,6 +593,7 @@ func uploadSourceToTargetURL(ctx context.Context, urls URLs, progress io.Reader,
 			for k, v := range urls.TargetContent.UserMetadata {
 				metadata[http.CanonicalHeaderKey(k)] = v
 			}
+			applyTargetEventHold(metadata)
 
 			err = putTargetRetention(ctx, targetAlias, targetURL.String(), metadata)
 			return urls.WithError(err.Trace(sourceURL.String()))
@@ -550,6 +616,7 @@ func uploadSourceToTargetURL(ctx context.Context, urls URLs, progress io.Reader,
 		for k, v := range urls.TargetContent.UserMetadata {
 			metadata[http.CanonicalHeaderKey(k)] = v
 		}
+		applyTargetEventHold(metadata)
 
 		putOpts := PutOptions{
 			metadata:         filterMetadata(metadata),

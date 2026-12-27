@@ -1120,6 +1120,20 @@ func (f *fsClient) GetObjectLockConfig(ctx context.Context) (status string, mode
 	})
 }
 
+func (f *fsClient) SetObjectLockConfigWithEventHold(ctx context.Context, mode minio.RetentionMode, validity uint64, unit minio.ValidityUnit, eventHold *minio.EventHoldDuration) *probe.Error {
+	return probe.NewError(APINotImplemented{
+		API:     "SetObjectLockConfig",
+		APIType: "filesystem",
+	})
+}
+
+func (f *fsClient) GetObjectLockConfigWithEventHold(ctx context.Context) (string, minio.RetentionMode, uint64, minio.ValidityUnit, *minio.EventHoldDuration, *probe.Error) {
+	return "", "", 0, "", nil, probe.NewError(APINotImplemented{
+		API:     "GetObjectLockConfig",
+		APIType: "filesystem",
+	})
+}
+
 // GetAccessRules - unsupported API
 func (f *fsClient) GetAccessRules(ctx context.Context) (map[string]string, *probe.Error) {
 	return map[string]string{}, probe.NewError(APINotImplemented{
@@ -1138,6 +1152,20 @@ func (f *fsClient) PutObjectRetention(ctx context.Context, versionID string, mod
 
 func (f *fsClient) GetObjectRetention(ctx context.Context, versionID string) (minio.RetentionMode, time.Time, *probe.Error) {
 	return "", time.Time{}, probe.NewError(APINotImplemented{
+		API:     "GetObjectRetention",
+		APIType: "filesystem",
+	})
+}
+
+func (f *fsClient) PutObjectRetentionWithEventHold(ctx context.Context, versionID string, mode minio.RetentionMode, retainUntilDate time.Time, eventHold *minio.EventHoldStatus, eventHoldDuration *minio.EventHoldDuration, bypassGovernance bool) *probe.Error {
+	return probe.NewError(APINotImplemented{
+		API:     "PutObjectRetention",
+		APIType: "filesystem",
+	})
+}
+
+func (f *fsClient) GetObjectRetentionWithEventHold(ctx context.Context, versionID string) (minio.RetentionMode, time.Time, minio.EventHoldStatus, *minio.EventHoldDuration, *probe.Error) {
+	return "", time.Time{}, "", nil, probe.NewError(APINotImplemented{
 		API:     "GetObjectRetention",
 		APIType: "filesystem",
 	})
