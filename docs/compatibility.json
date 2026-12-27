@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
   "goToolchain": "1.27.5",
-  "openstorSDK": "v0.0.0-20261227040235-d435b92230d6",
-  "openstorSource": "d435b92230d65a65942202e1be2671ec27e9dd9b",
+  "openstorSDK": "v0.0.0-20261227155600-c63a3805630b",
+  "openstorSource": "c63a3805630b7767be60041c5b3e4254029333ec",
   "storageSDK": {
     "module": "github.com/openstor/openstor-sdk/v8",
     "version": "v8.0.2-0.20261227005821-16355978ebdf",
