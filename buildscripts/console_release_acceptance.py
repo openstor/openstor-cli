@@ -209,8 +209,8 @@ def image_acceptance(releases, assets, output):
                             server_name = prefix + '-server'
                             owned.append(server_name)
                             launcher.write_text('#!/bin/sh\nexec docker run --rm --name ' + shlex.quote(server_name) + ' --platform ' + target + ' --network host '
-                                                '--user "$(id -u):$(id -g)" -e HOME=/tmp -e OPENSTOR_ACCESS_KEY '
-                                                '-e OPENSTOR_SECRET_KEY -e OPENSTOR_BROWSER '
+                                                '--user "$(id -u):$(id -g)" -e HOME=/tmp -e OPENSTOR_ROOT_USER '
+                                                '-e OPENSTOR_ROOT_PASSWORD -e OPENSTOR_BROWSER '
                                                 '--mount ' + shlex.quote('type=bind,src=' + temporary + ',dst=' + temporary) + ' '
                                                 + shlex.quote(image) + ' "$@"\n')
                             launcher.chmod(0o755)

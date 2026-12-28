@@ -61,7 +61,7 @@ func verify(binary string) (err error) {
 	defer cancel()
 	const accessKey, secretKey = "openstor-smoke-test", "openstor-smoke-test-secret"
 	server := exec.CommandContext(ctx, binary, "server", "--address", endpoint, filepath.Join(dir, "data"))
-	server.Env = append(os.Environ(), "OPENSTOR_ACCESS_KEY="+accessKey, "OPENSTOR_SECRET_KEY="+secretKey, "OPENSTOR_BROWSER=off")
+	server.Env = append(os.Environ(), "OPENSTOR_ROOT_USER="+accessKey, "OPENSTOR_ROOT_PASSWORD="+secretKey, "OPENSTOR_BROWSER=off")
 	server.Stdout, server.Stderr = logFile, logFile
 	if err := server.Start(); err != nil {
 		return err
