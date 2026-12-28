@@ -1,14 +1,35 @@
-# OpenStor CLI release notes
+# OpenStor CLI & Console v1.0.0
 
-OpenStor CLI releases use immutable timestamp tags (`RELEASE.YYYY-MM-DDTHH-MM-SSZ`) and publish archives, checksums, release manifests, and fixed-version OCI images for Linux amd64/arm64.
+This is the first stable OpenStor CLI release, shipping `openstor-cli` and the
+bundled `openstor-console` web UI for the matched OpenStor Server v1.0.0.
 
-## Current release line
+## Highlights
 
-- `openstor-cli` binary and module `github.com/openstor/openstor-cli`.
-- `openstor-console` local Web console in the same repository and release archives/images.
-- Canonical identities: `OPENSTOR_CLI_*`, `$HOME/.openstor-cli`, `/openstor/admin/v3/`, `/openstor/v2/metrics/*`, `X-OpenStor-*`.
-- OpenStor SDK `/v8` with SigV4 only; SQL/S3 Select, SigV2, LDAP, external KMS/SSE-KMS, OPA, Gateway, etcd, Disk Cache, non-Webhook notifications, SUBNET, self-update, Admin v2, and old configuration import/migration paths are removed.
-- Release archives contain `openstor-cli`, `openstor-console`, LICENSE/NOTICE/CREDITS/notify license, README files, and `docs/compatibility.json`.
-- Packaged acceptance validates current draft artifacts and images; historical migration acceptance downloads are removed.
+- S3 data operations, bucket/object management, Admin/IAM/service-account
+  workflows, replication and ILM management through `openstor-cli`.
+- Local Console backend and browser UI with native IAM/OIDC login, explicit
+  writes, bucket/object and sharing workflows, ZIP downloads, and capability
+  checks aligned with the server.
+- Signed S3 requests through the OpenStor SDK `/v8` with SigV4 only, conditional
+  writes, modern checksum handling, versioning, Object Lock, and streaming
+  uploads/downloads.
+- Four launch targets: `linux/amd64`, `linux/arm64`, `darwin/arm64`, and
+  `windows/amd64`. Release archives include `openstor-cli`, `openstor-console`,
+  licenses, notices, credits, README files, and `docs/compatibility.json`.
+- Pinned server module: `github.com/openstor/openstor
+  v0.0.0-20261228075553-dcb89e9fe3fa` (OpenStor Server `v1.0.0` source
+  `dcb89e9fe3faeeadef50566e8403f661dde6b139`).
 
-See [docs/releasing.md](docs/releasing.md) for publication boundaries.
+## Compatibility
+
+`openstor-cli` v1.0.0 targets the matched OpenStor Server v1.0.0 release and
+uses immutable timestamp release tags (`RELEASE.YYYY-MM-DDTHH-MM-SSZ`) for
+archives, checksums, release manifests, and fixed-version OCI images. The CLI
+and Console remove legacy MinIO/OC/MC configuration import, SQL/S3 Select,
+SigV2, LDAP STS, external KMS commands, SUBNET, self-update, and Admin v2 paths.
+
+## Publication
+
+Archive publication is bound to the official packaged-pair acceptance workflow
+for the OpenStor CLI/Console and OpenStor server drafts. Frozen image digests
+are verified before publication and aliases are promoted separately by digest.
