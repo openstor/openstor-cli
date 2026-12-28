@@ -16,7 +16,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/openstor/openstor-sdk/v8"
+	openstor "github.com/openstor/openstor-sdk/v8"
 	"github.com/openstor/openstor-sdk/v8/pkg/credentials"
 )
 
@@ -75,7 +75,7 @@ func verify(binary string) (err error) {
 			}
 		}
 	}()
-	client, err := minio.New(endpoint, &minio.Options{
+	client, err := openstor.New(endpoint, &openstor.Options{
 		Creds:  credentials.NewStaticV4(accessKey, secretKey, ""),
 		Secure: false,
 	})
@@ -98,13 +98,13 @@ func verify(binary string) (err error) {
 		}
 	}
 	const bucket, object, payload = "startup-test", "object.txt", "OpenStor S3 startup test\n"
-	if err := client.MakeBucket(ctx, bucket, minio.MakeBucketOptions{}); err != nil {
+	if err := client.MakeBucket(ctx, bucket, openstor.MakeBucketOptions{}); err != nil {
 		return fmt.Errorf("create bucket: %w", err)
 	}
-	if _, err := client.PutObject(ctx, bucket, object, strings.NewReader(payload), int64(len(payload)), minio.PutObjectOptions{}); err != nil {
+	if _, err := client.PutObject(ctx, bucket, object, strings.NewReader(payload), int64(len(payload)), openstor.PutObjectOptions{}); err != nil {
 		return fmt.Errorf("upload object: %w", err)
 	}
-	reader, err := client.GetObject(ctx, bucket, object, minio.GetObjectOptions{})
+	reader, err := client.GetObject(ctx, bucket, object, openstor.GetObjectOptions{})
 	if err != nil {
 		return fmt.Errorf("download object: %w", err)
 	}
@@ -119,7 +119,7 @@ func verify(binary string) (err error) {
 	if string(contents) != payload {
 		return fmt.Errorf("downloaded object does not match uploaded content: %q", contents)
 	}
-	if err := client.RemoveObject(ctx, bucket, object, minio.RemoveObjectOptions{}); err != nil {
+	if err := client.RemoveObject(ctx, bucket, object, openstor.RemoveObjectOptions{}); err != nil {
 		return fmt.Errorf("delete object: %w", err)
 	}
 	if err := client.RemoveBucket(ctx, bucket); err != nil {
