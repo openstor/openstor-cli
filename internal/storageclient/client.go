@@ -19,7 +19,6 @@ import (
 	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 	"github.com/openstor/openstor-sdk/v8/pkg/credentials"
 	"github.com/openstor/openstor-sdk/v8/pkg/s3utils"
-	"github.com/openstor/openstor/pkg/madmin"
 )
 
 type Config struct {
@@ -31,7 +30,7 @@ type Config struct {
 
 type Client struct {
 	s3                  *minio.Client
-	admin               *madmin.AdminClient
+	admin               *admin.AdminClient
 	adminEndpoint       string
 	s3Endpoint          string
 	shareEndpoint       string
@@ -99,7 +98,7 @@ func New(cfg Config) (*Client, error) {
 		return nil, configError()
 	}
 	client.s3.SetAppInfo(cfg.AppName, cfg.AppVersion)
-	client.admin, err = madmin.NewWithOptions(adminURL.Host, &madmin.Options{
+	client.admin, err = admin.NewWithOptions(adminURL.Host, &admin.Options{
 		Creds:  credentials.NewStaticV4(cfg.AccessKey, cfg.SecretKey, cfg.SessionToken),
 		Secure: adminURL.Scheme == "https",
 	})
@@ -270,7 +269,7 @@ func normalizeError(err error) *consoleapi.Error {
 	// Neither upstream messages nor arbitrary upstream error codes are exposed.
 	code := minio.ToErrorResponse(err).Code
 	if code == "" {
-		code = madmin.ToErrorResponse(err).Code
+		code = admin.ToErrorResponse(err).Code
 	}
 	switch code {
 	case "PreconditionFailed", "ConditionalRequestConflict":

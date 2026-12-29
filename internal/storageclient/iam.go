@@ -16,11 +16,10 @@ import (
 	"strings"
 
 	"github.com/openstor/openstor-cli/internal/consoleapi"
-	"github.com/openstor/openstor-sdk/v8/pkg/admin"
+	sdkadmin "github.com/openstor/openstor-sdk/v8/pkg/admin"
 	"github.com/openstor/openstor-sdk/v8/pkg/credentials"
 	iampolicy "github.com/openstor/openstor-sdk/v8/pkg/iampolicy"
 	"github.com/openstor/openstor-sdk/v8/pkg/signer"
-	"github.com/openstor/openstor/pkg/madmin"
 )
 
 var _ consoleapi.IAMBackend = (*Client)(nil)
@@ -40,7 +39,7 @@ func iamConflict(code, message string) *consoleapi.Error {
 }
 
 func iamError(err error) *consoleapi.Error {
-	code := madmin.ToErrorResponse(err).Code
+	code := sdkadmin.ToErrorResponse(err).Code
 	switch code {
 	case "XOpenStorAdminNoSuchUser", "XOpenStorAdminNoSuchGroup", "XOpenStorAdminNoSuchPolicy", "XMinioAdminNoSuchUser", "XMinioAdminNoSuchGroup", "XMinioAdminNoSuchPolicy":
 		return &consoleapi.Error{Status: 404, Code: "iam_not_found", Message: "The IAM user, group or policy could not be found. Reload the list."}
@@ -75,7 +74,7 @@ func (t *iamTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 		return nil, err
 	}
 	t.dispatched = true
-	resp, err := t.base.RoundTrip(admin.NormalizeAdminRequest(req))
+	resp, err := t.base.RoundTrip(sdkadmin.NormalizeAdminRequest(req))
 	if resp == nil || err != nil {
 		return resp, err
 	}
@@ -89,7 +88,7 @@ func (t *iamTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 		return nil, t.readErr
 	}
 	resp.Body = io.NopCloser(bytes.NewReader(t.data))
-	return admin.NormalizeAdminResponse(resp, nil)
+	return sdkadmin.NormalizeAdminResponse(resp, nil)
 }
 
 func (t *iamTransport) mutationError(err error) error {
@@ -109,7 +108,7 @@ func (t *iamTransport) mutationError(err error) error {
 	if code == "CredentialConflict" {
 		return outcomeUnknown()
 	}
-	responseErr := madmin.ErrorResponse{Code: code}
+	responseErr := sdkadmin.ErrorResponse{Code: code}
 	normalized := iamError(responseErr)
 	if normalized.Code == "UpstreamError" || (normalized.Status != t.status && !(normalized.Code == "AccessDenied" && t.status == 401) && !(normalized.Code == "group_not_empty" && t.status == 400)) {
 		return outcomeUnknown()
@@ -117,7 +116,7 @@ func (t *iamTransport) mutationError(err error) error {
 	return normalized
 }
 
-func (c *Client) iamClient(ctx context.Context, write bool) (*madmin.AdminClient, *iamTransport, credentials.Value, error) {
+func (c *Client) iamClient(ctx context.Context, write bool) (*sdkadmin.AdminClient, *iamTransport, credentials.Value, error) {
 	if err := c.ready(ctx); err != nil {
 		return nil, nil, credentials.Value{}, err
 	}
@@ -129,7 +128,7 @@ func (c *Client) iamClient(ctx context.Context, write bool) (*madmin.AdminClient
 	if err != nil {
 		return nil, nil, credential, configError()
 	}
-	admin, err := madmin.NewWithOptions(u.Host, &madmin.Options{Creds: credentials.NewStaticV4(credential.AccessKeyID, credential.SecretAccessKey, credential.SessionToken), Secure: u.Scheme == "https"})
+	admin, err := sdkadmin.NewWithOptions(u.Host, &sdkadmin.Options{Creds: credentials.NewStaticV4(credential.AccessKeyID, credential.SecretAccessKey, credential.SessionToken), Secure: u.Scheme == "https"})
 	if err != nil {
 		return nil, nil, credential, configError()
 	}
@@ -306,8 +305,8 @@ func (c *Client) IAMAction(ctx context.Context, args consoleapi.IAMActionRequest
 	// independently authorized by the storage server using the same identity.
 	// Conditional creation checks existence atomically on the server and needs
 	// only the create permission. Listing all identities must not gate it.
-	var userInfo madmin.UserInfo
-	var groupInfo *madmin.GroupDesc
+	var userInfo sdkadmin.UserInfo
+	var groupInfo *sdkadmin.GroupDesc
 	if strings.HasPrefix(args.Action, "user.") && args.Action != "user.create" {
 		users, listErr := admin.ListUsers(ctx)
 		if listErr != nil {
@@ -405,23 +404,23 @@ func (c *Client) IAMAction(ctx context.Context, args consoleapi.IAMActionRequest
 	observer.allowBody = args.Action == "service-account.create"
 	switch args.Action {
 	case "user.enable", "user.disable":
-		status := madmin.AccountEnabled
+		status := sdkadmin.AccountEnabled
 		if args.Action == "user.disable" {
-			status = madmin.AccountDisabled
+			status = sdkadmin.AccountDisabled
 		}
 		err = mutationClient.SetUserStatus(ctx, args.User, status)
 	case "user.delete":
 		err = mutationClient.RemoveUser(ctx, args.User)
 	case "group.add-members", "group.remove-members", "group.delete":
-		err = mutationClient.UpdateGroupMembers(ctx, madmin.GroupAddRemove{Group: args.Group, Members: args.Members, IsRemove: args.Action == "group.remove-members" || args.Action == "group.delete"})
+		err = mutationClient.UpdateGroupMembers(ctx, sdkadmin.GroupAddRemove{Group: args.Group, Members: args.Members, IsRemove: args.Action == "group.remove-members" || args.Action == "group.delete"})
 	case "group.enable", "group.disable":
-		status := madmin.GroupEnabled
+		status := sdkadmin.GroupEnabled
 		if args.Action == "group.disable" {
-			status = madmin.GroupDisabled
+			status = sdkadmin.GroupDisabled
 		}
 		err = mutationClient.SetGroupStatus(ctx, args.Group, status)
 	case "service-account.create":
-		created, createErr := mutationClient.AddServiceAccount(ctx, madmin.AddServiceAccountReq{TargetUser: args.User, AccessKey: args.AccessKey, SecretKey: args.SecretKey, Policy: policy})
+		created, createErr := mutationClient.AddServiceAccount(ctx, sdkadmin.AddServiceAccountReq{TargetUser: args.User, AccessKey: args.AccessKey, SecretKey: args.SecretKey, Policy: policy})
 		err = createErr
 		if err == nil {
 			if !consoleapi.ValidIAMAccessKey(created.AccessKey) || len(created.SecretKey) < 8 || (args.AccessKey != "" && args.AccessKey != created.AccessKey) || (args.SecretKey != "" && args.SecretKey != created.SecretKey) || (created.ParentUser != "" && created.ParentUser != args.User) {
@@ -431,7 +430,7 @@ func (c *Client) IAMAction(ctx context.Context, args consoleapi.IAMActionRequest
 			}
 		}
 	case "service-account.enable", "service-account.disable", "service-account.rotate", "service-account.policy":
-		opts := madmin.UpdateServiceAccountReq{NewSecretKey: args.SecretKey, NewPolicy: policy}
+		opts := sdkadmin.UpdateServiceAccountReq{NewSecretKey: args.SecretKey, NewPolicy: policy}
 		if args.Action == "service-account.enable" {
 			opts.NewStatus = "on"
 		} else if args.Action == "service-account.disable" {
@@ -492,7 +491,7 @@ func (c *Client) createNativeIAM(ctx context.Context, args consoleapi.IAMActionR
 		if err != nil {
 			return result, iamError(err)
 		}
-		return result, iamError(madmin.ErrorResponse{Code: code})
+		return result, iamError(sdkadmin.ErrorResponse{Code: code})
 	}
 	fields, err := managementJSONObject(data)
 	var gotKind, gotTarget string
@@ -511,7 +510,7 @@ func (c *Client) createNativeIAM(ctx context.Context, args consoleapi.IAMActionR
 	if err != nil {
 		return result, iamError(err)
 	}
-	data, err = madmin.EncryptData(credential.SecretAccessKey, data)
+	data, err = sdkadmin.EncryptData(credential.SecretAccessKey, data)
 	if err != nil {
 		return result, iamError(err)
 	}
@@ -561,7 +560,7 @@ func (c *Client) rotateNativeIAMSecret(ctx context.Context, args consoleapi.IAMA
 		if err != nil {
 			return result, iamError(err)
 		}
-		return result, iamError(madmin.ErrorResponse{Code: code})
+		return result, iamError(sdkadmin.ErrorResponse{Code: code})
 	}
 	fields, err := managementJSONObject(data)
 	var kind, target string
@@ -579,7 +578,7 @@ func (c *Client) rotateNativeIAMSecret(ctx context.Context, args consoleapi.IAMA
 	if err != nil {
 		return result, iamError(err)
 	}
-	data, err = madmin.EncryptData(credential.SecretAccessKey, data)
+	data, err = sdkadmin.EncryptData(credential.SecretAccessKey, data)
 	if err != nil {
 		return result, iamError(err)
 	}
@@ -708,7 +707,7 @@ func (c *Client) IAMBindings(ctx context.Context, kind, target string) (consolea
 		if parseErr != nil {
 			return result, iamError(parseErr)
 		}
-		return result, iamError(madmin.ErrorResponse{Code: code})
+		return result, iamError(sdkadmin.ErrorResponse{Code: code})
 	}
 	parsed, err := parseIAMBindings(resp, data, kind, target)
 	if err != nil {

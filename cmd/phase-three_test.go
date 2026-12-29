@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/openstor/openstor/pkg/madmin"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 )
 
 func TestClientEnvironmentPrecedence(t *testing.T) {
@@ -36,7 +36,7 @@ func TestClientErrorClassification(t *testing.T) {
 		{"AccessDenied", "permission"}, {"SignatureDoesNotMatch", "authentication"},
 		{"NotImplemented", "unsupported"}, {"NoSuchKey", "not_found"}, {"AdminRedirectDisabled", "endpoint"},
 	} {
-		code, category := classifyClientError(fmt.Errorf("wrapped: %w", madmin.ErrorResponse{Code: tc.code, Message: "failure"}))
+		code, category := classifyClientError(fmt.Errorf("wrapped: %w", admin.ErrorResponse{Code: tc.code, Message: "failure"}))
 		if code != tc.code || category != tc.category {
 			t.Fatalf("%s: %s %s", tc.code, code, category)
 		}
@@ -75,9 +75,9 @@ func TestConsoleLogTypes(t *testing.T) {
 }
 
 func TestRestartRequiresNewInstances(t *testing.T) {
-	before := madmin.InfoMessage{Mode: "online", Servers: []madmin.ServerProperties{{Endpoint: "one", Uptime: 20, State: "online"}, {Endpoint: "two", Uptime: 20, State: "online"}}}
+	before := admin.InfoMessage{Mode: "online", Servers: []admin.ServerProperties{{Endpoint: "one", Uptime: 20, State: "online"}, {Endpoint: "two", Uptime: 20, State: "online"}}}
 	after := before
-	after.Servers = append([]madmin.ServerProperties(nil), before.Servers...)
+	after.Servers = append([]admin.ServerProperties(nil), before.Servers...)
 	if restartedServers(before, after, time.Second) {
 		t.Fatal("old ready instances accepted")
 	}

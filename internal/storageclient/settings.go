@@ -19,10 +19,10 @@ import (
 
 	"github.com/openstor/openstor-cli/internal/consoleapi"
 	minio "github.com/openstor/openstor-sdk/v8"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 	"github.com/openstor/openstor-sdk/v8/pkg/credentials"
 	"github.com/openstor/openstor-sdk/v8/pkg/s3utils"
 	"github.com/openstor/openstor-sdk/v8/pkg/signer"
-	"github.com/openstor/openstor/pkg/madmin"
 )
 
 const (
@@ -655,7 +655,7 @@ func (c *Client) RotateOwnSecret(ctx context.Context, newSecret string) error {
 	if err != nil {
 		return invalidRequest()
 	}
-	encrypted, err := madmin.EncryptData(credential.SecretAccessKey, data)
+	encrypted, err := admin.EncryptData(credential.SecretAccessKey, data)
 	if err != nil {
 		return normalizeError(err)
 	}

@@ -25,8 +25,8 @@ import (
 	"github.com/fatih/color"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 	"github.com/openstor/openstor/pkg/console"
-	"github.com/openstor/openstor/pkg/madmin"
 	"github.com/urfave/cli/v3"
 )
 
@@ -80,10 +80,10 @@ func checkAdminLogSyntax(ctx *cli.Command) {
 	}
 }
 
-// Extend madmin.LogInfo to add String() and JSON() methods
+// Extend admin.LogInfo to add String() and JSON() methods
 type logMessage struct {
 	Status string `json:"status"`
-	madmin.LogInfo
+	admin.LogInfo
 }
 
 // JSON - jsonify loginfo

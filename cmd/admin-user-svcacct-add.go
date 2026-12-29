@@ -23,9 +23,9 @@ import (
 
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 	iampolicy "github.com/openstor/openstor-sdk/v8/pkg/iampolicy"
 	"github.com/openstor/openstor/pkg/console"
-	"github.com/openstor/openstor/pkg/madmin"
 	"github.com/urfave/cli/v3"
 )
 
@@ -168,7 +168,7 @@ func mainAdminUserSvcAcctAdd(ctx *cli.Command) error {
 		fatalIf(probe.NewError(e), "Unable to parse the policy document.")
 	}
 
-	opts := madmin.AddServiceAccountReq{
+	opts := admin.AddServiceAccountReq{
 		Policy:     policy,
 		AccessKey:  accessKey,
 		SecretKey:  secretKey,

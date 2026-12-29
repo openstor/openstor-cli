@@ -14,8 +14,8 @@ import (
 	"testing"
 
 	"github.com/openstor/openstor-cli/internal/consoleapi"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 	"github.com/openstor/openstor-sdk/v8/pkg/auth"
-	"github.com/openstor/openstor/pkg/madmin"
 )
 
 const iamTestSecret = "selected-secret-key"
@@ -26,7 +26,7 @@ func iamEncrypted(t *testing.T, w http.ResponseWriter, value any) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	data, err = madmin.EncryptData(iamTestSecret, data)
+	data, err = admin.EncryptData(iamTestSecret, data)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -49,15 +49,15 @@ func TestIAMListsRedactCredentialsAndPreservePolicies(t *testing.T) {
 		}
 		switch r.URL.Path {
 		case "/openstor/admin/v3/list-users":
-			iamEncrypted(t, w, map[string]madmin.UserInfo{"alice": {SecretKey: "server-secret-never-browser", Status: madmin.AccountEnabled, PolicyName: "readwrite,readonly", MemberOf: []string{"team"}}})
+			iamEncrypted(t, w, map[string]admin.UserInfo{"alice": {SecretKey: "server-secret-never-browser", Status: admin.AccountEnabled, PolicyName: "readwrite,readonly", MemberOf: []string{"team"}}})
 		case "/openstor/admin/v3/groups":
 			fmt.Fprint(w, `["team"]`)
 		case "/openstor/admin/v3/group":
 			fmt.Fprint(w, `{"name":"team","status":"enabled","members":["alice"],"policy":"readonly"}`)
 		case "/openstor/admin/v3/list-service-accounts":
-			iamEncrypted(t, w, madmin.ListServiceAccountsResp{Accounts: []string{"service-key"}})
+			iamEncrypted(t, w, admin.ListServiceAccountsResp{Accounts: []string{"service-key"}})
 		case "/openstor/admin/v3/info-service-account":
-			iamEncrypted(t, w, madmin.InfoServiceAccountResp{ParentUser: "alice", AccountStatus: "on", ImpliedPolicy: true})
+			iamEncrypted(t, w, admin.InfoServiceAccountResp{ParentUser: "alice", AccountStatus: "on", ImpliedPolicy: true})
 		case "/openstor/admin/v3/list-canned-policies":
 			fmt.Fprint(w, `{"readonly":{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":["s3:GetObject"],"Resource":["arn:aws:s3:::bucket/*"]}]}}`)
 		default:
@@ -96,7 +96,7 @@ func TestIAMSecretRotationSendsOnlyEncryptedSecret(t *testing.T) {
 			return
 		}
 		if strings.HasSuffix(r.URL.Path, "/list-users") {
-			iamEncrypted(t, w, map[string]madmin.UserInfo{"alice": {Status: madmin.AccountDisabled}})
+			iamEncrypted(t, w, map[string]admin.UserInfo{"alice": {Status: admin.AccountDisabled}})
 			return
 		}
 		if r.URL.Path != "/openstor/admin/v3/iam-user-secret" || r.URL.Query().Get("target") != "alice" {
@@ -110,7 +110,7 @@ func TestIAMSecretRotationSendsOnlyEncryptedSecret(t *testing.T) {
 			return
 		}
 		writes.Add(1)
-		data, err := madmin.DecryptData(iamTestSecret, r.Body)
+		data, err := admin.DecryptData(iamTestSecret, r.Body)
 		if err != nil {
 			t.Error(err)
 			return
@@ -160,10 +160,10 @@ func TestIAMRejectsRootNonemptyTargetsAndUnsafeBindingsBeforeWrite(t *testing.T)
 				}
 				switch {
 				case strings.HasSuffix(r.URL.Path, "/list-users"):
-					info := madmin.UserInfo{Status: madmin.AccountEnabled}
-					iamEncrypted(t, w, map[string]madmin.UserInfo{"alice": info})
+					info := admin.UserInfo{Status: admin.AccountEnabled}
+					iamEncrypted(t, w, map[string]admin.UserInfo{"alice": info})
 				case strings.HasSuffix(r.URL.Path, "/list-service-accounts"):
-					iamEncrypted(t, w, madmin.ListServiceAccountsResp{Accounts: []string{"service"}})
+					iamEncrypted(t, w, admin.ListServiceAccountsResp{Accounts: []string{"service"}})
 				case strings.HasSuffix(r.URL.Path, "/groups"):
 					fmt.Fprint(w, `["team"]`)
 				case strings.HasSuffix(r.URL.Path, "/group"):
@@ -207,7 +207,7 @@ func TestIAMLostAndMalformedAcknowledgementsNeverRetryOrLeakSecrets(t *testing.T
 					return
 				}
 				if strings.HasSuffix(r.URL.Path, "/list-users") {
-					iamEncrypted(t, w, map[string]madmin.UserInfo{"alice": {Status: madmin.AccountEnabled}})
+					iamEncrypted(t, w, map[string]admin.UserInfo{"alice": {Status: admin.AccountEnabled}})
 					return
 				}
 				if r.Method == http.MethodGet && strings.HasSuffix(r.URL.Path, "/iam-user-secret") {
@@ -293,7 +293,7 @@ func TestIAMCreationRequiresNativeCapabilityAndNeverUpserts(t *testing.T) {
 						fmt.Fprint(w, `{"Code":"AccessDenied"}`)
 						return
 					}
-					data, err := madmin.DecryptData(iamTestSecret, r.Body)
+					data, err := admin.DecryptData(iamTestSecret, r.Body)
 					if err != nil {
 						t.Error(err)
 						return
@@ -423,11 +423,11 @@ func TestIAMServiceAccountSDKPayloadsAndSecretDisclosure(t *testing.T) {
 					return
 				}
 				if strings.HasSuffix(r.URL.Path, "/info-service-account") {
-					iamEncrypted(t, w, madmin.InfoServiceAccountResp{ParentUser: "alice", AccountStatus: "on", ImpliedPolicy: true})
+					iamEncrypted(t, w, admin.InfoServiceAccountResp{ParentUser: "alice", AccountStatus: "on", ImpliedPolicy: true})
 					return
 				}
 				writes.Add(1)
-				data, err := madmin.DecryptData(iamTestSecret, r.Body)
+				data, err := admin.DecryptData(iamTestSecret, r.Body)
 				if err != nil {
 					t.Error(err)
 					return
@@ -436,7 +436,7 @@ func TestIAMServiceAccountSDKPayloadsAndSecretDisclosure(t *testing.T) {
 					if r.Method != http.MethodPut || !strings.HasSuffix(r.URL.Path, "/add-service-account") {
 						t.Error("wrong service create SDK endpoint")
 					}
-					var request madmin.AddServiceAccountReq
+					var request admin.AddServiceAccountReq
 					expectedAccessKey := "new-service"
 					if action == "create-both-generated" {
 						expectedAccessKey = ""
@@ -453,13 +453,13 @@ func TestIAMServiceAccountSDKPayloadsAndSecretDisclosure(t *testing.T) {
 					} else if request.SecretKey != "" {
 						t.Error("generation unexpectedly supplied secret")
 					}
-					iamEncrypted(t, w, madmin.AddServiceAccountResp{Credentials: auth.Credentials{AccessKey: "new-service", SecretKey: secret, ParentUser: "alice"}})
+					iamEncrypted(t, w, admin.AddServiceAccountResp{Credentials: auth.Credentials{AccessKey: "new-service", SecretKey: secret, ParentUser: "alice"}})
 					return
 				}
 				if r.Method != http.MethodPost || !strings.HasSuffix(r.URL.Path, "/update-service-account") || r.URL.Query().Get("accessKey") != "service-key" {
 					t.Error("wrong service update SDK endpoint")
 				}
-				var request madmin.UpdateServiceAccountReq
+				var request admin.UpdateServiceAccountReq
 				if json.Unmarshal(data, &request) != nil {
 					t.Error("invalid encrypted update")
 				}
@@ -532,7 +532,7 @@ func TestIAMSecretRotationRequiresServerSecretOnlyCapability(t *testing.T) {
 			return
 		}
 		if strings.HasSuffix(r.URL.Path, "/list-users") {
-			iamEncrypted(t, w, map[string]madmin.UserInfo{"alice": {Status: madmin.AccountEnabled}})
+			iamEncrypted(t, w, map[string]admin.UserInfo{"alice": {Status: admin.AccountEnabled}})
 			return
 		}
 		w.WriteHeader(404)
@@ -643,7 +643,7 @@ func TestIAMUserDeleteRequiresAuthoritativeMembershipPermissionBeforeDispatch(t 
 			return
 		}
 		if strings.HasSuffix(r.URL.Path, "/list-users") {
-			iamEncrypted(t, w, map[string]madmin.UserInfo{"alice": {Status: madmin.AccountEnabled}})
+			iamEncrypted(t, w, map[string]admin.UserInfo{"alice": {Status: admin.AccountEnabled}})
 			return
 		}
 		if strings.HasSuffix(r.URL.Path, "/user-info") {

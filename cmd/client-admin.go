@@ -28,8 +28,8 @@ import (
 	"github.com/mattn/go-ieproxy"
 	"github.com/openstor/openstor-cli/pkg/httptracer"
 	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 	"github.com/openstor/openstor-sdk/v8/pkg/credentials"
-	"github.com/openstor/openstor/pkg/madmin"
 )
 
 // Include every credential and transport setting; different identities, TLS
@@ -41,12 +41,12 @@ type adminClientKey struct {
 }
 
 // NewAdminFactory encloses New function with client cache.
-func NewAdminFactory() func(config *Config) (*madmin.AdminClient, *probe.Error) {
-	clientCache := make(map[adminClientKey]*madmin.AdminClient)
+func NewAdminFactory() func(config *Config) (*admin.AdminClient, *probe.Error) {
+	clientCache := make(map[adminClientKey]*admin.AdminClient)
 	mutex := &sync.Mutex{}
 
 	// Return New function.
-	return func(config *Config) (*madmin.AdminClient, *probe.Error) {
+	return func(config *Config) (*admin.AdminClient, *probe.Error) {
 		// Creates a parsed URL.
 		targetURL, e := validateAdminEndpoint(config.HostURL)
 		if e != nil {
@@ -75,7 +75,7 @@ func NewAdminFactory() func(config *Config) (*madmin.AdminClient, *probe.Error) 
 		// Lookup previous cache by hash.
 		mutex.Lock()
 		defer mutex.Unlock()
-		var api *madmin.AdminClient
+		var api *admin.AdminClient
 		var found bool
 		if api, found = clientCache[key]; !found {
 			// Admin API only supports signature v4.
@@ -83,7 +83,7 @@ func NewAdminFactory() func(config *Config) (*madmin.AdminClient, *probe.Error) 
 
 			// Not found. Instantiate a new MinIO
 			var e error
-			api, e = madmin.NewWithOptions(hostName, &madmin.Options{
+			api, e = admin.NewWithOptions(hostName, &admin.Options{
 				Creds:  creds,
 				Secure: useTLS,
 			})
@@ -143,7 +143,7 @@ func NewAdminFactory() func(config *Config) (*madmin.AdminClient, *probe.Error) 
 }
 
 // newAdminClient gives a new client interface
-func newAdminClient(aliasedURL string) (*madmin.AdminClient, *probe.Error) {
+func newAdminClient(aliasedURL string) (*admin.AdminClient, *probe.Error) {
 	alias, urlStrFull, aliasCfg, err := expandAlias(aliasedURL)
 	if err != nil {
 		return nil, err.Trace(aliasedURL)

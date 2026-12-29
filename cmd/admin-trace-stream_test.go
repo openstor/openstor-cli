@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/openstor/openstor/pkg/madmin"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 )
 
 func TestTraceStreamOwnsDecodeAndTermination(t *testing.T) {
@@ -30,7 +30,7 @@ func TestTraceStreamOwnsDecodeAndTermination(t *testing.T) {
 			}
 			ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 			defer cancel()
-			stream, cleanup := traceRecords(ctx, api, madmin.ServiceTraceOpts{})
+			stream, cleanup := traceRecords(ctx, api, admin.ServiceTraceOpts{})
 			defer cleanup()
 			var records []string
 			for info := range stream.records {
@@ -147,7 +147,7 @@ func TestTraceLiveStreamSurvivesSDKCancellation(t *testing.T) {
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	stream, cleanup := traceRecords(ctx, api, madmin.ServiceTraceOpts{})
+	stream, cleanup := traceRecords(ctx, api, admin.ServiceTraceOpts{})
 	defer cleanup()
 	for _, message := range []string{"first", "second"} {
 		messages <- message

@@ -10,7 +10,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/openstor/openstor/pkg/madmin"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 )
 
 var errConsoleStreamClosed = errors.New("console log stream closed unexpectedly")
@@ -29,7 +29,7 @@ type adminLogStream struct {
 	ioCtx            context.Context
 	cancelIO, cancel context.CancelFunc
 	failures         chan error
-	records          chan madmin.LogInfo
+	records          chan admin.LogInfo
 	once, closed     sync.Once
 	started          atomic.Bool
 	readerDone       chan struct{}
@@ -38,7 +38,7 @@ type adminLogStream struct {
 func adminStreamContext(ctx context.Context) (context.Context, *adminLogStream) {
 	ioCtx, cancelIO := context.WithCancel(ctx)
 	requestCtx, cancel := context.WithCancel(ctx)
-	stream := &adminLogStream{ioCtx: ioCtx, cancelIO: cancelIO, cancel: cancel, failures: make(chan error, 1), records: make(chan madmin.LogInfo, 1), readerDone: make(chan struct{})}
+	stream := &adminLogStream{ioCtx: ioCtx, cancelIO: cancelIO, cancel: cancel, failures: make(chan error, 1), records: make(chan admin.LogInfo, 1), readerDone: make(chan struct{})}
 	return context.WithValue(requestCtx, adminStreamErrorsKey{}, stream), stream
 }
 func (s *adminLogStream) fail(err error) { s.once.Do(func() { s.failures <- err; s.cancel() }) }
@@ -61,7 +61,7 @@ func (s *adminLogStream) decode(body io.ReadCloser) io.ReadCloser {
 		defer stop()
 		decoder := json.NewDecoder(body)
 		for {
-			var info madmin.LogInfo
+			var info admin.LogInfo
 			if err := decoder.Decode(&info); err != nil {
 				if s.ioCtx.Err() == nil {
 					if errors.Is(err, io.EOF) {
@@ -85,7 +85,7 @@ func (s *adminLogStream) decode(body io.ReadCloser) io.ReadCloser {
 	return io.NopCloser(strings.NewReader(""))
 }
 
-func consoleLogs(ctx context.Context, client *madmin.AdminClient, node string, limit int, kind string) (*adminLogStream, func()) {
+func consoleLogs(ctx context.Context, client *admin.AdminClient, node string, limit int, kind string) (*adminLogStream, func()) {
 	requestCtx, stream := adminStreamContext(ctx)
 	sdkLogs := client.GetLogs(requestCtx, node, limit, kind)
 	sdkDone := make(chan struct{})

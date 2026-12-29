@@ -24,8 +24,8 @@ import (
 	"github.com/fatih/color"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 	"github.com/openstor/openstor/pkg/console"
-	"github.com/openstor/openstor/pkg/madmin"
 	"github.com/urfave/cli/v3"
 )
 
@@ -177,7 +177,7 @@ func mainAdminServiceRestart(ctx *cli.Command) error {
 			case e == nil && restartedServers(before, info, time.Since(observedAt)):
 				printMsg(serviceRestartMessage{Status: "success", ServerURL: aliasedURL})
 				return nil
-			case e == nil && info.Mode == string(madmin.ItemInitializing):
+			case e == nil && info.Mode == string(admin.ItemInitializing):
 				coloring = color.New(color.FgYellow)
 				mark = "!"
 				fallthrough
@@ -190,8 +190,8 @@ func mainAdminServiceRestart(ctx *cli.Command) error {
 
 // A ready response alone can belong to the old process. Confirm that every
 // original endpoint reports a boot interval later than the observed one.
-func restartedServers(before, after madmin.InfoMessage, elapsed time.Duration) bool {
-	if after.Mode != string(madmin.ItemOnline) || len(before.Servers) == 0 || len(before.Servers) != len(after.Servers) {
+func restartedServers(before, after admin.InfoMessage, elapsed time.Duration) bool {
+	if after.Mode != string(admin.ItemOnline) || len(before.Servers) == 0 || len(before.Servers) != len(after.Servers) {
 		return false
 	}
 	old := make(map[string]int64, len(before.Servers))
@@ -206,7 +206,7 @@ func restartedServers(before, after madmin.InfoMessage, elapsed time.Duration) b
 	}
 	for _, server := range after.Servers {
 		uptime, ok := old[server.Endpoint]
-		if !ok || server.State != string(madmin.ItemOnline) || server.Uptime < 0 || float64(uptime)+elapsed.Seconds()-float64(server.Uptime) < 2 {
+		if !ok || server.State != string(admin.ItemOnline) || server.Uptime < 0 || float64(uptime)+elapsed.Seconds()-float64(server.Uptime) < 2 {
 			return false
 		}
 		delete(old, server.Endpoint)

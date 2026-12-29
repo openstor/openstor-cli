@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/openstor/openstor/pkg/madmin"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 )
 
 func TestDiagnosticsWhitelist(t *testing.T) {
@@ -156,11 +156,11 @@ func TestDiagnosticsRejectsIncompleteSuccessfulReplies(t *testing.T) {
 func TestDiagnosticsPreservesActualZeroAndOfflineProtocolShapes(t *testing.T) {
 	for _, state := range []string{"online", "initializing", "offline"} {
 		t.Run(state, func(t *testing.T) {
-			node := madmin.ServerProperties{State: state}
+			node := admin.ServerProperties{State: state}
 			if state != "offline" {
 				node.Version = "release"
 			}
-			payload, err := json.Marshal(madmin.InfoMessage{Servers: []madmin.ServerProperties{node}})
+			payload, err := json.Marshal(admin.InfoMessage{Servers: []admin.ServerProperties{node}})
 			if err != nil {
 				t.Fatal(err)
 			}

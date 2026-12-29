@@ -12,7 +12,7 @@ import (
 
 	"github.com/fatih/color"
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/madmin"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 	"github.com/urfave/cli/v3"
 )
 
@@ -97,7 +97,7 @@ func TestDoctorEffectiveAliasConfiguration(t *testing.T) {
 			factoryCalls := 0
 			if test.online {
 				factory := NewAdminFactory()
-				s3AdminNew = func(config *Config) (*madmin.AdminClient, *probe.Error) {
+				s3AdminNew = func(config *Config) (*admin.AdminClient, *probe.Error) {
 					factoryCalls++
 					if diagnosticScheme(config.HostURL) != test.adminScheme || config.AdminCAFile != "" || config.AccessKey != "access" || config.SecretKey != "secret" {
 						t.Fatalf("online connection differs from effective configuration")

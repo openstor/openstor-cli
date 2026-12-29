@@ -9,10 +9,10 @@ import (
 	"time"
 
 	"github.com/openstor/openstor-cli/internal/consoleapi"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 	"github.com/openstor/openstor-sdk/v8/pkg/credentials"
 	iampolicy "github.com/openstor/openstor-sdk/v8/pkg/iampolicy"
 	"github.com/openstor/openstor-sdk/v8/pkg/signer"
-	"github.com/openstor/openstor/pkg/madmin"
 )
 
 var _ consoleapi.IAMRelationshipServiceCreationBackend = (*Client)(nil)
@@ -48,11 +48,11 @@ func (c *Client) IAMCreateRelationshipServiceAccount(ctx context.Context, args c
 	if err != nil || credential.SignerType != credentials.SignatureV4 || credential.SessionToken != "" {
 		return result, iamUnsupported()
 	}
-	body, err := json.Marshal(madmin.AddServiceAccountReq{TargetUser: args.User, AccessKey: args.AccessKey, SecretKey: args.SecretKey, Policy: policy})
+	body, err := json.Marshal(admin.AddServiceAccountReq{TargetUser: args.User, AccessKey: args.AccessKey, SecretKey: args.SecretKey, Policy: policy})
 	if err != nil {
 		return result, invalidRequest()
 	}
-	body, err = madmin.EncryptData(credential.SecretAccessKey, body)
+	body, err = admin.EncryptData(credential.SecretAccessKey, body)
 	if err != nil || len(body) > 32*1024 {
 		return result, invalidRequest()
 	}
@@ -88,7 +88,7 @@ func (c *Client) IAMCreateRelationshipServiceAccount(ctx context.Context, args c
 	if response.StatusCode != http.StatusOK || len(response.Header.Values(nativeServiceCreationHeader)) != 1 || response.Header.Get(nativeServiceCreationHeader) != "v1" {
 		return result, outcomeUnknown()
 	}
-	decoded, err := madmin.DecryptData(credential.SecretAccessKey, bytes.NewReader(encrypted))
+	decoded, err := admin.DecryptData(credential.SecretAccessKey, bytes.NewReader(encrypted))
 	if err != nil {
 		return result, outcomeUnknown()
 	}
@@ -107,7 +107,7 @@ func (c *Client) IAMCreateRelationshipServiceAccount(ctx context.Context, args c
 			return result, outcomeUnknown()
 		}
 	}
-	var created madmin.AddServiceAccountResp
+	var created admin.AddServiceAccountResp
 	if json.Unmarshal(decoded, &created) != nil || !consoleapi.ValidIAMAccessKey(created.Credentials.AccessKey) || len(created.Credentials.SecretKey) < 8 || len(created.Credentials.SecretKey) > 128 || created.Credentials.ParentUser != args.User || created.Credentials.SessionToken != "" || !created.Credentials.Expiration.IsZero() || len(created.Credentials.Groups) != 0 || (created.Credentials.Status != "" && created.Credentials.Status != "on") || (args.AccessKey != "" && args.AccessKey != created.Credentials.AccessKey) || (args.SecretKey != "" && args.SecretKey != created.Credentials.SecretKey) {
 		return result, outcomeUnknown()
 	}

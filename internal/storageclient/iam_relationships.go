@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/openstor/openstor-cli/internal/consoleapi"
-	"github.com/openstor/openstor/pkg/madmin"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 )
 
 var _ consoleapi.IAMRelationshipsBackend = (*Client)(nil)
@@ -39,7 +39,7 @@ func (c *Client) IAMRelationships(ctx context.Context, kind, target string) (con
 		if err != nil {
 			return result, iamRelationshipsUnknown()
 		}
-		return result, iamError(madmin.ErrorResponse{Code: code})
+		return result, iamError(admin.ErrorResponse{Code: code})
 	}
 	result, err = decodeIAMRelationships(data, resp.Header, kind, target, time.Now().UTC())
 	if err != nil {

@@ -27,8 +27,8 @@ import (
 	"github.com/fatih/color"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 	"github.com/openstor/openstor/pkg/console"
-	"github.com/openstor/openstor/pkg/madmin"
 	"github.com/urfave/cli/v3"
 )
 
@@ -64,7 +64,7 @@ EXAMPLES:
 `,
 }
 
-func printTable(report madmin.Report, bits bool, iec bool) {
+func printTable(report admin.Report, bits bool, iec bool) {
 	bucketMaxLength := 63
 	bucketColLength := 6
 	var bucketKeys []string
@@ -174,7 +174,7 @@ func mainAdminBwInfo(ctx *cli.Command) error {
 	}
 }
 
-func printBandwidth(report madmin.Report, firstPrint bool, bits bool, iec bool) {
+func printBandwidth(report admin.Report, firstPrint bool, bits bool, iec bool) {
 	rewindLines := len(report.Report.BucketStats) + 4
 	if firstPrint {
 		rewindLines = 0

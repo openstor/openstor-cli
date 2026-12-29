@@ -24,8 +24,8 @@ import (
 	"github.com/fatih/color"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 	"github.com/openstor/openstor/pkg/console"
-	"github.com/openstor/openstor/pkg/madmin"
 	"github.com/urfave/cli/v3"
 )
 
@@ -66,8 +66,8 @@ EXAMPLES:
 
 // lockMessage struct to list lock information.
 type lockMessage struct {
-	Status string           `json:"status"`
-	Lock   madmin.LockEntry `json:"locks"`
+	Status string          `json:"status"`
+	Lock   admin.LockEntry `json:"locks"`
 }
 
 func getTimeDiff(timeStamp time.Time) (string, string) {
@@ -129,7 +129,7 @@ func mainAdminTopLocks(ctx *cli.Command) error {
 	fatalIf(err, "Unable to initialize admin connection.")
 
 	// Call top locks API
-	entries, e := client.TopLocksWithOpts(globalContext, madmin.TopLockOpts{
+	entries, e := client.TopLocksWithOpts(globalContext, admin.TopLockOpts{
 		Count: ctx.Int("count"),
 		Stale: ctx.Bool("stale"),
 	})
@@ -156,7 +156,7 @@ func printHeaders() {
 }
 
 // Prints oldest locks.
-func printLocks(locks madmin.LockEntries) {
+func printLocks(locks admin.LockEntries) {
 	if !globalJSON {
 		printHeaders()
 	}

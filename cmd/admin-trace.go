@@ -32,7 +32,6 @@ import (
 	"github.com/openstor/openstor-cli/pkg/probe"
 	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 	"github.com/openstor/openstor/pkg/console"
-	"github.com/openstor/openstor/pkg/madmin"
 	"github.com/urfave/cli/v3"
 )
 
@@ -123,7 +122,7 @@ func checkAdminTraceSyntax(ctx *cli.Command) {
 	}
 }
 
-func printTrace(verbose bool, traceInfo madmin.ServiceTraceInfo) {
+func printTrace(verbose bool, traceInfo admin.ServiceTraceInfo) {
 	if verbose {
 		printMsg(traceMessage{ServiceTraceInfo: traceInfo})
 	} else {
@@ -131,7 +130,7 @@ func printTrace(verbose bool, traceInfo madmin.ServiceTraceInfo) {
 	}
 }
 
-func matchTrace(ctx *cli.Command, traceInfo madmin.ServiceTraceInfo) bool {
+func matchTrace(ctx *cli.Command, traceInfo admin.ServiceTraceInfo) bool {
 	statusCodes := ctx.IntSlice("status-code")
 	methods := ctx.StringSlice("method")
 	funcNames := ctx.StringSlice("funcname")
@@ -204,7 +203,7 @@ func matchTrace(ctx *cli.Command, traceInfo madmin.ServiceTraceInfo) bool {
 }
 
 // Calculate tracing options for command line flags
-func tracingOpts(ctx *cli.Command) (opts madmin.ServiceTraceOpts, e error) {
+func tracingOpts(ctx *cli.Command) (opts admin.ServiceTraceOpts, e error) {
 
 	if t := ctx.String("response-threshold"); t != "" {
 		d, e := time.ParseDuration(t)
@@ -335,7 +334,7 @@ type shortTraceMsg struct {
 
 type traceMessage struct {
 	Status string `json:"status"`
-	madmin.ServiceTraceInfo
+	admin.ServiceTraceInfo
 }
 
 type requestInfo struct {
@@ -388,7 +387,7 @@ type verboseTrace struct {
 }
 
 // return a struct with minimal trace info.
-func shortTrace(ti madmin.ServiceTraceInfo) shortTraceMsg {
+func shortTrace(ti admin.ServiceTraceInfo) shortTraceMsg {
 	s := shortTraceMsg{}
 	t := ti.Trace
 

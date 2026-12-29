@@ -28,9 +28,9 @@ import (
 	"github.com/fatih/color"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 	"github.com/openstor/openstor-sdk/v8/pkg/auth"
 	"github.com/openstor/openstor/pkg/console"
-	"github.com/openstor/openstor/pkg/madmin"
 	"github.com/urfave/cli/v3"
 )
 
@@ -152,12 +152,12 @@ func (r RemoteMessage) String() string {
 		message += " "
 		message += console.Colorize("ARN", r.RemoteARN)
 		syncStr := "    "
-		if r.ReplicationSync && r.ServiceType == string(madmin.ReplicationService) {
+		if r.ReplicationSync && r.ServiceType == string(admin.ReplicationService) {
 			syncStr = "sync"
 		}
 		message += " " + console.Colorize("SyncLabel", syncStr)
 		proxyStr := "     "
-		if r.Proxy && r.ServiceType == string(madmin.ReplicationService) {
+		if r.Proxy && r.ServiceType == string(admin.ReplicationService) {
 			proxyStr = "proxy"
 		}
 		message += " "
@@ -188,7 +188,7 @@ func (r RemoteMessage) JSON() string {
 var targetKeys = regexp.MustCompile("^(https?://)(.*?):(.*?)@(.*?)/(.*?)$")
 
 // fetchRemoteTarget - returns the dest bucket, dest endpoint, access and secret key
-func fetchRemoteTarget(cli *cli.Command) (sourceBucket string, bktTarget *madmin.BucketTarget) {
+func fetchRemoteTarget(cli *cli.Command) (sourceBucket string, bktTarget *admin.BucketTarget) {
 	args := cli.Args().Slice()
 	argCount := len(args)
 	if argCount < 2 {
@@ -216,14 +216,14 @@ func fetchRemoteTarget(cli *cli.Command) (sourceBucket string, bktTarget *madmin
 	}
 
 	serviceType := cli.String("service")
-	if !madmin.ServiceType(serviceType).IsValid() {
+	if !admin.ServiceType(serviceType).IsValid() {
 		fatalIf(errInvalidArgument().Trace(serviceType), "Invalid service type. Valid options are `[replication,ilm]`.")
 	}
 	label := strings.TrimSpace(cli.String("label"))
 	if err := validateRemoteTargetLabel(serviceType, label); err != nil {
 		fatalIf(probe.NewError(err), "Invalid remote target label")
 	}
-	if cli.IsSet("sync") && serviceType != string(madmin.ReplicationService) {
+	if cli.IsSet("sync") && serviceType != string(admin.ReplicationService) {
 		fatalIf(errInvalidArgument(), "Invalid usage. --sync flag applies only to replication service")
 	}
 	bandwidthStr := cli.String("bandwidth")
@@ -233,14 +233,14 @@ func fetchRemoteTarget(cli *cli.Command) (sourceBucket string, bktTarget *madmin
 	}
 	console.SetColor(cred, color.New(color.FgYellow, color.Italic))
 	creds := &auth.Credentials{AccessKey: accessKey, SecretKey: secretKey}
-	bktTarget = &madmin.BucketTarget{
+	bktTarget = &admin.BucketTarget{
 		TargetBucket:        TargetBucket,
 		Secure:              u.Scheme == "https",
 		Credentials:         creds,
 		Endpoint:            u.Host,
 		Path:                path,
 		API:                 "s3v4",
-		Type:                madmin.ServiceType(serviceType),
+		Type:                admin.ServiceType(serviceType),
 		Label:               label,
 		Region:              cli.String("region"),
 		BandwidthLimit:      int64(bandwidth),
@@ -251,7 +251,7 @@ func fetchRemoteTarget(cli *cli.Command) (sourceBucket string, bktTarget *madmin
 }
 
 func validateRemoteTargetLabel(service, label string) error {
-	if service == string(madmin.ILMService) && label == "" {
+	if service == string(admin.ILMService) && label == "" {
 		return fmt.Errorf("--label is required for an ilm target")
 	}
 	if len(label) > 255 || strings.ContainsAny(label, "\r\n\x00") {
@@ -284,7 +284,7 @@ func mainAdminBucketRemoteAdd(ctx *cli.Command) error {
 	fatalIf(cerr, "Unable to initialize admin connection.")
 
 	sourceBucket, bktTarget := fetchRemoteTarget(ctx)
-	if bktTarget.Type == madmin.ILMService {
+	if bktTarget.Type == admin.ILMService {
 		fatalIf(probe.NewError(requireLifecycleTargetProtocol(globalContext, aliasedURL, sourceBucket)), "Unable to verify lifecycle target support")
 	}
 	arn, e := client.SetRemoteTarget(globalContext, sourceBucket, bktTarget)

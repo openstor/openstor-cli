@@ -21,8 +21,8 @@ import (
 	"os"
 
 	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 	iampolicy "github.com/openstor/openstor-sdk/v8/pkg/iampolicy"
-	"github.com/openstor/openstor/pkg/madmin"
 	"github.com/urfave/cli/v3"
 )
 
@@ -95,7 +95,7 @@ func mainAdminUserSvcAcctSet(ctx *cli.Command) error {
 		fatalIf(probe.NewError(e), "Unable to parse the policy document.")
 	}
 
-	opts := madmin.UpdateServiceAccountReq{
+	opts := admin.UpdateServiceAccountReq{
 		NewPolicy:    policy,
 		NewSecretKey: secretKey,
 	}

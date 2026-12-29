@@ -24,8 +24,8 @@ import (
 	"github.com/fatih/color"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 	"github.com/openstor/openstor/pkg/console"
-	"github.com/openstor/openstor/pkg/madmin"
 	"github.com/urfave/cli/v3"
 )
 
@@ -149,13 +149,13 @@ func mainAdminBucketQuota(ctx *cli.Command) error {
 	}
 	_, targetURL := url2Alias(args[0])
 	if ctx.IsSet("fifo") || ctx.IsSet("hard") && len(args) == 1 {
-		qType := madmin.FIFOQuota
+		qType := admin.FIFOQuota
 		if ctx.IsSet("hard") {
-			qType = madmin.HardQuota
+			qType = admin.HardQuota
 		}
 		quota, e := humanize.ParseBytes(quotaStr)
 		fatalIf(probe.NewError(e).Trace(quotaStr), "Unable to parse quota")
-		if e = client.SetBucketQuota(globalContext, targetURL, &madmin.BucketQuota{Quota: quota, Type: qType}); e != nil {
+		if e = client.SetBucketQuota(globalContext, targetURL, &admin.BucketQuota{Quota: quota, Type: qType}); e != nil {
 			fatalIf(probe.NewError(e).Trace(args...), "Unable to set bucket quota")
 		}
 		printMsg(quotaMessage{
@@ -166,7 +166,7 @@ func mainAdminBucketQuota(ctx *cli.Command) error {
 			Status:    "success",
 		})
 	} else if ctx.Bool("clear") && len(args) == 1 {
-		if err := client.SetBucketQuota(globalContext, targetURL, &madmin.BucketQuota{}); err != nil {
+		if err := client.SetBucketQuota(globalContext, targetURL, &admin.BucketQuota{}); err != nil {
 			fatalIf(probe.NewError(err).Trace(args...), "Unable to clear bucket quota config")
 		}
 		printMsg(quotaMessage{

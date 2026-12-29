@@ -12,10 +12,10 @@ import (
 	"time"
 
 	"github.com/openstor/openstor-cli/internal/consoleapi"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 	"github.com/openstor/openstor-sdk/v8/pkg/credentials"
 	iampolicy "github.com/openstor/openstor-sdk/v8/pkg/iampolicy"
 	"github.com/openstor/openstor-sdk/v8/pkg/signer"
-	"github.com/openstor/openstor/pkg/madmin"
 )
 
 var _ consoleapi.IAMRelationshipServiceAccountsBackend = (*Client)(nil)
@@ -64,7 +64,7 @@ func (c *Client) IAMMutateRelationshipServiceAccount(ctx context.Context, args c
 	if err != nil {
 		return result, invalidRequest()
 	}
-	encrypted, err := madmin.EncryptData(credential.SecretAccessKey, plaintext)
+	encrypted, err := admin.EncryptData(credential.SecretAccessKey, plaintext)
 	args.SecretKey = ""
 	clear(plaintext)
 	if err != nil {

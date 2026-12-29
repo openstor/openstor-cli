@@ -23,8 +23,8 @@ import (
 
 	"github.com/fatih/color"
 	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 	"github.com/openstor/openstor/pkg/console"
-	"github.com/openstor/openstor/pkg/madmin"
 	"github.com/urfave/cli/v3"
 
 	jwtgo "github.com/golang-jwt/jwt/v5"
@@ -149,7 +149,7 @@ func checkAdminPrometheusSyntax(ctx *cli.Command) {
 
 // Build a fresh configuration on every call; endpoint selection is explicit,
 // rather than comparing a fork's version string with a MinIO release date.
-func buildPrometheusConfig(cfg *aliasConfigV10, info madmin.InfoMessage, metricsType string, public bool) (PrometheusConfig, error) {
+func buildPrometheusConfig(cfg *aliasConfigV10, info admin.InfoMessage, metricsType string, public bool) (PrometheusConfig, error) {
 	if len(info.Servers) == 0 {
 		return PrometheusConfig{}, fmt.Errorf("server info contains no servers")
 	}

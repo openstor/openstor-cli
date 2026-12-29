@@ -21,9 +21,9 @@ import (
 	"strings"
 
 	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 	"github.com/openstor/openstor-sdk/v8/pkg/set"
 	"github.com/openstor/openstor/pkg/console"
-	"github.com/openstor/openstor/pkg/madmin"
 	"github.com/urfave/cli/v3"
 )
 
@@ -68,14 +68,14 @@ func checkAdminProfileStartSyntax(ctx *cli.Command) {
 	}
 
 	s := set.NewStringSet()
-	supportedProfilerTypes := []madmin.ProfilerType{
-		madmin.ProfilerCPU,
-		madmin.ProfilerMEM,
-		madmin.ProfilerBlock,
-		madmin.ProfilerMutex,
-		madmin.ProfilerTrace,
-		madmin.ProfilerThreads,
-		madmin.ProfilerGoroutines,
+	supportedProfilerTypes := []admin.ProfilerType{
+		admin.ProfilerCPU,
+		admin.ProfilerMEM,
+		admin.ProfilerBlock,
+		admin.ProfilerMutex,
+		admin.ProfilerTrace,
+		admin.ProfilerThreads,
+		admin.ProfilerGoroutines,
 	}
 	for _, profilerType := range supportedProfilerTypes {
 		s.Add(string(profilerType))
@@ -116,7 +116,7 @@ func mainAdminProfileStart(ctx *cli.Command) error {
 	}
 
 	// Start profile
-	_, cmdErr := client.StartProfiling(globalContext, madmin.ProfilerType(profilers))
+	_, cmdErr := client.StartProfiling(globalContext, admin.ProfilerType(profilers))
 	fatalIf(probe.NewError(cmdErr), "Unable to start profile.")
 
 	console.Infoln("Profile data successfully started.")

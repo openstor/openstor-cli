@@ -22,8 +22,8 @@ import (
 
 	"github.com/fatih/color"
 	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 	"github.com/openstor/openstor/pkg/console"
-	"github.com/openstor/openstor/pkg/madmin"
 	"github.com/urfave/cli/v3"
 )
 
@@ -72,11 +72,11 @@ func mainAdminGroupEnableDisable(ctx *cli.Command) error {
 
 	group := argumentAt(args, 1)
 	var err1 error
-	var status madmin.GroupStatus
+	var status admin.GroupStatus
 	if ctx.Name == "enable" {
-		status = madmin.GroupEnabled
+		status = admin.GroupEnabled
 	} else if ctx.Name == "disable" {
-		status = madmin.GroupDisabled
+		status = admin.GroupDisabled
 	} else {
 		err1 = errors.New("cannot happen")
 		fatalIf(probe.NewError(err1).Trace(args...), "Could not get group enable")

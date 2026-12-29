@@ -26,9 +26,9 @@ import (
 
 	"github.com/fatih/color"
 	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 	"github.com/openstor/openstor-sdk/v8/pkg/auth"
 	"github.com/openstor/openstor/pkg/console"
-	"github.com/openstor/openstor/pkg/madmin"
 	"github.com/urfave/cli/v3"
 )
 
@@ -114,7 +114,7 @@ func checkAdminBucketRemoteEditSyntax(ctx *cli.Command) {
 }
 
 // modifyRemoteTarget - modifies the dest credentials or updates sync settings
-func modifyRemoteTarget(cli *cli.Command, targets []madmin.BucketTarget) *madmin.BucketTarget {
+func modifyRemoteTarget(cli *cli.Command, targets []admin.BucketTarget) *admin.BucketTarget {
 	args := cli.Args().Slice()
 	foundIdx := -1
 	arn := cli.String("arn")
@@ -224,7 +224,7 @@ func mainAdminBucketRemoteEdit(ctx *cli.Command) error {
 	fatalIf(probe.NewError(e), "Unable to fetch remote target.")
 
 	bktTarget := modifyRemoteTarget(ctx, targets)
-	if bktTarget.Type == madmin.ILMService {
+	if bktTarget.Type == admin.ILMService {
 		fatalIf(probe.NewError(requireLifecycleTargetProtocol(globalContext, aliasedURL, sourceBucket)), "Unable to verify lifecycle target support")
 	}
 

@@ -18,7 +18,7 @@ package cmd
 
 import (
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/madmin"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 	"github.com/urfave/cli/v3"
 )
 
@@ -65,7 +65,7 @@ func mainAdminUserSvcAcctDisable(ctx *cli.Command) error {
 	client, err := newAdminClient(aliasedURL)
 	fatalIf(err, "Unable to initialize admin connection.")
 
-	opts := madmin.UpdateServiceAccountReq{
+	opts := admin.UpdateServiceAccountReq{
 		NewStatus: "off",
 	}
 

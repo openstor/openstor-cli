@@ -11,7 +11,6 @@ import (
 	"sync/atomic"
 
 	"github.com/openstor/openstor-sdk/v8/pkg/admin"
-	"github.com/openstor/openstor/pkg/madmin"
 )
 
 func (s *adminTraceStream) ioContext() context.Context { return s.ioCtx }
@@ -22,7 +21,7 @@ type adminTraceStream struct {
 	ioCtx            context.Context
 	cancelIO, cancel context.CancelFunc
 	failures         chan error
-	records          chan madmin.ServiceTraceInfo
+	records          chan admin.ServiceTraceInfo
 	once, closed     sync.Once
 	started          atomic.Bool
 	readerDone       chan struct{}
@@ -31,7 +30,7 @@ type adminTraceStream struct {
 func adminTraceContext(ctx context.Context) (context.Context, *adminTraceStream) {
 	ioCtx, cancelIO := context.WithCancel(ctx)
 	requestCtx, cancel := context.WithCancel(ctx)
-	stream := &adminTraceStream{ioCtx: ioCtx, cancelIO: cancelIO, cancel: cancel, failures: make(chan error, 1), records: make(chan madmin.ServiceTraceInfo, 1), readerDone: make(chan struct{})}
+	stream := &adminTraceStream{ioCtx: ioCtx, cancelIO: cancelIO, cancel: cancel, failures: make(chan error, 1), records: make(chan admin.ServiceTraceInfo, 1), readerDone: make(chan struct{})}
 	return context.WithValue(requestCtx, adminStreamErrorsKey{}, stream), stream
 }
 func (s *adminTraceStream) fail(err error) { s.once.Do(func() { s.failures <- err; s.cancel() }) }
@@ -66,7 +65,7 @@ func (s *adminTraceStream) decode(body io.ReadCloser) io.ReadCloser {
 				return
 			}
 			select {
-			case s.records <- madmin.ServiceTraceInfo{Trace: info}:
+			case s.records <- admin.ServiceTraceInfo{Trace: info}:
 			case <-s.ioCtx.Done():
 				return
 			}
@@ -78,7 +77,7 @@ func (s *adminTraceStream) decode(body io.ReadCloser) io.ReadCloser {
 	return io.NopCloser(strings.NewReader(""))
 }
 
-func traceRecords(ctx context.Context, client *madmin.AdminClient, opts madmin.ServiceTraceOpts) (*adminTraceStream, func()) {
+func traceRecords(ctx context.Context, client *admin.AdminClient, opts admin.ServiceTraceOpts) (*adminTraceStream, func()) {
 	requestCtx, stream := adminTraceContext(ctx)
 	sdkLogs := client.ServiceTrace(requestCtx, opts)
 	sdkDone := make(chan struct{})

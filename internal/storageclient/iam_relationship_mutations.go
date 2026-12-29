@@ -12,9 +12,9 @@ import (
 	"time"
 
 	"github.com/openstor/openstor-cli/internal/consoleapi"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 	"github.com/openstor/openstor-sdk/v8/pkg/credentials"
 	"github.com/openstor/openstor-sdk/v8/pkg/signer"
-	"github.com/openstor/openstor/pkg/madmin"
 )
 
 var _ consoleapi.IAMRelationshipMutationsBackend = (*Client)(nil)
@@ -63,7 +63,7 @@ func (c *Client) dispatchRelationshipMutation(ctx context.Context, route string,
 		return result, iamUnsupported()
 	}
 	if encrypt {
-		data, err = madmin.EncryptData(credential.SecretAccessKey, data)
+		data, err = admin.EncryptData(credential.SecretAccessKey, data)
 		if err != nil {
 			return result, invalidRequest()
 		}

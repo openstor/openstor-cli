@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/openstor/openstor/pkg/madmin"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 )
 
 func TestTraceRedactionDoesNotMutateRequest(t *testing.T) {
@@ -78,7 +78,7 @@ func TestPinnedOpenStorAdminContract(t *testing.T) {
 		_ = json.NewEncoder(w).Encode(map[string]interface{}{"mode": "server", "servers": []map[string]interface{}{{"endpoint": "localhost:9000", "state": "ok", "version": "2026-10-04T21-53-41Z"}}})
 	}))
 	defer server.Close()
-	client, err := madmin.New(strings.TrimPrefix(server.URL, "http://"), "test-access", "test-secret", false)
+	client, err := admin.New(strings.TrimPrefix(server.URL, "http://"), "test-access", "test-secret", false)
 	if err != nil {
 		t.Fatal(err)
 	}

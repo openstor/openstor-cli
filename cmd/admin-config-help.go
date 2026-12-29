@@ -24,7 +24,7 @@ import (
 	"github.com/fatih/color"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/madmin"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 )
 
 // HelpTmpl template used by all sub-systems
@@ -51,8 +51,8 @@ var HelpEnvTemplate = template.Must(template.New("config-help-env").Funcs(funcMa
 
 // configHelpMessage container to hold locks information.
 type configHelpMessage struct {
-	Status  string      `json:"status"`
-	Value   madmin.Help `json:"help"`
+	Status  string     `json:"status"`
+	Value   admin.Help `json:"help"`
 	envOnly bool
 }
 

@@ -21,8 +21,8 @@ import (
 
 	"github.com/fatih/color"
 	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 	"github.com/openstor/openstor/pkg/console"
-	"github.com/openstor/openstor/pkg/madmin"
 	"github.com/urfave/cli/v3"
 )
 
@@ -69,7 +69,7 @@ func mainAdminUserDisable(ctx *cli.Command) error {
 	client, err := newAdminClient(aliasedURL)
 	fatalIf(err, "Unable to initialize admin connection.")
 
-	e := client.SetUserStatus(globalContext, argumentAt(args, 1), madmin.AccountDisabled)
+	e := client.SetUserStatus(globalContext, argumentAt(args, 1), admin.AccountDisabled)
 	fatalIf(probe.NewError(e).Trace(args...), "Unable to disable user")
 
 	printMsg(userMessage{

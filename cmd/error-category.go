@@ -6,7 +6,7 @@ import (
 	"net"
 
 	minio "github.com/openstor/openstor-sdk/v8"
-	"github.com/openstor/openstor/pkg/madmin"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 )
 
 var errWatchStreamClosed = errors.New("watch notification stream closed unexpectedly")
@@ -34,7 +34,7 @@ func classifyClientError(err error) (string, string) {
 		}
 		return "WatchQueueSaturated", "watch"
 	}
-	var admin madmin.ErrorResponse
+	var admin admin.ErrorResponse
 	var s3 minio.ErrorResponse
 	code := ""
 	if errors.As(err, &admin) {

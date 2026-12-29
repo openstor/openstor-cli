@@ -16,7 +16,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/openstor/openstor/pkg/madmin"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 )
 
 var testSettingRevision = strings.Repeat("a", 64)
@@ -350,7 +350,7 @@ func TestSelfAccountRotationUsesEncryptedSelectedIdentityAndNoRetry(t *testing.T
 			return
 		}
 		puts.Add(1)
-		data, err := madmin.DecryptData(oldSecret, r.Body)
+		data, err := admin.DecryptData(oldSecret, r.Body)
 		var payload map[string]string
 		if err != nil || json.Unmarshal(data, &payload) != nil || payload["newSecretKey"] != newSecret || len(payload) != 1 {
 			t.Error("rotation payload was not encrypted with the selected old secret")
@@ -418,7 +418,7 @@ func TestSelfRotationLostResponseAndRedirectAreNotRetried(t *testing.T) {
 				case "redirect":
 					// A proxy can replace an upstream success after the write
 					// has committed. Not following it cannot establish failure.
-					if _, err := madmin.DecryptData("secret-marker-test-key", r.Body); err != nil {
+					if _, err := admin.DecryptData("secret-marker-test-key", r.Body); err != nil {
 						t.Error("rotation did not dispatch its encrypted body")
 					}
 					w.Header().Set("Location", target.URL)
@@ -1158,7 +1158,7 @@ func TestSelfUntrustedErrorEnvelopeCannotProveMutationFailure(t *testing.T) {
 					fmt.Fprint(w, `{"kind":"iam","status":"enabled","canRotateSecret":true}`)
 					return
 				}
-				if _, err := madmin.DecryptData("secret-marker-test-key", r.Body); err != nil {
+				if _, err := admin.DecryptData("secret-marker-test-key", r.Body); err != nil {
 					t.Error("rotation did not dispatch its encrypted body")
 				}
 				writes.Add(1)

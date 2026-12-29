@@ -21,8 +21,8 @@ import (
 
 	"github.com/fatih/color"
 	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 	"github.com/openstor/openstor/pkg/console"
-	"github.com/openstor/openstor/pkg/madmin"
 	"github.com/urfave/cli/v3"
 )
 
@@ -76,7 +76,7 @@ func mainAdminGroupRemove(ctx *cli.Command) error {
 	for i := 2; i < ctx.NArg(); i++ {
 		members = append(members, argumentAt(args, i))
 	}
-	gAddRemove := madmin.GroupAddRemove{
+	gAddRemove := admin.GroupAddRemove{
 		Group:    argumentAt(args, 1),
 		Members:  members,
 		IsRemove: true,

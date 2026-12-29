@@ -13,7 +13,7 @@ import (
 	"time"
 
 	"github.com/openstor/openstor-cli/internal/consoleapi"
-	"github.com/openstor/openstor/pkg/madmin"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 )
 
 func TestRelationshipServiceCreationSingleDispatchProtectedAck(t *testing.T) {
@@ -38,12 +38,12 @@ func TestRelationshipServiceCreationSingleDispatchProtectedAck(t *testing.T) {
 				if r.Header.Get(nativeServiceCreationHeader) != "v1" || r.Header.Get("X-OpenStor-IAM-Impact-If-Match") != relation.Revision {
 					t.Error("missing creation condition")
 				}
-				decrypted, err := madmin.DecryptData(iamTestSecret, r.Body)
+				decrypted, err := admin.DecryptData(iamTestSecret, r.Body)
 				if err != nil {
 					t.Error("request not encrypted")
 					return
 				}
-				var req madmin.AddServiceAccountReq
+				var req admin.AddServiceAccountReq
 				if json.Unmarshal(decrypted, &req) != nil || req.TargetUser != "parent" || req.AccessKey != "new-child" || req.SecretKey != args.SecretKey {
 					t.Error("unexpected creation payload")
 				}
@@ -93,7 +93,7 @@ func TestRelationshipServiceCreationSingleDispatchProtectedAck(t *testing.T) {
 					credential["extra"] = true
 				}
 				if scenario == "duplicate-credential" {
-					encrypted, _ := madmin.EncryptData(iamTestSecret, []byte(`{"credentials":{"accessKey":"new-child","secretKey":"generated-secret-123","parentUser":"other","parentUser":"parent"}}`))
+					encrypted, _ := admin.EncryptData(iamTestSecret, []byte(`{"credentials":{"accessKey":"new-child","secretKey":"generated-secret-123","parentUser":"other","parentUser":"parent"}}`))
 					w.Write(encrypted)
 					return
 				}

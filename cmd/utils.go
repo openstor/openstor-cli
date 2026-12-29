@@ -35,8 +35,8 @@ import (
 
 	"github.com/mattn/go-ieproxy"
 	minio "github.com/openstor/openstor-sdk/v8"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 	"github.com/openstor/openstor-sdk/v8/pkg/encrypt"
-	"github.com/openstor/openstor/pkg/madmin"
 	"github.com/urfave/cli/v3"
 
 	"github.com/openstor/openstor-cli/pkg/ioutils"
@@ -444,7 +444,7 @@ func getAliasAndBucket(ctx *cli.Command) (string, string) {
 	return url2Alias(aliasedURL)
 }
 
-func getClient(aliasURL string) *madmin.AdminClient {
+func getClient(aliasURL string) *admin.AdminClient {
 	client, err := newAdminClient(aliasURL)
 	fatalIf(err, "Unable to initialize admin connection.")
 	return client

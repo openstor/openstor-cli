@@ -24,8 +24,8 @@ import (
 	"github.com/fatih/color"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 	"github.com/openstor/openstor/pkg/console"
-	"github.com/openstor/openstor/pkg/madmin"
 	"github.com/urfave/cli/v3"
 )
 
@@ -111,7 +111,7 @@ func mainAdminConfigSet(ctx *cli.Command) error {
 
 	input := strings.Join(argumentTail(args), " ")
 
-	if !strings.Contains(input, madmin.KvSeparator) {
+	if !strings.Contains(input, admin.KvSeparator) {
 		// Call get config API
 		hr, e := client.HelpConfigKV(globalContext, argumentAt(args, 1), argumentAt(args, 2), ctx.IsSet("env"))
 		fatalIf(probe.NewError(e), "Unable to get help for the sub-system")

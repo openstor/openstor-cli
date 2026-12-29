@@ -14,7 +14,7 @@ import (
 	"time"
 
 	"github.com/openstor/openstor-cli/internal/consoleapi"
-	"github.com/openstor/openstor/pkg/madmin"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 )
 
 func TestIAMRelationshipUserSecretEncryptionSingleDispatchAndUnknown(t *testing.T) {
@@ -36,7 +36,7 @@ func TestIAMRelationshipUserSecretEncryptionSingleDispatchAndUnknown(t *testing.
 				if strings.Contains(string(encrypted), "new-target-secret") {
 					t.Error("secret sent as cleartext")
 				}
-				plaintext, err := madmin.DecryptData(iamTestSecret, strings.NewReader(string(encrypted)))
+				plaintext, err := admin.DecryptData(iamTestSecret, strings.NewReader(string(encrypted)))
 				if err != nil {
 					t.Error(err)
 				}

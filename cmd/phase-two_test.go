@@ -15,7 +15,7 @@ import (
 	"time"
 
 	jwtgo "github.com/golang-jwt/jwt/v5"
-	"github.com/openstor/openstor/pkg/madmin"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 	"github.com/urfave/cli/v3"
 	yaml "go.yaml.in/yaml/v3"
 )
@@ -99,7 +99,7 @@ func TestAdminRedirectDoesNotForwardCredentials(t *testing.T) {
 
 func adminInfoFixture(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
-	_ = json.NewEncoder(w).Encode(madmin.InfoMessage{Mode: "server", Servers: []madmin.ServerProperties{{Version: "development"}}})
+	_ = json.NewEncoder(w).Encode(admin.InfoMessage{Mode: "server", Servers: []admin.ServerProperties{{Version: "development"}}})
 }
 
 func TestAdminIndependentCA(t *testing.T) {
@@ -140,7 +140,7 @@ func TestAdminIndependentCA(t *testing.T) {
 
 func TestPrometheusSplitTargetAndModes(t *testing.T) {
 	cfg := &aliasConfigV10{URL: "https://s3.example:9000", AdminURL: "https://admin.example:9001", AccessKey: "test-access", SecretKey: "test-secret"}
-	info := madmin.InfoMessage{Servers: []madmin.ServerProperties{{Version: "development"}}}
+	info := admin.InfoMessage{Servers: []admin.ServerProperties{{Version: "development"}}}
 	for kind, path := range map[string]string{"cluster": "/openstor/v2/metrics/cluster", "node": "/openstor/v2/metrics/node"} {
 		output, err := buildPrometheusConfig(cfg, info, kind, false)
 		if err != nil {
@@ -163,7 +163,7 @@ func TestPrometheusSplitTargetAndModes(t *testing.T) {
 	if err != nil || public.ScrapeConfigs[0].BearerToken != "" {
 		t.Fatal("public config contains a token")
 	}
-	if _, err := buildPrometheusConfig(cfg, madmin.InfoMessage{}, "cluster", false); err == nil {
+	if _, err := buildPrometheusConfig(cfg, admin.InfoMessage{}, "cluster", false); err == nil {
 		t.Fatal("empty server info accepted")
 	}
 	for _, kind := range []string{"unknown", "legacy"} {
@@ -249,7 +249,7 @@ func TestAdminBodylessPolicyRequest(t *testing.T) {
 
 func TestPrometheusPrivateCAConfiguration(t *testing.T) {
 	cfg := &aliasConfigV10{URL: "https://s3.example:9000"}
-	info := madmin.InfoMessage{Servers: []madmin.ServerProperties{{Version: "development"}}}
+	info := admin.InfoMessage{Servers: []admin.ServerProperties{{Version: "development"}}}
 	config, err := buildPrometheusConfig(cfg, info, "node", true)
 	if err != nil {
 		t.Fatal(err)

@@ -30,8 +30,8 @@ import (
 	"github.com/fatih/color"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 	"github.com/openstor/openstor/pkg/console"
-	"github.com/openstor/openstor/pkg/madmin"
 	"github.com/urfave/cli/v3"
 )
 
@@ -59,9 +59,9 @@ EXAMPLES:
 
 // Wrap "Info" message together with fields "Status" and "Error"
 type clusterStruct struct {
-	Status string             `json:"status"`
-	Error  string             `json:"error,omitempty"`
-	Info   madmin.InfoMessage `json:"info,omitempty"`
+	Status string            `json:"status"`
+	Error  string            `json:"error,omitempty"`
+	Info   admin.InfoMessage `json:"info,omitempty"`
 }
 
 // String provides colorized info messages depending on the type of a server
@@ -114,7 +114,7 @@ func (u clusterStruct) String() (msg string) {
 	}
 
 	coloredDot := console.Colorize("Info", dot)
-	if madmin.ItemState(u.Info.Mode) == madmin.ItemInitializing {
+	if admin.ItemState(u.Info.Mode) == admin.ItemInitializing {
 		coloredDot = console.Colorize("InfoWarning", dot)
 	}
 
@@ -134,9 +134,9 @@ func (u clusterStruct) String() (msg string) {
 				var dispNoOfDisks string
 				for _, disk := range srv.Disks {
 					switch disk.State {
-					case madmin.DriveStateOk:
+					case admin.DriveStateOk:
 						fallthrough
-					case madmin.DriveStateUnformatted:
+					case admin.DriveStateUnformatted:
 						OnDisks++
 					default:
 						OffDisks++
@@ -191,9 +191,9 @@ func (u clusterStruct) String() (msg string) {
 			var dispNoOfDisks string
 			for _, disk := range srv.Disks {
 				switch disk.State {
-				case madmin.DriveStateOk:
+				case admin.DriveStateOk:
 					fallthrough
-				case madmin.DriveStateUnformatted:
+				case admin.DriveStateUnformatted:
 					OnDisks++
 				default:
 					OffDisks++

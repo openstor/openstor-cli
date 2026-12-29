@@ -23,8 +23,8 @@ import (
 
 	"github.com/fatih/color"
 	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 	"github.com/openstor/openstor/pkg/console"
-	"github.com/openstor/openstor/pkg/madmin"
 	"github.com/urfave/cli/v3"
 )
 
@@ -99,7 +99,7 @@ func mainAdminBucketRemoteList(ctx *cli.Command) error {
 	return nil
 }
 
-func printRemotes(ctx *cli.Command, urlStr string, targets []madmin.BucketTarget) {
+func printRemotes(ctx *cli.Command, urlStr string, targets []admin.BucketTarget) {
 
 	maxURLLen := 10
 	maxTgtLen := 6

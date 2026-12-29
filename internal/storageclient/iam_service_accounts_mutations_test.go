@@ -15,7 +15,7 @@ import (
 	"time"
 
 	"github.com/openstor/openstor-cli/internal/consoleapi"
-	"github.com/openstor/openstor/pkg/madmin"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 )
 
 func TestServiceAccountMutationEncryptedSingleDispatchAndExactParentScope(t *testing.T) {
@@ -51,7 +51,7 @@ func TestServiceAccountMutationEncryptedSingleDispatchAndExactParentScope(t *tes
 				if bytes.Contains(encrypted, []byte("service-key")) || (secret != "" && bytes.Contains(encrypted, []byte(secret))) {
 					t.Error("unencrypted service mutation")
 				}
-				body, err := madmin.DecryptData(iamTestSecret, bytes.NewReader(encrypted))
+				body, err := admin.DecryptData(iamTestSecret, bytes.NewReader(encrypted))
 				if err != nil {
 					t.Error(err)
 					return
