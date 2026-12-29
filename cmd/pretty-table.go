@@ -19,7 +19,7 @@ package cmd
 import (
 	"fmt"
 
-	"github.com/openstor/openstor/pkg/console"
+	"github.com/openstor/openstor-cli/internal/term"
 )
 
 // Field configuration: color theme and max content length
@@ -78,7 +78,7 @@ func (t PrettyTable) buildRow(contents ...string) (line string) {
 		}
 
 		// Add the field to the resulted message
-		line += console.Colorize(t.cols[i].colorTheme, fmt.Sprintf(fieldFormat, fieldContent))
+		line += term.Colorize(t.cols[i].colorTheme, fmt.Sprintf(fieldFormat, fieldContent))
 	}
 	return
 }

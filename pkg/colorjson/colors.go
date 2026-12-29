@@ -18,7 +18,7 @@ package colorjson
 
 import (
 	"github.com/fatih/color"
-	"github.com/openstor/openstor/pkg/console"
+	"github.com/openstor/openstor-cli/internal/term"
 )
 
 const (
@@ -33,9 +33,9 @@ const (
 )
 
 func init() {
-	console.SetColor(jsonString, color.New(color.FgGreen))
-	console.SetColor(jsonBool, color.New(color.FgRed))
-	console.SetColor(jsonNum, color.New(color.FgRed))
-	console.SetColor(jsonKey, color.New(color.FgBlue, color.Bold))
-	console.SetColor(jsonNull, color.New(FgDarkGray, color.FgBlack, color.Bold))
+	term.SetColor(jsonString, color.New(color.FgGreen))
+	term.SetColor(jsonBool, color.New(color.FgRed))
+	term.SetColor(jsonNum, color.New(color.FgRed))
+	term.SetColor(jsonKey, color.New(color.FgBlue, color.Bold))
+	term.SetColor(jsonNull, color.New(FgDarkGray, color.FgBlack, color.Bold))
 }

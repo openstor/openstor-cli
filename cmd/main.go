@@ -30,10 +30,10 @@ import (
 	"strings"
 	"syscall"
 
+	"github.com/openstor/openstor-cli/internal/term"
+	"github.com/openstor/openstor-cli/internal/trie"
+	"github.com/openstor/openstor-cli/internal/words"
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/console"
-	"github.com/openstor/openstor/pkg/trie"
-	"github.com/openstor/openstor/pkg/words"
 	"github.com/urfave/cli/v3"
 )
 
@@ -170,7 +170,7 @@ func onUsageError(_ context.Context, ctx *cli.Command, err error, subcommand boo
 		spaces := string(bytes.Repeat([]byte{' '}, maxWidth-len(h.flagName)))
 		fmt.Fprintf(&errMsg, "   %s%s%s\n", h.flagName, spaces, h.usage)
 	}
-	console.Fatal(errMsg.String())
+	term.Fatal(errMsg.String())
 	return err
 }
 
@@ -221,7 +221,7 @@ func checkConfig() {
 			}
 			errorMsg.WriteString(errMsg + "\n")
 		}
-		console.Fatal(errorMsg.String())
+		term.Fatal(errorMsg.String())
 	}
 }
 
@@ -255,7 +255,7 @@ func initOpenStorCLI() {
 		fatalIf(err.Trace(), "Unable to save new mc config.")
 
 		if !globalQuiet && !globalJSON {
-			console.Infoln("Configuration written to `" + mustGetOpenStorCLIConfigPath() + "`. Please update your access credentials.")
+			term.Infoln("Configuration written to `" + mustGetOpenStorCLIConfigPath() + "`. Please update your access credentials.")
 		}
 	}
 
@@ -286,7 +286,7 @@ func initOpenStorCLI() {
 
 func installAutoCompletion() {
 	if runtime.GOOS == "windows" {
-		console.Infoln("autocompletion feature is not available for this operating system")
+		term.Infoln("autocompletion feature is not available for this operating system")
 		return
 	}
 
@@ -300,9 +300,9 @@ func installAutoCompletion() {
 				"no SHELL environment variable found")
 		}
 		shellName = strings.TrimSpace(string(ppName))
-		console.Infoln("No 'SHELL' env var. Your shell is auto determined as '" + shellName + "'.")
+		term.Infoln("No 'SHELL' env var. Your shell is auto determined as '" + shellName + "'.")
 	} else {
-		console.Infoln("Your shell is set to '" + shellName + "', by env var 'SHELL'.")
+		term.Infoln("Your shell is set to '" + shellName + "', by env var 'SHELL'.")
 	}
 	shellName = strings.ToLower(filepath.Base(shellName))
 
@@ -321,13 +321,13 @@ func installAutoCompletion() {
 	alreadyInstalled, err := installCompletionForShell(shellName, filepath.Base(os.Args[0]))
 	fatalIf(probe.NewError(err), "Unable to install auto-completion.")
 	if alreadyInstalled {
-		console.Infoln("autocompletion is enabled.")
+		term.Infoln("autocompletion is enabled.")
 		return
 	}
 	if shellName == "fish" {
-		console.Infoln("enabled autocompletion in your fish completion directory. Please restart your shell.")
+		term.Infoln("enabled autocompletion in your fish completion directory. Please restart your shell.")
 	} else {
-		console.Infoln("enabled autocompletion in your '" + shellName + "' rc file. Please restart your shell.")
+		term.Infoln("enabled autocompletion in your '" + shellName + "' rc file. Please restart your shell.")
 	}
 }
 

@@ -17,7 +17,7 @@
 package cmd
 
 import (
-	"github.com/openstor/openstor/pkg/console"
+	"github.com/openstor/openstor-cli/internal/term"
 )
 
 // message interface for all structured messages implementing JSON(), String() methods.
@@ -26,7 +26,7 @@ type message interface {
 	String() string
 }
 
-// printMsg prints message string or JSON structure depending on the type of output console.
+// printMsg prints message string or JSON structure depending on the type of output term.
 func printMsg(msg message) {
 	var msgStr string
 	if !globalJSON {
@@ -34,5 +34,5 @@ func printMsg(msg message) {
 	} else {
 		msgStr = msg.JSON()
 	}
-	console.Println(msgStr)
+	term.Println(msgStr)
 }

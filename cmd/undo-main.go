@@ -24,9 +24,9 @@ import (
 	"strings"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -263,7 +263,7 @@ func mainUndo(cliCtx *cli.Command) error {
 	ctx, cancelCat := context.WithCancel(globalContext)
 	defer cancelCat()
 
-	console.SetColor("Success", color.New(color.FgGreen, color.Bold))
+	term.SetColor("Success", color.New(color.FgGreen, color.Bold))
 
 	// check 'undo' cli arguments.
 	targetAliasedURL, last, recursive, dryRun := parseUndoSyntax(cliCtx)

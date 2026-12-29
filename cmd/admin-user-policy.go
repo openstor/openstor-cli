@@ -23,9 +23,9 @@ import (
 
 	"github.com/fatih/color"
 	jsoniter "github.com/json-iterator/go"
+	"github.com/openstor/openstor-cli/internal/term"
 	"github.com/openstor/openstor-cli/pkg/probe"
 	iampolicy "github.com/openstor/openstor-sdk/v8/pkg/iampolicy"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -63,7 +63,7 @@ func checkAdminUserPolicySyntax(ctx *cli.Command) {
 func mainAdminUserPolicy(ctx *cli.Command) error {
 	checkAdminUserPolicySyntax(ctx)
 
-	console.SetColor("UserMessage", color.New(color.FgGreen))
+	term.SetColor("UserMessage", color.New(color.FgGreen))
 
 	// Get the alias parameter from cli
 	args := ctx.Args().Slice()

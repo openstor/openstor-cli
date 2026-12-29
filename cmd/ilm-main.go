@@ -18,7 +18,7 @@ package cmd
 
 import (
 	"github.com/fatih/color"
-	"github.com/openstor/openstor/pkg/console"
+	"github.com/openstor/openstor-cli/internal/term"
 	"github.com/urfave/cli/v3"
 )
 
@@ -58,11 +58,11 @@ func mainILM(ctx *cli.Command) error {
 
 // Color scheme for the table
 func setILMDisplayColorScheme() {
-	console.SetColor(ilmMainHeader, color.New(color.Bold, color.FgHiRed))
-	console.SetColor(ilmThemeRow, color.New(color.FgHiWhite))
-	console.SetColor(ilmThemeHeader, color.New(color.Bold, color.FgHiGreen))
-	console.SetColor(ilmThemeTick, color.New(color.FgGreen))
-	console.SetColor(ilmThemeExpiry, color.New(color.BlinkRapid, color.FgGreen))
-	console.SetColor(ilmThemeResultSuccess, color.New(color.FgGreen, color.Bold))
-	console.SetColor(ilmThemeResultFailure, color.New(color.FgHiYellow, color.Bold))
+	term.SetColor(ilmMainHeader, color.New(color.Bold, color.FgHiRed))
+	term.SetColor(ilmThemeRow, color.New(color.FgHiWhite))
+	term.SetColor(ilmThemeHeader, color.New(color.Bold, color.FgHiGreen))
+	term.SetColor(ilmThemeTick, color.New(color.FgGreen))
+	term.SetColor(ilmThemeExpiry, color.New(color.BlinkRapid, color.FgGreen))
+	term.SetColor(ilmThemeResultSuccess, color.New(color.FgGreen, color.Bold))
+	term.SetColor(ilmThemeResultFailure, color.New(color.FgHiYellow, color.Bold))
 }

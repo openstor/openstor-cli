@@ -21,9 +21,9 @@ import (
 	"fmt"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -81,19 +81,19 @@ func (u eventListMessage) JSON() string {
 }
 
 func (u eventListMessage) String() string {
-	msg := console.Colorize("ARN", fmt.Sprintf("%s   ", u.Arn))
+	msg := term.Colorize("ARN", fmt.Sprintf("%s   ", u.Arn))
 	for i, event := range u.Event {
-		msg += console.Colorize("Event", event)
+		msg += term.Colorize("Event", event)
 		if i != len(u.Event)-1 {
 			msg += ","
 		}
 	}
-	msg += console.Colorize("Filter", "   Filter: ")
+	msg += term.Colorize("Filter", "   Filter: ")
 	if u.Prefix != "" {
-		msg += console.Colorize("Filter", fmt.Sprintf("prefix=\"%s\"", u.Prefix))
+		msg += term.Colorize("Filter", fmt.Sprintf("prefix=\"%s\"", u.Prefix))
 	}
 	if u.Suffix != "" {
-		msg += console.Colorize("Filter", fmt.Sprintf("suffix=\"%s\"", u.Suffix))
+		msg += term.Colorize("Filter", fmt.Sprintf("suffix=\"%s\"", u.Suffix))
 	}
 	return msg
 }
@@ -102,9 +102,9 @@ func mainEventList(cliCtx *cli.Command) error {
 	ctx, cancelEventList := context.WithCancel(globalContext)
 	defer cancelEventList()
 
-	console.SetColor("ARN", color.New(color.FgGreen, color.Bold))
-	console.SetColor("Event", color.New(color.FgCyan, color.Bold))
-	console.SetColor("Filter", color.New(color.Bold))
+	term.SetColor("ARN", color.New(color.FgGreen, color.Bold))
+	term.SetColor("Event", color.New(color.FgCyan, color.Bold))
+	term.SetColor("Filter", color.New(color.Bold))
 
 	checkEventListSyntax(cliCtx)
 

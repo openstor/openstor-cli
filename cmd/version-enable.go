@@ -21,9 +21,9 @@ import (
 	"fmt"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -74,14 +74,14 @@ func (v versionEnableMessage) JSON() string {
 }
 
 func (v versionEnableMessage) String() string {
-	return console.Colorize("versionEnableMessage", fmt.Sprintf("%s versioning is enabled", v.URL))
+	return term.Colorize("versionEnableMessage", fmt.Sprintf("%s versioning is enabled", v.URL))
 }
 
 func mainVersionEnable(cliCtx *cli.Command) error {
 	ctx, cancelVersionEnable := context.WithCancel(globalContext)
 	defer cancelVersionEnable()
 
-	console.SetColor("versionEnableMessage", color.New(color.FgGreen))
+	term.SetColor("versionEnableMessage", color.New(color.FgGreen))
 
 	checkVersionEnableSyntax(cliCtx)
 

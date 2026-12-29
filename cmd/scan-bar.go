@@ -21,7 +21,7 @@ import (
 	"strings"
 
 	"github.com/dustin/go-humanize"
-	"github.com/openstor/openstor/pkg/console"
+	"github.com/openstor/openstor-cli/internal/term"
 )
 
 // fixateScanBar truncates or stretches text to fit within the terminal size.
@@ -51,7 +51,7 @@ func scanBarFactory() scanBarFunc {
 		scanPrefix := fmt.Sprintf("[%s] %s ", humanize.Comma(int64(fileCount)), <-cursorCh)
 		source = fixateScanBar(source, globalTermWidth-len([]rune(scanPrefix)))
 		barText := scanPrefix + source
-		console.PrintC("\r" + barText + "\r")
+		term.PrintC("\r" + barText + "\r")
 		fileCount++
 	}
 }

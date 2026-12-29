@@ -20,9 +20,9 @@ import (
 	"context"
 
 	"github.com/openstor/openstor-cli/cmd/ilm"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -83,7 +83,7 @@ func (i ilmRmMessage) String() string {
 	if i.All {
 		msg = "Rules for `" + i.Target + "` removed."
 	}
-	return console.Colorize(ilmThemeResultSuccess, msg)
+	return term.Colorize(ilmThemeResultSuccess, msg)
 }
 
 func (i ilmRmMessage) JSON() string {

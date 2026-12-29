@@ -38,7 +38,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/mattn/go-isatty"
-	"github.com/openstor/openstor/pkg/console"
+	"github.com/openstor/openstor-cli/internal/term"
 )
 
 // Marshal returns the JSON encoding of v.
@@ -462,17 +462,17 @@ func newTypeEncoder(t reflect.Type, allowAddr bool) encoderFunc {
 }
 
 func invalidValueEncoder(e *encodeState, v reflect.Value, _ encOpts) {
-	e.WriteString(console.Colorize(jsonNull, "null"))
+	e.WriteString(term.Colorize(jsonNull, "null"))
 }
 
 func marshalerEncoder(e *encodeState, v reflect.Value, opts encOpts) {
 	if v.Kind() == reflect.Pointer && v.IsNil() {
-		e.WriteString(console.Colorize(jsonNull, "null"))
+		e.WriteString(term.Colorize(jsonNull, "null"))
 		return
 	}
 	m, ok := v.Interface().(Marshaler)
 	if !ok {
-		e.WriteString(console.Colorize(jsonNull, "null"))
+		e.WriteString(term.Colorize(jsonNull, "null"))
 		return
 	}
 	b, err := m.MarshalJSON()
@@ -488,7 +488,7 @@ func marshalerEncoder(e *encodeState, v reflect.Value, opts encOpts) {
 func addrMarshalerEncoder(e *encodeState, v reflect.Value, _ encOpts) {
 	va := v.Addr()
 	if va.IsNil() {
-		e.WriteString(console.Colorize(jsonNull, "null"))
+		e.WriteString(term.Colorize(jsonNull, "null"))
 		return
 	}
 	m := va.Interface().(Marshaler)
@@ -504,7 +504,7 @@ func addrMarshalerEncoder(e *encodeState, v reflect.Value, _ encOpts) {
 
 func textMarshalerEncoder(e *encodeState, v reflect.Value, opts encOpts) {
 	if v.Kind() == reflect.Pointer && v.IsNil() {
-		e.WriteString(console.Colorize(jsonNull, "null"))
+		e.WriteString(term.Colorize(jsonNull, "null"))
 		return
 	}
 	m := v.Interface().(encoding.TextMarshaler)
@@ -518,7 +518,7 @@ func textMarshalerEncoder(e *encodeState, v reflect.Value, opts encOpts) {
 func addrTextMarshalerEncoder(e *encodeState, v reflect.Value, opts encOpts) {
 	va := v.Addr()
 	if va.IsNil() {
-		e.WriteString(console.Colorize(jsonNull, "null"))
+		e.WriteString(term.Colorize(jsonNull, "null"))
 		return
 	}
 	m := va.Interface().(encoding.TextMarshaler)
@@ -534,9 +534,9 @@ func boolEncoder(e *encodeState, v reflect.Value, opts encOpts) {
 		e.WriteByte('"')
 	}
 	if v.Bool() {
-		e.WriteString(console.Colorize(jsonBool, "true"))
+		e.WriteString(term.Colorize(jsonBool, "true"))
 	} else {
-		e.WriteString(console.Colorize(jsonBool, "false"))
+		e.WriteString(term.Colorize(jsonBool, "false"))
 	}
 	if opts.quoted {
 		e.WriteByte('"')
@@ -548,7 +548,7 @@ func intEncoder(e *encodeState, v reflect.Value, opts encOpts) {
 	if opts.quoted {
 		e.WriteByte('"')
 	}
-	e.WriteString(console.Colorize(jsonNum, string(b)))
+	e.WriteString(term.Colorize(jsonNum, string(b)))
 	if opts.quoted {
 		e.WriteByte('"')
 	}
@@ -559,7 +559,7 @@ func uintEncoder(e *encodeState, v reflect.Value, opts encOpts) {
 	if opts.quoted {
 		e.WriteByte('"')
 	}
-	e.WriteString(console.Colorize(jsonNum, string(b)))
+	e.WriteString(term.Colorize(jsonNum, string(b)))
 	if opts.quoted {
 		e.WriteByte('"')
 	}
@@ -600,7 +600,7 @@ func (bits floatEncoder) encode(e *encodeState, v reflect.Value, opts encOpts) {
 	if opts.quoted {
 		e.WriteByte('"')
 	}
-	e.WriteString(console.Colorize(jsonNum, string(b)))
+	e.WriteString(term.Colorize(jsonNum, string(b)))
 	if opts.quoted {
 		e.WriteByte('"')
 	}
@@ -622,7 +622,7 @@ func stringEncoder(e *encodeState, v reflect.Value, opts encOpts) {
 		if !isValidNumber(numStr) {
 			e.error(fmt.Errorf("json: invalid number literal %q", numStr))
 		}
-		e.WriteString(console.Colorize(jsonString, numStr))
+		e.WriteString(term.Colorize(jsonString, numStr))
 		return
 	}
 	if opts.quoted {
@@ -630,15 +630,15 @@ func stringEncoder(e *encodeState, v reflect.Value, opts encOpts) {
 		if err != nil {
 			e.error(err)
 		}
-		e.string(console.Colorize(jsonString, string(sb)), opts.escapeHTML)
+		e.string(term.Colorize(jsonString, string(sb)), opts.escapeHTML)
 	} else {
-		e.string(console.Colorize(jsonString, v.String()), opts.escapeHTML)
+		e.string(term.Colorize(jsonString, v.String()), opts.escapeHTML)
 	}
 }
 
 func interfaceEncoder(e *encodeState, v reflect.Value, opts encOpts) {
 	if v.IsNil() {
-		e.WriteString(console.Colorize(jsonNull, "null"))
+		e.WriteString(term.Colorize(jsonNull, "null"))
 		return
 	}
 	e.reflectValue(v.Elem(), opts)
@@ -666,7 +666,7 @@ func (se *structEncoder) encode(e *encodeState, v reflect.Value, opts encOpts) {
 		} else {
 			e.WriteByte(',')
 		}
-		e.string(console.Colorize(jsonKey, f.name), opts.escapeHTML)
+		e.string(term.Colorize(jsonKey, f.name), opts.escapeHTML)
 		e.WriteByte(':')
 		opts.quoted = f.quoted
 		se.fieldEncs[i](e, fv, opts)
@@ -692,7 +692,7 @@ type mapEncoder struct {
 
 func (me *mapEncoder) encode(e *encodeState, v reflect.Value, opts encOpts) {
 	if v.IsNil() {
-		e.WriteString(console.Colorize(jsonNull, "null"))
+		e.WriteString(term.Colorize(jsonNull, "null"))
 		return
 	}
 	e.WriteByte('{')
@@ -712,7 +712,7 @@ func (me *mapEncoder) encode(e *encodeState, v reflect.Value, opts encOpts) {
 		if i > 0 {
 			e.WriteByte(',')
 		}
-		e.string(console.Colorize(jsonKey, kv.s), opts.escapeHTML)
+		e.string(term.Colorize(jsonKey, kv.s), opts.escapeHTML)
 		e.WriteByte(':')
 		me.elemEnc(e, v.MapIndex(kv.v), opts)
 	}
@@ -735,7 +735,7 @@ func newMapEncoder(t reflect.Type) encoderFunc {
 
 func encodeByteSlice(e *encodeState, v reflect.Value, _ encOpts) {
 	if v.IsNil() {
-		e.WriteString(console.Colorize(jsonNull, "null"))
+		e.WriteString(term.Colorize(jsonNull, "null"))
 		return
 	}
 	s := v.Bytes()
@@ -762,7 +762,7 @@ type sliceEncoder struct {
 
 func (se *sliceEncoder) encode(e *encodeState, v reflect.Value, opts encOpts) {
 	if v.IsNil() {
-		e.WriteString(console.Colorize(jsonNull, "null"))
+		e.WriteString(term.Colorize(jsonNull, "null"))
 		return
 	}
 	se.arrayEnc(e, v, opts)
@@ -807,7 +807,7 @@ type ptrEncoder struct {
 
 func (pe *ptrEncoder) encode(e *encodeState, v reflect.Value, opts encOpts) {
 	if v.IsNil() {
-		e.WriteString(console.Colorize(jsonNull, "null"))
+		e.WriteString(term.Colorize(jsonNull, "null"))
 		return
 	}
 	pe.elemEnc(e, v.Elem(), opts)

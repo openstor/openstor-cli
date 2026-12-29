@@ -25,9 +25,9 @@ import (
 	"strings"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -105,7 +105,7 @@ type policyRules struct {
 
 // String colorized access message.
 func (s policyRules) String() string {
-	return console.Colorize("Policy", s.Resource+" => "+s.Allow+"")
+	return term.Colorize("Policy", s.Resource+" => "+s.Allow+"")
 }
 
 // JSON jsonified policy message.
@@ -127,15 +127,15 @@ type policyMessage struct {
 // String colorized access message.
 func (s policyMessage) String() string {
 	if s.Operation == "set" {
-		return console.Colorize("Policy",
+		return term.Colorize("Policy",
 			"Access permission for `"+s.Bucket+"` is set to `"+string(s.Perms)+"`")
 	}
 	if s.Operation == "get" {
-		return console.Colorize("Policy",
+		return term.Colorize("Policy",
 			"Access permission for `"+s.Bucket+"`"+" is `"+string(s.Perms)+"`")
 	}
 	if s.Operation == "set-json" {
-		return console.Colorize("Policy",
+		return term.Colorize("Policy",
 			"Access permission for `"+s.Bucket+"`"+" is set from `"+string(s.Perms)+"`")
 	}
 	if s.Operation == "get-json" {
@@ -163,7 +163,7 @@ type policyLinksMessage struct {
 
 // String colorized access message.
 func (s policyLinksMessage) String() string {
-	return console.Colorize("Policy", string(s.URL))
+	return term.Colorize("Policy", string(s.URL))
 }
 
 // JSON jsonified policy message.
@@ -474,7 +474,7 @@ func mainPolicy(ctx *cli.Command) error {
 	checkPolicySyntax(ctx)
 
 	// Additional command speific theme customization.
-	console.SetColor("Policy", color.New(color.FgGreen, color.Bold))
+	term.SetColor("Policy", color.New(color.FgGreen, color.Bold))
 
 	switch ctx.Args().First() {
 	case "set", "set-json", "get", "get-json":

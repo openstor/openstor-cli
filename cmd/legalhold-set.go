@@ -24,8 +24,8 @@ import (
 	"time"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	minio "github.com/openstor/openstor-sdk/v8"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -163,7 +163,7 @@ func setLegalHold(ctx context.Context, urlStr, versionID string, timeRef time.Ti
 
 	if cErr == nil && !globalJSON {
 		if !objectsFound {
-			console.Print(console.Colorize("LegalHoldMessageFailure",
+			term.Print(term.Colorize("LegalHoldMessageFailure",
 				fmt.Sprintf("No objects/versions found while setting legal hold on `%s`. \n", urlStr)))
 		}
 	}
@@ -197,10 +197,10 @@ func parseLegalHoldArgs(cliCtx *cli.Command) (targetURL, versionID string, timeR
 
 // main for legalhold set command.
 func mainLegalHoldSet(cliCtx *cli.Command) error {
-	console.SetColor("LegalHoldSuccess", color.New(color.FgGreen, color.Bold))
-	console.SetColor("LegalHoldFailure", color.New(color.FgRed, color.Bold))
-	console.SetColor("LegalHoldPartialFailure", color.New(color.FgRed, color.Bold))
-	console.SetColor("LegalHoldMessageFailure", color.New(color.FgYellow))
+	term.SetColor("LegalHoldSuccess", color.New(color.FgGreen, color.Bold))
+	term.SetColor("LegalHoldFailure", color.New(color.FgRed, color.Bold))
+	term.SetColor("LegalHoldPartialFailure", color.New(color.FgRed, color.Bold))
+	term.SetColor("LegalHoldMessageFailure", color.New(color.FgYellow))
 
 	targetURL, versionID, timeRef, recursive, withVersions := parseLegalHoldArgs(cliCtx)
 	if timeRef.IsZero() && withVersions {

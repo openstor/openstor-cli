@@ -22,7 +22,7 @@ import (
 	"time"
 
 	"github.com/fatih/color"
-	"github.com/openstor/openstor/pkg/console"
+	"github.com/openstor/openstor-cli/internal/term"
 	"github.com/urfave/cli/v3"
 )
 
@@ -139,16 +139,16 @@ func mainStat(cliCtx *cli.Command) error {
 	defer cancelStat()
 
 	// Additional command specific theme customization.
-	console.SetColor("Name", color.New(color.Bold, color.FgCyan))
-	console.SetColor("Date", color.New(color.FgWhite))
-	console.SetColor("Size", color.New(color.FgWhite))
-	console.SetColor("ETag", color.New(color.FgWhite))
-	console.SetColor("Metadata", color.New(color.FgWhite))
+	term.SetColor("Name", color.New(color.Bold, color.FgCyan))
+	term.SetColor("Date", color.New(color.FgWhite))
+	term.SetColor("Size", color.New(color.FgWhite))
+	term.SetColor("ETag", color.New(color.FgWhite))
+	term.SetColor("Metadata", color.New(color.FgWhite))
 	// theme specific to stat bucket
-	console.SetColor("Key", color.New(color.FgCyan))
-	console.SetColor("Value", color.New(color.FgYellow))
-	console.SetColor("Unset", color.New(color.FgRed))
-	console.SetColor("Set", color.New(color.FgGreen))
+	term.SetColor("Key", color.New(color.FgCyan))
+	term.SetColor("Value", color.New(color.FgYellow))
+	term.SetColor("Unset", color.New(color.FgRed))
+	term.SetColor("Set", color.New(color.FgGreen))
 
 	// Parse encryption keys per command.
 	encKeyDB, err := getEncKeys(cliCtx)

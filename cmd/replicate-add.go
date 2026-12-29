@@ -23,10 +23,10 @@ import (
 	"strings"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
 	"github.com/openstor/openstor-sdk/v8/pkg/replication"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -134,16 +134,16 @@ func (l replicateAddMessage) JSON() string {
 
 func (l replicateAddMessage) String() string {
 	if l.ID != "" {
-		return console.Colorize("replicateAddMessage", "Replication configuration rule with ID `"+l.ID+"` applied to "+l.URL+".")
+		return term.Colorize("replicateAddMessage", "Replication configuration rule with ID `"+l.ID+"` applied to "+l.URL+".")
 	}
-	return console.Colorize("replicateAddMessage", "Replication configuration rule applied to "+l.URL+" successfully.")
+	return term.Colorize("replicateAddMessage", "Replication configuration rule applied to "+l.URL+" successfully.")
 }
 
 func mainReplicateAdd(cliCtx *cli.Command) error {
 	ctx, cancelReplicateAdd := context.WithCancel(globalContext)
 	defer cancelReplicateAdd()
 
-	console.SetColor("replicateAddMessage", color.New(color.FgGreen))
+	term.SetColor("replicateAddMessage", color.New(color.FgGreen))
 
 	checkReplicateAddSyntax(cliCtx)
 

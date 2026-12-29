@@ -22,9 +22,9 @@ import (
 	"path/filepath"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	"github.com/openstor/openstor-cli/pkg/probe"
 	"github.com/openstor/openstor-sdk/v8/pkg/admin"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -75,15 +75,15 @@ func mainAdminBucketRemoteList(ctx *cli.Command) error {
 	checkAdminBucketRemoteListSyntax(ctx)
 
 	// Additional command specific theme customization.
-	console.SetColor("RemoteListMessage", color.New(color.Bold, color.FgHiGreen))
-	console.SetColor("RemoteListEmpty", color.New(color.FgYellow))
-	console.SetColor("SourceBucket", color.New(color.FgYellow))
-	console.SetColor("TargetBucket", color.New(color.FgYellow))
-	console.SetColor("TargetURL", color.New(color.FgHiWhite))
-	console.SetColor("ARN", color.New(color.FgCyan))
-	console.SetColor("Arrow", color.New(color.FgHiWhite))
-	console.SetColor("SyncLabel", color.New(color.FgHiYellow))
-	console.SetColor("ProxyLabel", color.New(color.FgHiYellow))
+	term.SetColor("RemoteListMessage", color.New(color.Bold, color.FgHiGreen))
+	term.SetColor("RemoteListEmpty", color.New(color.FgYellow))
+	term.SetColor("SourceBucket", color.New(color.FgYellow))
+	term.SetColor("TargetBucket", color.New(color.FgYellow))
+	term.SetColor("TargetURL", color.New(color.FgHiWhite))
+	term.SetColor("ARN", color.New(color.FgCyan))
+	term.SetColor("Arrow", color.New(color.FgHiWhite))
+	term.SetColor("SyncLabel", color.New(color.FgHiYellow))
+	term.SetColor("ProxyLabel", color.New(color.FgHiYellow))
 
 	// Get the alias parameter from cli
 	args := ctx.Args().Slice()
@@ -108,7 +108,7 @@ func printRemotes(ctx *cli.Command, urlStr string, targets []admin.BucketTarget)
 
 	if !globalJSON {
 		if len(targets) == 0 {
-			console.Print(console.Colorize("RemoteListEmpty", fmt.Sprintf("No remote targets found for `%s`. \n", urlStr)))
+			term.Print(term.Colorize("RemoteListEmpty", fmt.Sprintf("No remote targets found for `%s`. \n", urlStr)))
 			return
 		}
 		for _, t := range targets {
@@ -127,7 +127,7 @@ func printRemotes(ctx *cli.Command, urlStr string, targets []admin.BucketTarget)
 			}
 		}
 		if maxURLLen > 0 {
-			console.Println(console.Colorize("RemoteListMessage", fmt.Sprintf("%-*.*s %-*.*s->%-*.*s %-*.*s %s %s %s", maxURLLen+8, maxURLLen+8, "Remote URL", maxSrcLen, maxSrcLen, "Source", maxTgtLen, maxTgtLen, "Target", maxArnLen, maxArnLen, "ARN", "SYNC", "PROXY", "LABEL")))
+			term.Println(term.Colorize("RemoteListMessage", fmt.Sprintf("%-*.*s %-*.*s->%-*.*s %-*.*s %s %s %s", maxURLLen+8, maxURLLen+8, "Remote URL", maxSrcLen, maxSrcLen, "Source", maxTgtLen, maxTgtLen, "Target", maxArnLen, maxArnLen, "ARN", "SYNC", "PROXY", "LABEL")))
 		}
 	}
 	for _, target := range targets {

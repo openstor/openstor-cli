@@ -21,8 +21,8 @@ import (
 	"time"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	minio "github.com/openstor/openstor-sdk/v8"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -118,8 +118,8 @@ func mainRetentionClear(cliCtx *cli.Command) error {
 	ctx, cancelSetRetention := context.WithCancel(globalContext)
 	defer cancelSetRetention()
 
-	console.SetColor("RetentionSuccess", color.New(color.FgGreen, color.Bold))
-	console.SetColor("RetentionFailure", color.New(color.FgYellow))
+	term.SetColor("RetentionSuccess", color.New(color.FgGreen, color.Bold))
+	term.SetColor("RetentionFailure", color.New(color.FgYellow))
 
 	if cliCtx.Args().Len() != 1 {
 		cli.ShowCommandHelpAndExit(context.Background(), cliCtx, "clear", 1)

@@ -20,8 +20,8 @@ import (
 	"context"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -59,10 +59,10 @@ func mainAdminUserList(ctx *cli.Command) error {
 	checkAdminUserListSyntax(ctx)
 
 	// Additional command speific theme customization.
-	console.SetColor("UserMessage", color.New(color.FgGreen))
-	console.SetColor("AccessKey", color.New(color.FgBlue))
-	console.SetColor("PolicyName", color.New(color.FgYellow))
-	console.SetColor("UserStatus", color.New(color.FgCyan))
+	term.SetColor("UserMessage", color.New(color.FgGreen))
+	term.SetColor("AccessKey", color.New(color.FgBlue))
+	term.SetColor("PolicyName", color.New(color.FgYellow))
+	term.SetColor("UserStatus", color.New(color.FgCyan))
 
 	// Get the alias parameter from cli
 	args := ctx.Args().Slice()

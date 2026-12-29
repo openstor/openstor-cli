@@ -22,8 +22,8 @@ import (
 	"os"
 	"time"
 
+	"github.com/openstor/openstor-cli/internal/term"
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -129,6 +129,6 @@ func mainAdminProfileStop(ctx *cli.Command) error {
 
 	fatalIf(probe.NewError(moveFile(tmpFile.Name(), downloadPath)), "Unable to download profile data.")
 
-	console.Infof("Profile data successfully downloaded as %s\n", downloadPath)
+	term.Infof("Profile data successfully downloaded as %s\n", downloadPath)
 	return nil
 }

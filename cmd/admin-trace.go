@@ -28,10 +28,10 @@ import (
 
 	humanize "github.com/dustin/go-humanize"
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
 	"github.com/openstor/openstor-sdk/v8/pkg/admin"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -255,23 +255,23 @@ func mainAdminTrace(ctx *cli.Command) error {
 	verbose := ctx.Bool("verbose")
 	aliasedURL := ctx.Args().Get(0)
 
-	console.SetColor("Stat", color.New(color.FgYellow))
+	term.SetColor("Stat", color.New(color.FgYellow))
 
-	console.SetColor("Request", color.New(color.FgCyan))
-	console.SetColor("Method", color.New(color.Bold, color.FgWhite))
-	console.SetColor("Host", color.New(color.Bold, color.FgGreen))
-	console.SetColor("FuncName", color.New(color.Bold, color.FgGreen))
+	term.SetColor("Request", color.New(color.FgCyan))
+	term.SetColor("Method", color.New(color.Bold, color.FgWhite))
+	term.SetColor("Host", color.New(color.Bold, color.FgGreen))
+	term.SetColor("FuncName", color.New(color.Bold, color.FgGreen))
 
-	console.SetColor("ReqHeaderKey", color.New(color.Bold, color.FgWhite))
-	console.SetColor("RespHeaderKey", color.New(color.Bold, color.FgCyan))
-	console.SetColor("HeaderValue", color.New(color.FgWhite))
-	console.SetColor("RespStatus", color.New(color.Bold, color.FgYellow))
-	console.SetColor("ErrStatus", color.New(color.Bold, color.FgRed))
+	term.SetColor("ReqHeaderKey", color.New(color.Bold, color.FgWhite))
+	term.SetColor("RespHeaderKey", color.New(color.Bold, color.FgCyan))
+	term.SetColor("HeaderValue", color.New(color.FgWhite))
+	term.SetColor("RespStatus", color.New(color.Bold, color.FgYellow))
+	term.SetColor("ErrStatus", color.New(color.Bold, color.FgRed))
 
-	console.SetColor("Response", color.New(color.FgGreen))
-	console.SetColor("Body", color.New(color.FgYellow))
+	term.SetColor("Response", color.New(color.FgGreen))
+	term.SetColor("Body", color.New(color.FgYellow))
 	for _, c := range colors {
-		console.SetColor(fmt.Sprintf("Node%d", c), color.New(c))
+		term.SetColor(fmt.Sprintf("Node%d", c), color.New(c))
 	}
 	// Create a new MinIO Admin Client
 	client, err := newAdminClient(aliasedURL)
@@ -444,27 +444,27 @@ func (s shortTraceMsg) String() string {
 
 	switch s.Type {
 	case admin.TraceStorage:
-		fmt.Fprintf(b, "[%s] %s %s %s %2s", console.Colorize("RespStatus", "STORAGE"), console.Colorize("FuncName", s.FuncName),
+		fmt.Fprintf(b, "[%s] %s %s %s %2s", term.Colorize("RespStatus", "STORAGE"), term.Colorize("FuncName", s.FuncName),
 			hostStr,
 			s.Path,
-			console.Colorize("HeaderValue", s.StorageStats.Duration))
+			term.Colorize("HeaderValue", s.StorageStats.Duration))
 		return b.String()
 	case admin.TraceOS:
-		fmt.Fprintf(b, "[%s] %s %s %s %2s", console.Colorize("RespStatus", "OS"), console.Colorize("FuncName", s.FuncName),
+		fmt.Fprintf(b, "[%s] %s %s %s %2s", term.Colorize("RespStatus", "OS"), term.Colorize("FuncName", s.FuncName),
 			hostStr,
 			s.Path,
-			console.Colorize("HeaderValue", s.OSStats.Duration))
+			term.Colorize("HeaderValue", s.OSStats.Duration))
 		return b.String()
 	}
 
 	statusStr := fmt.Sprintf("%d %s", s.StatusCode, s.StatusMsg)
 	if s.StatusCode >= http.StatusBadRequest {
-		statusStr = console.Colorize("ErrStatus", statusStr)
+		statusStr = term.Colorize("ErrStatus", statusStr)
 	} else {
-		statusStr = console.Colorize("RespStatus", statusStr)
+		statusStr = term.Colorize("RespStatus", statusStr)
 	}
 
-	fmt.Fprintf(b, "[%s] %s ", statusStr, console.Colorize("FuncName", s.FuncName))
+	fmt.Fprintf(b, "[%s] %s ", statusStr, term.Colorize("FuncName", s.FuncName))
 	fmt.Fprintf(b, "%s%s", hostStr, s.Path)
 
 	if s.Query != "" {
@@ -474,13 +474,13 @@ func (s shortTraceMsg) String() string {
 
 	spaces := 15 - len(s.Client)
 	fmt.Fprintf(b, "%*s", spaces, " ")
-	fmt.Fprint(b, console.Colorize("HeaderValue", fmt.Sprintf("  %2s", s.CallStats.Duration.Round(time.Microsecond))))
+	fmt.Fprint(b, term.Colorize("HeaderValue", fmt.Sprintf("  %2s", s.CallStats.Duration.Round(time.Microsecond))))
 	spaces = 12 - len(fmt.Sprintf("%2s", s.CallStats.Duration.Round(time.Microsecond)))
 	fmt.Fprintf(b, "%*s", spaces, " ")
-	fmt.Fprint(b, console.Colorize("Stat", " ↑ "))
-	fmt.Fprint(b, console.Colorize("HeaderValue", humanize.IBytes(uint64(s.CallStats.Rx))))
-	fmt.Fprint(b, console.Colorize("Stat", " ↓ "))
-	fmt.Fprint(b, console.Colorize("HeaderValue", humanize.IBytes(uint64(s.CallStats.Tx))))
+	fmt.Fprint(b, term.Colorize("Stat", " ↑ "))
+	fmt.Fprint(b, term.Colorize("HeaderValue", humanize.IBytes(uint64(s.CallStats.Rx))))
+	fmt.Fprint(b, term.Colorize("Stat", " ↓ "))
+	fmt.Fprint(b, term.Colorize("HeaderValue", humanize.IBytes(uint64(s.CallStats.Tx))))
 
 	return b.String()
 }
@@ -491,7 +491,7 @@ func colorizedNodeName(nodeName string) string {
 	nodeHash.Write([]byte(nodeName))
 	nHashSum := nodeHash.Sum32()
 	idx := uint32(nHashSum) % uint32(len(colors))
-	return console.Colorize(fmt.Sprintf("Node%d", colors[idx]), nodeName)
+	return term.Colorize(fmt.Sprintf("Node%d", colors[idx]), nodeName)
 }
 
 func (t traceMessage) JSON() string {
@@ -562,50 +562,50 @@ func (t traceMessage) String() string {
 
 	switch trc.TraceType {
 	case admin.TraceStorage:
-		fmt.Fprintf(b, "%s %s [%s] %s %s", nodeNameStr, console.Colorize("Request", fmt.Sprintf("[STORAGE %s]", trc.FuncName)), trc.Time.Format(timeFormat), trc.StorageStats.Path, trc.StorageStats.Duration)
+		fmt.Fprintf(b, "%s %s [%s] %s %s", nodeNameStr, term.Colorize("Request", fmt.Sprintf("[STORAGE %s]", trc.FuncName)), trc.Time.Format(timeFormat), trc.StorageStats.Path, trc.StorageStats.Duration)
 		return b.String()
 	case admin.TraceOS:
-		fmt.Fprintf(b, "%s %s [%s] %s %s", nodeNameStr, console.Colorize("Request", fmt.Sprintf("[OS %s]", trc.FuncName)), trc.Time.Format(timeFormat), trc.OSStats.Path, trc.OSStats.Duration)
+		fmt.Fprintf(b, "%s %s [%s] %s %s", nodeNameStr, term.Colorize("Request", fmt.Sprintf("[OS %s]", trc.FuncName)), trc.Time.Format(timeFormat), trc.OSStats.Path, trc.OSStats.Duration)
 		return b.String()
 	}
 
 	ri := trc.ReqInfo
 	rs := trc.RespInfo
-	fmt.Fprintf(b, "%s%s", nodeNameStr, console.Colorize("Request", fmt.Sprintf("[REQUEST %s] ", trc.FuncName)))
-	fmt.Fprintf(b, "[%s] %s\n", ri.Time.Format(timeFormat), console.Colorize("Host", fmt.Sprintf("[Client IP: %s]", ri.Client)))
-	fmt.Fprintf(b, "%s%s", nodeNameStr, console.Colorize("Method", fmt.Sprintf("%s %s", ri.Method, ri.Path)))
+	fmt.Fprintf(b, "%s%s", nodeNameStr, term.Colorize("Request", fmt.Sprintf("[REQUEST %s] ", trc.FuncName)))
+	fmt.Fprintf(b, "[%s] %s\n", ri.Time.Format(timeFormat), term.Colorize("Host", fmt.Sprintf("[Client IP: %s]", ri.Client)))
+	fmt.Fprintf(b, "%s%s", nodeNameStr, term.Colorize("Method", fmt.Sprintf("%s %s", ri.Method, ri.Path)))
 	if ri.RawQuery != "" {
 		fmt.Fprintf(b, "?%s", ri.RawQuery)
 	}
 	fmt.Fprint(b, "\n")
-	fmt.Fprintf(b, "%s%s", nodeNameStr, console.Colorize("Method", fmt.Sprintf("Proto: %s\n", ri.Proto)))
+	fmt.Fprintf(b, "%s%s", nodeNameStr, term.Colorize("Method", fmt.Sprintf("Proto: %s\n", ri.Proto)))
 	host, ok := ri.Headers["Host"]
 	if ok {
 		delete(ri.Headers, "Host")
 	}
 	hostStr := strings.Join(host, "")
-	fmt.Fprintf(b, "%s%s", nodeNameStr, console.Colorize("Host", fmt.Sprintf("Host: %s\n", hostStr)))
+	fmt.Fprintf(b, "%s%s", nodeNameStr, term.Colorize("Host", fmt.Sprintf("Host: %s\n", hostStr)))
 	for k, v := range ri.Headers {
-		fmt.Fprintf(b, "%s%s", nodeNameStr, console.Colorize("ReqHeaderKey",
-			fmt.Sprintf("%s: ", k))+console.Colorize("HeaderValue", fmt.Sprintf("%s\n", strings.Join(v, ""))))
+		fmt.Fprintf(b, "%s%s", nodeNameStr, term.Colorize("ReqHeaderKey",
+			fmt.Sprintf("%s: ", k))+term.Colorize("HeaderValue", fmt.Sprintf("%s\n", strings.Join(v, ""))))
 	}
 
-	fmt.Fprintf(b, "%s%s", nodeNameStr, console.Colorize("Body", fmt.Sprintf("%s\n", string(ri.Body))))
-	fmt.Fprintf(b, "%s%s", nodeNameStr, console.Colorize("Response", "[RESPONSE] "))
+	fmt.Fprintf(b, "%s%s", nodeNameStr, term.Colorize("Body", fmt.Sprintf("%s\n", string(ri.Body))))
+	fmt.Fprintf(b, "%s%s", nodeNameStr, term.Colorize("Response", "[RESPONSE] "))
 	fmt.Fprintf(b, "[%s] ", rs.Time.Format(timeFormat))
-	fmt.Fprint(b, console.Colorize("Stat", fmt.Sprintf("[ Duration %2s  ↑ %s  ↓ %s ]\n", trc.CallStats.Latency.Round(time.Microsecond), humanize.IBytes(uint64(trc.CallStats.InputBytes)), humanize.IBytes(uint64(trc.CallStats.OutputBytes)))))
+	fmt.Fprint(b, term.Colorize("Stat", fmt.Sprintf("[ Duration %2s  ↑ %s  ↓ %s ]\n", trc.CallStats.Latency.Round(time.Microsecond), humanize.IBytes(uint64(trc.CallStats.InputBytes)), humanize.IBytes(uint64(trc.CallStats.OutputBytes)))))
 
-	statusStr := console.Colorize("RespStatus", fmt.Sprintf("%d %s", rs.StatusCode, http.StatusText(rs.StatusCode)))
+	statusStr := term.Colorize("RespStatus", fmt.Sprintf("%d %s", rs.StatusCode, http.StatusText(rs.StatusCode)))
 	if rs.StatusCode != http.StatusOK {
-		statusStr = console.Colorize("ErrStatus", fmt.Sprintf("%d %s", rs.StatusCode, http.StatusText(rs.StatusCode)))
+		statusStr = term.Colorize("ErrStatus", fmt.Sprintf("%d %s", rs.StatusCode, http.StatusText(rs.StatusCode)))
 	}
 	fmt.Fprintf(b, "%s%s\n", nodeNameStr, statusStr)
 
 	for k, v := range rs.Headers {
-		fmt.Fprintf(b, "%s%s", nodeNameStr, console.Colorize("RespHeaderKey",
-			fmt.Sprintf("%s: ", k))+console.Colorize("HeaderValue", fmt.Sprintf("%s\n", strings.Join(v, ""))))
+		fmt.Fprintf(b, "%s%s", nodeNameStr, term.Colorize("RespHeaderKey",
+			fmt.Sprintf("%s: ", k))+term.Colorize("HeaderValue", fmt.Sprintf("%s\n", strings.Join(v, ""))))
 	}
-	fmt.Fprintf(b, "%s%s\n", nodeNameStr, console.Colorize("Body", string(rs.Body)))
+	fmt.Fprintf(b, "%s%s\n", nodeNameStr, term.Colorize("Body", string(rs.Body)))
 	fmt.Fprint(b, nodeNameStr)
 	return b.String()
 }

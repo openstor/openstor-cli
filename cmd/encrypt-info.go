@@ -21,9 +21,9 @@ import (
 	"fmt"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -80,14 +80,14 @@ func (v encryptInfoMessage) String() string {
 	default:
 		msg = "Auto encryption 'sse-s3' is enabled"
 	}
-	return console.Colorize("encryptInfoMessage", msg)
+	return term.Colorize("encryptInfoMessage", msg)
 }
 
 func mainEncryptInfo(cliCtx *cli.Command) error {
 	ctx, cancelEncryptInfo := context.WithCancel(globalContext)
 	defer cancelEncryptInfo()
 
-	console.SetColor("encryptInfoMessage", color.New(color.FgGreen))
+	term.SetColor("encryptInfoMessage", color.New(color.FgGreen))
 
 	checkEncryptInfoSyntax(cliCtx)
 

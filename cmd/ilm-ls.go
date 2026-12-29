@@ -24,10 +24,10 @@ import (
 	"strings"
 
 	"github.com/openstor/openstor-cli/cmd/ilm"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
 	"github.com/openstor/openstor-sdk/v8/pkg/lifecycle"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -175,10 +175,10 @@ func getILMHeader(tbl *PrettyTable, alignedHdrLabels ...string) string {
 		return ""
 	}
 	row := tbl.buildRow(alignedHdrLabels...)
-	header := console.Colorize(ilmThemeHeader, row+"\n")
+	header := term.Colorize(ilmThemeHeader, row+"\n")
 	lineRow := buildILMTableLineRow(alignedHdrLabels...)
 	row = tbl.buildRow(lineRow...)
-	row = console.Colorize(ilmThemeHeader, row+"\n")
+	row = term.Colorize(ilmThemeHeader, row+"\n")
 	header += row
 	return header
 }
@@ -204,11 +204,11 @@ func getILMRowsNoTags(tbl *PrettyTable, cellDataNoTags *[][]string) string {
 		var row string // Table row
 		// Build & print row
 		row = tbl.buildRow(rowArr...)
-		row = console.Colorize(ilmThemeRow, row)
+		row = term.Colorize(ilmThemeRow, row)
 		rows += row + "\n"
 		lineRow := buildILMTableLineRow(rowArr...)
 		row = tbl.buildRow(lineRow...)
-		row = console.Colorize(ilmThemeRow, row)
+		row = term.Colorize(ilmThemeRow, row)
 		rows += row + "\n"
 	}
 	return rows
@@ -226,7 +226,7 @@ func getILMRowsWithTags(tbl *PrettyTable, cellDataWithTags *[][]string, newRows 
 		var row string // Table row
 		// Build & print row
 		row = tbl.buildRow(rowArr...)
-		row = console.Colorize(ilmThemeRow, row)
+		row = term.Colorize(ilmThemeRow, row)
 		rows += row + "\n"
 		// Add the extra blank rows & tag value in the right column
 		if len(newRows) > 0 {
@@ -234,7 +234,7 @@ func getILMRowsWithTags(tbl *PrettyTable, cellDataWithTags *[][]string, newRows 
 				newRow, ok := newRows[strings.TrimSpace(rowArr[0])+strconv.Itoa(index)]
 				if ok {
 					row = tbl.buildRow(newRow...)
-					row = console.Colorize(ilmThemeRow, row)
+					row = term.Colorize(ilmThemeRow, row)
 					rows += row + "\n"
 				}
 			}
@@ -242,7 +242,7 @@ func getILMRowsWithTags(tbl *PrettyTable, cellDataWithTags *[][]string, newRows 
 		// Build & print the line row
 		lineRow := buildILMTableLineRow(rowArr...)
 		row = tbl.buildRow(lineRow...)
-		row = console.Colorize(ilmThemeRow, row)
+		row = term.Colorize(ilmThemeRow, row)
 		rows += row + "\n"
 	}
 	return rows

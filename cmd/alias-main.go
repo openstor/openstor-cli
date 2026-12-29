@@ -19,9 +19,9 @@ package cmd
 import (
 	"net/url"
 
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -98,9 +98,9 @@ func (h aliasMessage) String() string {
 		)
 		return t.buildRecord(h.Alias, h.URL, h.AdminURL, h.AdminCAFile, h.AccessKey, h.SecretKey, h.API, h.Path)
 	case "remove":
-		return console.Colorize("AliasMessage", "Removed `"+h.Alias+"` successfully.")
+		return term.Colorize("AliasMessage", "Removed `"+h.Alias+"` successfully.")
 	case "set":
-		return console.Colorize("AliasMessage", "Added `"+h.Alias+"` successfully.")
+		return term.Colorize("AliasMessage", "Added `"+h.Alias+"` successfully.")
 	default:
 		return ""
 	}

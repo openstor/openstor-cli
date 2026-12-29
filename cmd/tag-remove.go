@@ -21,9 +21,9 @@ import (
 	"time"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -76,7 +76,7 @@ EXAMPLES:
 `,
 }
 
-// tagSetTagMessage structure will show message depending on the type of console.
+// tagSetTagMessage structure will show message depending on the type of term.
 type tagRemoveMessage struct {
 	Status    string `json:"status"`
 	Name      string `json:"name"`
@@ -91,7 +91,7 @@ func (t tagRemoveMessage) String() string {
 		msg += " (" + t.VersionID + ")"
 	}
 	msg += "."
-	return console.Colorize("Remove", msg)
+	return term.Colorize("Remove", msg)
 }
 
 // JSON tagRemoveMessage.
@@ -143,7 +143,7 @@ func mainRemoveTag(cliCtx *cli.Command) error {
 	ctx, cancelList := context.WithCancel(globalContext)
 	defer cancelList()
 
-	console.SetColor("Remove", color.New(color.FgGreen))
+	term.SetColor("Remove", color.New(color.FgGreen))
 
 	targetURL, versionID, timeRef, withVersions := parseRemoveTagSyntax(cliCtx)
 	if timeRef.IsZero() && withVersions {

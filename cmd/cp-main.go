@@ -29,9 +29,9 @@ import (
 
 	"github.com/fatih/color"
 	jsoniter "github.com/json-iterator/go"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -222,7 +222,7 @@ type copyMessage struct {
 
 // String colorized copy message
 func (c copyMessage) String() string {
-	return console.Colorize("Copy", fmt.Sprintf("`%s` -> `%s`", c.Source, c.Target))
+	return term.Colorize("Copy", fmt.Sprintf("`%s` -> `%s`", c.Source, c.Target))
 }
 
 // JSON jsonified copy message
@@ -330,7 +330,7 @@ func doPrepareCopyURLs(ctx context.Context, session *sessionV8, cancelCopy conte
 			if cpURLs.Error != nil {
 				// Print in new line and adjust to top so that we don't print over the ongoing scan bar
 				if !globalQuiet && !globalJSON {
-					console.Eraseline()
+					term.Eraseline()
 				}
 				if strings.Contains(cpURLs.Error.ToGoError().Error(), " is a folder.") {
 					errorIf(cpURLs.Error.Trace(), "Folder cannot be copied. Please use `...` suffix.")
@@ -358,7 +358,7 @@ func doPrepareCopyURLs(ctx context.Context, session *sessionV8, cancelCopy conte
 			cancelCopy()
 			// Print in new line and adjust to top so that we don't print over the ongoing scan bar
 			if !globalQuiet && !globalJSON {
-				console.Eraseline()
+				term.Eraseline()
 			}
 			session.Delete() // If we are interrupted during the URL scanning, we drop the session.
 			return
@@ -452,7 +452,7 @@ func doCopySession(ctx context.Context, cancelCopy context.CancelFunc, cli *cli.
 					// Print in new line and adjust to top so that we
 					// don't print over the ongoing scan bar
 					if !globalQuiet && !globalJSON {
-						console.Eraseline()
+						term.Eraseline()
 					}
 					if strings.Contains(cpURLs.Error.ToGoError().Error(),
 						" is a folder.") {
@@ -581,7 +581,7 @@ loop:
 			}
 			// Receive interrupt notification.
 			if !globalQuiet && !globalJSON {
-				console.Eraseline()
+				term.Eraseline()
 			}
 			if session != nil {
 				session.Close()
@@ -606,7 +606,7 @@ loop:
 				// Print in new line and adjust to top so that we
 				// don't print over the ongoing progress bar.
 				if !globalQuiet && !globalJSON {
-					console.Eraseline()
+					term.Eraseline()
 				}
 				errorIf(cpURLs.Error.Trace(cpURLs.SourceContent.URL.String()),
 					"Failed to copy `%s`.", cpURLs.SourceContent.URL.String())
@@ -640,7 +640,7 @@ loop:
 
 	if progressReader, ok := pg.(*progressBar); ok {
 		if (errSeen && totalObjects == 1) || (cpAllFilesErr && totalObjects > 1) {
-			console.Eraseline()
+			term.Eraseline()
 		} else if progressReader.Get() > 0 {
 			progressReader.Finish()
 		}
@@ -780,7 +780,7 @@ func mainCopy(cliCtx *cli.Command) error {
 	checkCopySyntax(ctx, cliCtx, encKeyDB, false)
 
 	// Additional command specific theme customization.
-	console.SetColor("Copy", color.New(color.FgGreen, color.Bold))
+	term.SetColor("Copy", color.New(color.FgGreen, color.Bold))
 
 	recursive := cliCtx.Bool("recursive")
 	rewind := cliCtx.String("rewind")

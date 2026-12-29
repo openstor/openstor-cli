@@ -24,9 +24,9 @@ import (
 	"time"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -83,7 +83,7 @@ type removeBucketMessage struct {
 
 // String colorized delete bucket message.
 func (s removeBucketMessage) String() string {
-	return console.Colorize("RemoveBucket", fmt.Sprintf("Removed `%s` successfully.", s.Bucket))
+	return term.Colorize("RemoveBucket", fmt.Sprintf("Removed `%s` successfully.", s.Bucket))
 }
 
 // JSON jsonified remove bucket message.
@@ -198,7 +198,7 @@ func mainRemoveBucket(cliCtx *cli.Command) error {
 	isForce := cliCtx.Bool("force")
 
 	// Additional command specific theme customization.
-	console.SetColor("RemoveBucket", color.New(color.FgGreen, color.Bold))
+	term.SetColor("RemoveBucket", color.New(color.FgGreen, color.Bold))
 
 	var cErr error
 	for _, targetURL := range cliCtx.Args().Slice() {

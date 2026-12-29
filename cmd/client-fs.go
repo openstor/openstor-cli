@@ -34,6 +34,7 @@ import (
 	"github.com/openstor/openstor-cli/internal/notify"
 	"github.com/pkg/xattr"
 
+	"github.com/openstor/openstor-cli/internal/term"
 	"github.com/openstor/openstor-cli/pkg/disk"
 	"github.com/openstor/openstor-cli/pkg/hookreader"
 	"github.com/openstor/openstor-cli/pkg/ioutils"
@@ -42,7 +43,6 @@ import (
 	"github.com/openstor/openstor-sdk/v8/pkg/lifecycle"
 	"github.com/openstor/openstor-sdk/v8/pkg/notification"
 	"github.com/openstor/openstor-sdk/v8/pkg/replication"
-	"github.com/openstor/openstor/pkg/console"
 )
 
 // filesystem client
@@ -378,7 +378,7 @@ func (f *fsClient) put(ctx context.Context, reader io.Reader, size int64, progre
 		}
 		err := preserveAttributes(tmpFile, attr)
 		if err != nil {
-			console.Println(console.Colorize("Error", fmt.Sprintf("unable to preserve attributes, continuing to copy the content %s\n", err.ToGoError())))
+			term.Println(term.Colorize("Error", fmt.Sprintf("unable to preserve attributes, continuing to copy the content %s\n", err.ToGoError())))
 		}
 	}
 

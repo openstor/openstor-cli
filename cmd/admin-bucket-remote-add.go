@@ -26,11 +26,11 @@ import (
 
 	humanize "github.com/dustin/go-humanize"
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
 	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 	"github.com/openstor/openstor-sdk/v8/pkg/auth"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -145,33 +145,33 @@ type RemoteMessage struct {
 func (r RemoteMessage) String() string {
 	switch r.op {
 	case "ls":
-		message := console.Colorize("TargetURL", fmt.Sprintf("%s ", r.TargetURL))
-		message += console.Colorize("SourceBucket", r.SourceBucket)
-		message += console.Colorize("Arrow", "->")
-		message += console.Colorize("TargetBucket", r.TargetBucket)
+		message := term.Colorize("TargetURL", fmt.Sprintf("%s ", r.TargetURL))
+		message += term.Colorize("SourceBucket", r.SourceBucket)
+		message += term.Colorize("Arrow", "->")
+		message += term.Colorize("TargetBucket", r.TargetBucket)
 		message += " "
-		message += console.Colorize("ARN", r.RemoteARN)
+		message += term.Colorize("ARN", r.RemoteARN)
 		syncStr := "    "
 		if r.ReplicationSync && r.ServiceType == string(admin.ReplicationService) {
 			syncStr = "sync"
 		}
-		message += " " + console.Colorize("SyncLabel", syncStr)
+		message += " " + term.Colorize("SyncLabel", syncStr)
 		proxyStr := "     "
 		if r.Proxy && r.ServiceType == string(admin.ReplicationService) {
 			proxyStr = "proxy"
 		}
 		message += " "
-		message += console.Colorize("ProxyLabel", proxyStr)
+		message += term.Colorize("ProxyLabel", proxyStr)
 		if r.Label != "" {
 			message += " " + r.Label
 		}
 		return message
 	case "rm":
-		return console.Colorize("RemoteMessage", "Removed remote target for `"+r.SourceBucket+"` bucket successfully.")
+		return term.Colorize("RemoteMessage", "Removed remote target for `"+r.SourceBucket+"` bucket successfully.")
 	case "add":
-		return console.Colorize("RemoteMessage", "Remote ARN = `"+r.RemoteARN+"`.")
+		return term.Colorize("RemoteMessage", "Remote ARN = `"+r.RemoteARN+"`.")
 	case "edit":
-		return console.Colorize("RemoteMessage", "Credentials updated successfully for target with ARN:`"+r.RemoteARN+"`.")
+		return term.Colorize("RemoteMessage", "Credentials updated successfully for target with ARN:`"+r.RemoteARN+"`.")
 	}
 	return ""
 }
@@ -231,7 +231,7 @@ func fetchRemoteTarget(cli *cli.Command) (sourceBucket string, bktTarget *admin.
 	if err != nil {
 		fatalIf(errInvalidArgument().Trace(bandwidthStr), "Invalid bandwidth number")
 	}
-	console.SetColor(cred, color.New(color.FgYellow, color.Italic))
+	term.SetColor(cred, color.New(color.FgYellow, color.Italic))
 	creds := &auth.Credentials{AccessKey: accessKey, SecretKey: secretKey}
 	bktTarget = &admin.BucketTarget{
 		TargetBucket:        TargetBucket,
@@ -274,7 +274,7 @@ func getBandwidthInBytes(bandwidthStr string) (bandwidth uint64, err error) {
 // mainAdminBucketRemoteAdd is the handle for "mc admin bucket remote set" command.
 func mainAdminBucketRemoteAdd(ctx *cli.Command) error {
 	checkAdminBucketRemoteAddSyntax(ctx)
-	console.SetColor("RemoteMessage", color.New(color.FgGreen))
+	term.SetColor("RemoteMessage", color.New(color.FgGreen))
 
 	// Get the alias parameter from cli
 	args := ctx.Args().Slice()

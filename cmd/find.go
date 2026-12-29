@@ -30,11 +30,11 @@ import (
 	"time"
 
 	"github.com/dustin/go-humanize"
+	"github.com/openstor/openstor-cli/internal/term"
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/console"
 
 	// golang does not support flat keys for path matching, find does
-	"github.com/openstor/openstor/pkg/wildcard"
+	"github.com/openstor/openstor-cli/internal/wildcard"
 )
 
 // findMessage holds JSON and string values for printing find command output.
@@ -44,7 +44,7 @@ type findMessage struct {
 
 // String calls tells the console what to print and how to print it.
 func (f findMessage) String() string {
-	return console.Colorize("Find", f.contentMessage.Key)
+	return term.Colorize("Find", f.contentMessage.Key)
 }
 
 // JSON formats output to be JSON output.
@@ -127,11 +127,11 @@ func execFind(command string) {
 	cmd.Stdout = &out
 	cmd.Stderr = &stderr
 	if err := cmd.Run(); err != nil {
-		console.Print(console.Colorize("FindExecErr", stderr.String()))
+		term.Print(term.Colorize("FindExecErr", stderr.String()))
 		// Return exit status of the command run
 		os.Exit(getExitStatus(err))
 	}
-	console.PrintC(out.String())
+	term.PrintC(out.String())
 }
 
 // watchFind - enables listening on the input path, listens for all file/object
@@ -157,7 +157,7 @@ func watchFind(ctxCtx context.Context, ctx *findContext) error {
 	for eventsCh != nil || errorsCh != nil {
 		select {
 		case <-ctxCtx.Done():
-			console.Println()
+			term.Println()
 			if !errors.Is(ctxCtx.Err(), context.Canceled) {
 				errorIf(probe.NewError(ctxCtx.Err()), "Unable to watch for events.")
 				return ctxCtx.Err()

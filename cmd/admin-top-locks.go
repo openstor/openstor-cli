@@ -22,10 +22,10 @@ import (
 	"time"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
 	"github.com/openstor/openstor-sdk/v8/pkg/admin"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -94,7 +94,7 @@ func (u lockMessage) String() string {
 	)
 
 	lockState, timeDiff := getTimeDiff(u.Lock.Timestamp)
-	return console.Colorize(lockState, newPrettyTable("  ",
+	return term.Colorize(lockState, newPrettyTable("  ",
 		Field{"Time", timeFieldMaxLen},
 		Field{"Type", typeFieldMaxLen},
 		Field{"Resource", resourceFieldMaxLen},
@@ -135,9 +135,9 @@ func mainAdminTopLocks(ctx *cli.Command) error {
 	})
 	fatalIf(probe.NewError(e), "Unable to get server locks list.")
 
-	console.SetColor("StaleLock", color.New(color.FgRed, color.Bold))
-	console.SetColor("Lock", color.New(color.FgBlue, color.Bold))
-	console.SetColor("Headers", color.New(color.FgGreen, color.Bold))
+	term.SetColor("StaleLock", color.New(color.FgRed, color.Bold))
+	term.SetColor("Lock", color.New(color.FgBlue, color.Bold))
+	term.SetColor("Headers", color.New(color.FgGreen, color.Bold))
 
 	// Print
 	printLocks(entries)
@@ -148,7 +148,7 @@ func printHeaders() {
 	timeFieldMaxLen := 20
 	resourceFieldMaxLen := -1
 	typeFieldMaxLen := 6
-	console.Println(console.Colorize("Headers", newPrettyTable("  ",
+	term.Println(term.Colorize("Headers", newPrettyTable("  ",
 		Field{"Time", timeFieldMaxLen},
 		Field{"Type", typeFieldMaxLen},
 		Field{"Resource", resourceFieldMaxLen},

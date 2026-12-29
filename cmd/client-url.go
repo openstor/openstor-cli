@@ -26,7 +26,7 @@ import (
 	"time"
 
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/mimedb"
+	"mime"
 )
 
 // ClientURL url client url structure
@@ -256,6 +256,13 @@ func isURLPrefixExists(urlPrefix string, incomplete bool) bool {
 // on failure just return 'application/octet-stream'.
 func guessURLContentType(urlStr string) string {
 	url := newClientURL(urlStr)
-	contentType := mimedb.TypeByExtension(filepath.Ext(url.Path))
+	contentType := contentTypeByExtension(filepath.Ext(url.Path))
 	return contentType
+}
+
+func contentTypeByExtension(ext string) string {
+	if t := mime.TypeByExtension(ext); t != "" {
+		return t
+	}
+	return "application/octet-stream"
 }

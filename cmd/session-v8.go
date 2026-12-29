@@ -27,10 +27,10 @@ import (
 	"sync"
 	"time"
 
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
 	"github.com/openstor/openstor-cli/pkg/quick"
-	"github.com/openstor/openstor/pkg/console"
 )
 
 // sessionV8Header for resumable sessions.
@@ -83,9 +83,9 @@ func (file *sessionDataFP) Write(p []byte) (int, error) {
 
 // String colorized session message.
 func (s sessionV8) String() string {
-	message := console.Colorize("SessionID", fmt.Sprintf("%s -> ", s.SessionID))
-	message = message + console.Colorize("SessionTime", fmt.Sprintf("[%s]", s.Header.When.Local().Format(printDate)))
-	message = message + console.Colorize("Command", fmt.Sprintf(" %s %s", s.Header.CommandType, strings.Join(s.Header.CommandArgs, " ")))
+	message := term.Colorize("SessionID", fmt.Sprintf("%s -> ", s.SessionID))
+	message = message + term.Colorize("SessionTime", fmt.Sprintf("[%s]", s.Header.When.Local().Format(printDate)))
+	message = message + term.Colorize("Command", fmt.Sprintf(" %s %s", s.Header.CommandType, strings.Join(s.Header.CommandArgs, " ")))
 	return message
 }
 
@@ -361,13 +361,13 @@ func (s *sessionV8) Delete() *probe.Error {
 // Close a session and exit.
 func (s sessionV8) CloseAndDie() {
 	s.Close()
-	console.Fatalln("Session safely terminated. Run the same command to resume copy again.")
+	term.Fatalln("Session safely terminated. Run the same command to resume copy again.")
 }
 
 func (s sessionV8) copyCloseAndDie(sessionFlag bool) {
 	if sessionFlag {
 		s.Close()
-		console.Fatalln("Command terminated safely. Run this command to resume copy again.")
+		term.Fatalln("Command terminated safely. Run this command to resume copy again.")
 	} else {
 		s.mutex.Lock()
 		defer s.mutex.Unlock()

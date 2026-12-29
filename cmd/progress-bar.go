@@ -24,7 +24,7 @@ import (
 	pb "github.com/cheggaaa/pb/v3"
 	"github.com/fatih/color"
 
-	"github.com/openstor/openstor/pkg/console"
+	"github.com/openstor/openstor-cli/internal/term"
 )
 
 // progress extender.
@@ -36,7 +36,7 @@ type progressBar struct {
 // newProgressBar - instantiate a progress bar.
 func newProgressBar(total int64) *progressBar {
 	// Progress bar specific theme customization.
-	console.SetColor("Bar", color.New(color.FgGreen, color.Bold))
+	term.SetColor("Bar", color.New(color.FgGreen, color.Bold))
 
 	bar := pb.New64(total)
 	bar.Set(pb.Bytes, true)

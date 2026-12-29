@@ -21,7 +21,7 @@ import (
 	"context"
 	"crypto/x509"
 
-	"github.com/openstor/openstor/pkg/console"
+	"github.com/openstor/openstor-cli/internal/term"
 	"github.com/urfave/cli/v3"
 )
 
@@ -83,7 +83,7 @@ func setGlobals(quiet, debug, json, noColor, insecure bool) {
 
 	// Disable colorified messages if requested.
 	if globalNoColor || globalQuiet {
-		console.SetColorOff()
+		term.SetColorOff()
 	}
 }
 

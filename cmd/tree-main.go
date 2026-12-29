@@ -25,8 +25,8 @@ import (
 	"time"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -37,7 +37,7 @@ const (
 	treeLevel     = "  "
 )
 
-// Structured message depending on the type of console.
+// Structured message depending on the type of term.
 type treeMessage struct {
 	Entry        string
 	IsDir        bool
@@ -50,7 +50,7 @@ func (t treeMessage) String() string {
 	if t.IsDir {
 		entryType = "Dir"
 	}
-	return fmt.Sprintf("%s%s", t.BranchString, console.Colorize(entryType, t.Entry))
+	return fmt.Sprintf("%s%s", t.BranchString, term.Colorize(entryType, t.Entry))
 }
 
 // JSON'ified message for scripting.
@@ -260,8 +260,8 @@ func mainTree(cliCtx *cli.Command) error {
 	ctx, cancelList := context.WithCancel(globalContext)
 	defer cancelList()
 
-	console.SetColor("File", color.New(color.Bold))
-	console.SetColor("Dir", color.New(color.FgCyan, color.Bold))
+	term.SetColor("File", color.New(color.Bold))
+	term.SetColor("Dir", color.New(color.FgCyan, color.Bold))
 
 	// parse 'tree' cliCtx arguments.
 	args, depth, includeFiles, timeRef := parseTreeSyntax(ctx, cliCtx)

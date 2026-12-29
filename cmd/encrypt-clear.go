@@ -21,9 +21,9 @@ import (
 	"fmt"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -70,14 +70,14 @@ func (v encryptClearMessage) JSON() string {
 }
 
 func (v encryptClearMessage) String() string {
-	return console.Colorize("encryptClearMessage", fmt.Sprintf("Auto encryption configuration has been cleared successfully for %s", v.URL))
+	return term.Colorize("encryptClearMessage", fmt.Sprintf("Auto encryption configuration has been cleared successfully for %s", v.URL))
 }
 
 func mainEncryptClear(cliCtx *cli.Command) error {
 	ctx, cancelencryptClear := context.WithCancel(globalContext)
 	defer cancelencryptClear()
 
-	console.SetColor("encryptClearMessage", color.New(color.FgGreen))
+	term.SetColor("encryptClearMessage", color.New(color.FgGreen))
 
 	checkEncryptClearSyntax(cliCtx)
 

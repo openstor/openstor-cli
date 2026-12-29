@@ -20,8 +20,8 @@ import (
 	"context"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -58,7 +58,7 @@ func checkAdminUserInfoSyntax(ctx *cli.Command) {
 func mainAdminUserInfo(ctx *cli.Command) error {
 	checkAdminUserInfoSyntax(ctx)
 
-	console.SetColor("UserMessage", color.New(color.FgGreen))
+	term.SetColor("UserMessage", color.New(color.FgGreen))
 
 	// Get the alias parameter from cli
 	args := ctx.Args().Slice()

@@ -25,9 +25,9 @@ import (
 
 	humanize "github.com/dustin/go-humanize"
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -88,7 +88,7 @@ EXAMPLES:
 `,
 }
 
-// Structured message depending on the type of console.
+// Structured message depending on the type of term.
 type duMessage struct {
 	Prefix string `json:"prefix"`
 	Size   int64  `json:"size"`
@@ -99,8 +99,8 @@ type duMessage struct {
 func (r duMessage) String() string {
 	humanSize := strings.Join(strings.Fields(humanize.IBytes(uint64(r.Size))), "")
 
-	return fmt.Sprintf("%s\t%s", console.Colorize("Size", humanSize),
-		console.Colorize("Prefix", r.Prefix))
+	return fmt.Sprintf("%s\t%s", term.Colorize("Size", humanSize),
+		term.Colorize("Prefix", r.Prefix))
 }
 
 // JSON'ified message for scripting.
@@ -189,9 +189,9 @@ func mainDu(ctx *cli.Command) error {
 	}
 
 	// Set colors.
-	console.SetColor("Remove", color.New(color.FgGreen, color.Bold))
-	console.SetColor("Prefix", color.New(color.FgCyan, color.Bold))
-	console.SetColor("Size", color.New(color.FgYellow))
+	term.SetColor("Remove", color.New(color.FgGreen, color.Bold))
+	term.SetColor("Prefix", color.New(color.FgCyan, color.Bold))
+	term.SetColor("Size", color.New(color.FgYellow))
 
 	// Parse encryption keys per command.
 	encKeyDB, err := getEncKeys(ctx)

@@ -23,11 +23,11 @@ import (
 	"strings"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
-	"golang.org/x/term"
+	xterm "golang.org/x/term"
 )
 
 var adminUserAddCmd = &cli.Command{
@@ -102,7 +102,7 @@ func (u userMessage) String() string {
 			Field{"PolicyName", policyFieldMaxLen},
 		).buildRow(u.UserStatus, u.AccessKey, u.PolicyName)
 	case "info":
-		return console.Colorize("UserMessage", strings.Join(
+		return term.Colorize("UserMessage", strings.Join(
 			[]string{
 				fmt.Sprintf("AccessKey: %s", u.AccessKey),
 				fmt.Sprintf("Status: %s", u.UserStatus),
@@ -110,13 +110,13 @@ func (u userMessage) String() string {
 				fmt.Sprintf("MemberOf: %s", strings.Join(u.MemberOf, ",")),
 			}, "\n"))
 	case "remove":
-		return console.Colorize("UserMessage", "Removed user `"+u.AccessKey+"` successfully.")
+		return term.Colorize("UserMessage", "Removed user `"+u.AccessKey+"` successfully.")
 	case "disable":
-		return console.Colorize("UserMessage", "Disabled user `"+u.AccessKey+"` successfully.")
+		return term.Colorize("UserMessage", "Disabled user `"+u.AccessKey+"` successfully.")
 	case "enable":
-		return console.Colorize("UserMessage", "Enabled user `"+u.AccessKey+"` successfully.")
+		return term.Colorize("UserMessage", "Enabled user `"+u.AccessKey+"` successfully.")
 	case "add":
-		return console.Colorize("UserMessage", "Added user `"+u.AccessKey+"` successfully.")
+		return term.Colorize("UserMessage", "Added user `"+u.AccessKey+"` successfully.")
 	}
 	return ""
 }
@@ -133,15 +133,15 @@ func (u userMessage) JSON() string {
 func fetchUserKeys(args []string) (string, string) {
 	accessKey := ""
 	secretKey := ""
-	console.SetColor(cred, color.New(color.FgYellow, color.Italic))
-	isTerminal := term.IsTerminal(int(os.Stdin.Fd()))
+	term.SetColor(cred, color.New(color.FgYellow, color.Italic))
+	isTerminal := xterm.IsTerminal(int(os.Stdin.Fd()))
 	reader := bufio.NewReader(os.Stdin)
 
 	argCount := len(args)
 
 	if argCount == 1 {
 		if isTerminal {
-			fmt.Printf("%s", console.Colorize(cred, "Enter Access Key: "))
+			fmt.Printf("%s", term.Colorize(cred, "Enter Access Key: "))
 		}
 		value, _, _ := reader.ReadLine()
 		accessKey = string(value)
@@ -151,8 +151,8 @@ func fetchUserKeys(args []string) (string, string) {
 
 	if argCount == 1 || argCount == 2 {
 		if isTerminal {
-			fmt.Printf("%s", console.Colorize(cred, "Enter Secret Key: "))
-			bytePassword, _ := term.ReadPassword(int(os.Stdin.Fd()))
+			fmt.Printf("%s", term.Colorize(cred, "Enter Secret Key: "))
+			bytePassword, _ := xterm.ReadPassword(int(os.Stdin.Fd()))
 			fmt.Printf("\n")
 			secretKey = string(bytePassword)
 		} else {
@@ -170,7 +170,7 @@ func fetchUserKeys(args []string) (string, string) {
 func mainAdminUserAdd(ctx *cli.Command) error {
 	checkAdminUserAddSyntax(ctx)
 
-	console.SetColor("UserMessage", color.New(color.FgGreen))
+	term.SetColor("UserMessage", color.New(color.FgGreen))
 
 	// Get the alias parameter from cli
 	args := ctx.Args().Slice()

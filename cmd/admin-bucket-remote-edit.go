@@ -25,10 +25,10 @@ import (
 	"time"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	"github.com/openstor/openstor-cli/pkg/probe"
 	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 	"github.com/openstor/openstor-sdk/v8/pkg/auth"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -173,7 +173,7 @@ func modifyRemoteTarget(cli *cli.Command, targets []admin.BucketTarget) *admin.B
 			}
 			host = host + ":" + strconv.Itoa(port)
 		}
-		console.SetColor(cred, color.New(color.FgYellow, color.Italic))
+		term.SetColor(cred, color.New(color.FgYellow, color.Italic))
 		creds := &auth.Credentials{AccessKey: accessKey, SecretKey: secretKey}
 		if host != bktTarget.Endpoint {
 			fatalIf(errInvalidArgument(), "configured Endpoint `"+host+"` does not match "+bktTarget.Endpoint+"` for this ARN `"+bktTarget.Arn+"`")
@@ -210,7 +210,7 @@ func modifyRemoteTarget(cli *cli.Command, targets []admin.BucketTarget) *admin.B
 func mainAdminBucketRemoteEdit(ctx *cli.Command) error {
 	checkAdminBucketRemoteEditSyntax(ctx)
 
-	console.SetColor("RemoteMessage", color.New(color.FgGreen))
+	term.SetColor("RemoteMessage", color.New(color.FgGreen))
 
 	// Get the alias parameter from cli
 	args := ctx.Args().Slice()

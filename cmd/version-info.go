@@ -22,9 +22,9 @@ import (
 	"strings"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -82,14 +82,14 @@ func (v versioningInfoMessage) String() string {
 	default:
 		msg = fmt.Sprintf("%s versioning is %s", v.URL, strings.ToLower(v.Versioning.Status))
 	}
-	return console.Colorize("versioningInfoMessage", msg)
+	return term.Colorize("versioningInfoMessage", msg)
 }
 
 func mainVersionInfo(cliCtx *cli.Command) error {
 	ctx, cancelVersioningInfo := context.WithCancel(globalContext)
 	defer cancelVersioningInfo()
 
-	console.SetColor("versioningInfoMessage", color.New(color.FgGreen))
+	term.SetColor("versioningInfoMessage", color.New(color.FgGreen))
 
 	checkVersionInfoSyntax(cliCtx)
 

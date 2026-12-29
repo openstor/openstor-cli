@@ -20,10 +20,10 @@ import (
 	"context"
 	"os"
 
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
 	"github.com/openstor/openstor-sdk/v8/pkg/lifecycle"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -58,7 +58,7 @@ type ilmImportMessage struct {
 }
 
 func (i ilmImportMessage) String() string {
-	return console.Colorize(ilmThemeResultSuccess, "Lifecycle configuration imported successfully to `"+i.Target+"`.")
+	return term.Colorize(ilmThemeResultSuccess, "Lifecycle configuration imported successfully to `"+i.Target+"`.")
 }
 
 func (i ilmImportMessage) JSON() string {

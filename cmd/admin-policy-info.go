@@ -21,8 +21,8 @@ import (
 	"fmt"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -62,8 +62,8 @@ func checkAdminPolicyInfoSyntax(ctx *cli.Command) {
 func mainAdminPolicyInfo(ctx *cli.Command) error {
 	checkAdminPolicyInfoSyntax(ctx)
 
-	console.SetColor("PolicyMessage", color.New(color.FgGreen))
-	console.SetColor("Policy", color.New(color.FgBlue))
+	term.SetColor("PolicyMessage", color.New(color.FgGreen))
+	term.SetColor("Policy", color.New(color.FgBlue))
 
 	// Get the alias parameter from cli
 	args := ctx.Args().Slice()

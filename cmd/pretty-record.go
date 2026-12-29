@@ -19,7 +19,7 @@ package cmd
 import (
 	"fmt"
 
-	"github.com/openstor/openstor/pkg/console"
+	"github.com/openstor/openstor-cli/internal/term"
 )
 
 // Row specifies row description and theme
@@ -71,9 +71,9 @@ func (t PrettyRecord) buildRecord(contents ...string) (line string) {
 		if i > 0 {
 			indent = t.indent
 			format = fmt.Sprintf("%%%ds%%-%ds : %%s\n", indent, t.maxLen)
-			line += console.Colorize(t.rows[i].descTheme, fmt.Sprintf(format, separator, t.rows[i].desc, contents[i]))
+			line += term.Colorize(t.rows[i].descTheme, fmt.Sprintf(format, separator, t.rows[i].desc, contents[i]))
 		} else {
-			line += console.Colorize(t.rows[i].descTheme, fmt.Sprintf(format, contents[i]))
+			line += term.Colorize(t.rows[i].descTheme, fmt.Sprintf(format, contents[i]))
 		}
 	}
 	return

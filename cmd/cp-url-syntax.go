@@ -22,8 +22,8 @@ import (
 	"runtime"
 	"time"
 
+	"github.com/openstor/openstor-cli/internal/term"
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -65,7 +65,7 @@ func checkCopySyntax(ctx context.Context, cliCtx *cli.Command, encKeyDB map[stri
 				msg += " (" + versionID + ")"
 			}
 			msg += "."
-			console.Fatalln(msg)
+			term.Fatalln(msg)
 		}
 	}
 

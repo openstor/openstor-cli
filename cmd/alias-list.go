@@ -21,7 +21,7 @@ import (
 	"sort"
 
 	"github.com/fatih/color"
-	"github.com/openstor/openstor/pkg/console"
+	"github.com/openstor/openstor-cli/internal/term"
 	"github.com/urfave/cli/v3"
 )
 
@@ -68,12 +68,12 @@ func mainAliasList(ctx *cli.Command) error {
 	checkAliasListSyntax(ctx)
 
 	// Additional command specific theme customization.
-	console.SetColor("Alias", color.New(color.FgCyan, color.Bold))
-	console.SetColor("URL", color.New(color.FgYellow))
-	console.SetColor("AccessKey", color.New(color.FgCyan))
-	console.SetColor("SecretKey", color.New(color.FgCyan))
-	console.SetColor("API", color.New(color.FgBlue))
-	console.SetColor("Path", color.New(color.FgCyan))
+	term.SetColor("Alias", color.New(color.FgCyan, color.Bold))
+	term.SetColor("URL", color.New(color.FgYellow))
+	term.SetColor("AccessKey", color.New(color.FgCyan))
+	term.SetColor("SecretKey", color.New(color.FgCyan))
+	term.SetColor("API", color.New(color.FgBlue))
+	term.SetColor("Path", color.New(color.FgCyan))
 
 	alias := cleanAlias(ctx.Args().Get(0))
 

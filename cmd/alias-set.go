@@ -26,11 +26,11 @@ import (
 	"time"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	"github.com/openstor/openstor-cli/pkg/probe"
 	minio "github.com/openstor/openstor-sdk/v8"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
-	"golang.org/x/term"
+	xterm "golang.org/x/term"
 )
 
 const cred = "YellowItalics"
@@ -241,15 +241,15 @@ func BuildS3Config(ctx context.Context, url, accessKey, secretKey, api, path str
 func fetchAliasKeys(args []string) (string, string) {
 	accessKey := ""
 	secretKey := ""
-	console.SetColor(cred, color.New(color.FgYellow, color.Italic))
-	isTerminal := term.IsTerminal(int(os.Stdin.Fd()))
+	term.SetColor(cred, color.New(color.FgYellow, color.Italic))
+	isTerminal := xterm.IsTerminal(int(os.Stdin.Fd()))
 	reader := bufio.NewReader(os.Stdin)
 
 	argsNr := len(args)
 
 	if argsNr == 2 {
 		if isTerminal {
-			fmt.Printf("%s", console.Colorize(cred, "Enter Access Key: "))
+			fmt.Printf("%s", term.Colorize(cred, "Enter Access Key: "))
 		}
 		value, _, _ := reader.ReadLine()
 		accessKey = string(value)
@@ -259,8 +259,8 @@ func fetchAliasKeys(args []string) (string, string) {
 
 	if argsNr == 2 || argsNr == 3 {
 		if isTerminal {
-			fmt.Printf("%s", console.Colorize(cred, "Enter Secret Key: "))
-			bytePassword, _ := term.ReadPassword(int(os.Stdin.Fd()))
+			fmt.Printf("%s", term.Colorize(cred, "Enter Secret Key: "))
+			bytePassword, _ := xterm.ReadPassword(int(os.Stdin.Fd()))
 			fmt.Printf("\n")
 			secretKey = string(bytePassword)
 		} else {
@@ -275,7 +275,7 @@ func fetchAliasKeys(args []string) (string, string) {
 }
 
 func mainAliasSet(cli *cli.Command) error {
-	console.SetColor("AliasMessage", color.New(color.FgGreen))
+	term.SetColor("AliasMessage", color.New(color.FgGreen))
 	var (
 		args  = cli.Args().Slice()
 		alias = cleanAlias(argumentAt(args, 0))

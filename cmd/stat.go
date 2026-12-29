@@ -27,13 +27,13 @@ import (
 	"time"
 
 	humanize "github.com/dustin/go-humanize"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
 	minio "github.com/openstor/openstor-sdk/v8"
 	"github.com/openstor/openstor-sdk/v8/pkg/lifecycle"
 	"github.com/openstor/openstor-sdk/v8/pkg/notification"
 	"github.com/openstor/openstor-sdk/v8/pkg/replication"
-	"github.com/openstor/openstor/pkg/console"
 )
 
 // contentMessage container for content message structure.
@@ -58,7 +58,7 @@ func (stat statMessage) String() (msg string) {
 	var msgBuilder strings.Builder
 	// Format properly for alignment based on maxKey leng
 	stat.Key = fmt.Sprintf("%-10s: %s", "Name", stat.Key)
-	msgBuilder.WriteString(console.Colorize("Name", stat.Key) + "\n")
+	msgBuilder.WriteString(term.Colorize("Name", stat.Key) + "\n")
 	msgBuilder.WriteString(fmt.Sprintf("%-10s: %s ", "Date", stat.Date.Format(printDate)) + "\n")
 	msgBuilder.WriteString(fmt.Sprintf("%-10s: %-6s ", "Size", humanize.IBytes(uint64(stat.Size))) + "\n")
 	if stat.ETag != "" {
@@ -305,7 +305,7 @@ func (i BucketInfo) Tags() string {
 	for _, key := range keys {
 		strs = append(
 			strs,
-			fmt.Sprintf("%v:%v", console.Colorize("Key", key), console.Colorize("Value", i.Tagging[key])),
+			fmt.Sprintf("%v:%v", term.Colorize("Key", key), term.Colorize("Value", i.Tagging[key])),
 		)
 	}
 
@@ -338,7 +338,7 @@ func (v bucketInfoMessage) String() string {
 
 	keyStr := getKey(&ClientContent{URL: v.Metadata.URL, Type: v.Metadata.Type})
 	key := fmt.Sprintf("%-10s: %s", "Name", keyStr)
-	fmt.Fprintln(&b, console.Colorize("Name", key))
+	fmt.Fprintln(&b, term.Colorize("Name", key))
 	fmt.Fprintf(&b, "%-10s: %-6s \n", "Size", humanize.IBytes(uint64(v.Metadata.Size)))
 	fType := func() string {
 		if v.Metadata.Type.IsDir() {
@@ -351,15 +351,15 @@ func (v bucketInfoMessage) String() string {
 	placeHolder := ""
 	if info.Encryption.Algorithm != "" {
 		fmt.Fprintf(&b, "%2s%s", placeHolder, "Encryption: ")
-		fmt.Fprint(&b, console.Colorize("Key", "\n\tAlgorithm: "))
-		fmt.Fprint(&b, console.Colorize("Value", info.Encryption.Algorithm))
+		fmt.Fprint(&b, term.Colorize("Key", "\n\tAlgorithm: "))
+		fmt.Fprint(&b, term.Colorize("Value", info.Encryption.Algorithm))
 		fmt.Fprintln(&b)
 	}
 	fmt.Fprintf(&b, "%2s%s", placeHolder, "Versioning: ")
 	if info.Versioning.Status == "" {
-		fmt.Fprint(&b, console.Colorize("Unset", "Un-versioned"))
+		fmt.Fprint(&b, term.Colorize("Unset", "Un-versioned"))
 	} else {
-		fmt.Fprint(&b, console.Colorize("Set", info.Versioning.Status))
+		fmt.Fprint(&b, term.Colorize("Set", info.Versioning.Status))
 	}
 	fmt.Fprintln(&b)
 
@@ -367,48 +367,48 @@ func (v bucketInfoMessage) String() string {
 		fmt.Fprintf(&b, "%2s%s", placeHolder, "LockConfiguration: ")
 		if info.Locking.Mode != "" {
 			fmt.Fprintf(&b, "%4s%s", placeHolder, "RetentionMode: ")
-			fmt.Fprint(&b, console.Colorize("Value", info.Locking.Mode))
+			fmt.Fprint(&b, term.Colorize("Value", info.Locking.Mode))
 			fmt.Fprintln(&b)
 		}
 		if info.Locking.Validity != "" {
 			fmt.Fprintf(&b, "%4s%s", placeHolder, "Retention Until Date: ")
-			fmt.Fprint(&b, console.Colorize("Value", info.Locking.Validity))
+			fmt.Fprint(&b, term.Colorize("Value", info.Locking.Validity))
 			fmt.Fprintln(&b)
 		}
 		if info.Locking.EventHold != "" {
 			fmt.Fprintf(&b, "%4s%s", placeHolder, "Default Event Hold: ")
-			fmt.Fprint(&b, console.Colorize("Value", info.Locking.EventHold))
+			fmt.Fprint(&b, term.Colorize("Value", info.Locking.EventHold))
 			fmt.Fprintln(&b)
 		}
 	}
 	if len(info.Notification.Config.TopicConfigs) > 0 {
 		fmt.Fprintf(&b, "%2s%s", placeHolder, "Notification: ")
-		fmt.Fprint(&b, console.Colorize("Set", "Set"))
+		fmt.Fprint(&b, term.Colorize("Set", "Set"))
 		fmt.Fprintln(&b)
 	}
 	if info.Replication.Enabled {
 		fmt.Fprintf(&b, "%2s%s", placeHolder, "Replication: ")
-		fmt.Fprint(&b, console.Colorize("Set", "Enabled"))
+		fmt.Fprint(&b, term.Colorize("Set", "Enabled"))
 		fmt.Fprintln(&b)
 	}
 	fmt.Fprintf(&b, "%2s%s", placeHolder, "Location: ")
-	fmt.Fprint(&b, console.Colorize("Generic", info.Location))
+	fmt.Fprint(&b, term.Colorize("Generic", info.Location))
 	fmt.Fprintln(&b)
 	fmt.Fprintf(&b, "%2s%s", placeHolder, "Policy: ")
 	if info.Policy.Type == "none" {
-		fmt.Fprint(&b, console.Colorize("UnSet", info.Policy.Type))
+		fmt.Fprint(&b, term.Colorize("UnSet", info.Policy.Type))
 	} else {
-		fmt.Fprint(&b, console.Colorize("Set", info.Policy.Type))
+		fmt.Fprint(&b, term.Colorize("Set", info.Policy.Type))
 	}
 	fmt.Fprintln(&b)
 	if info.Tags() != "" {
 		fmt.Fprintf(&b, "%2s%s", placeHolder, "Tagging: ")
-		fmt.Fprint(&b, console.Colorize("Generic", info.Tags()))
+		fmt.Fprint(&b, term.Colorize("Generic", info.Tags()))
 		fmt.Fprintln(&b)
 	}
 	if info.ILM.Config != nil {
 		fmt.Fprintf(&b, "%2s%s", placeHolder, "ILM: ")
-		fmt.Fprint(&b, console.Colorize("Set", "Set"))
+		fmt.Fprint(&b, term.Colorize("Set", "Set"))
 		fmt.Fprintln(&b)
 	}
 

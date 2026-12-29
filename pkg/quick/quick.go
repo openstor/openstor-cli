@@ -25,7 +25,7 @@ import (
 	"sync"
 
 	"github.com/fatih/structs"
-	"github.com/openstor/openstor/pkg/safe"
+	"github.com/openstor/openstor-cli/internal/safe"
 	yaml "go.yaml.in/yaml/v3"
 )
 

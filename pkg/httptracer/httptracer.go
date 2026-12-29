@@ -22,7 +22,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/openstor/openstor/pkg/console"
+	"github.com/openstor/openstor-cli/internal/term"
 )
 
 // HTTPTracer provides callback hook mechanism for HTTP transport.
@@ -60,7 +60,7 @@ func (t RoundTripTrace) RoundTrip(req *http.Request) (res *http.Response, err er
 		if err != nil {
 			return nil, err
 		}
-		console.Debugln("Response Time: ", time.Since(timeStamp).String()+"\n")
+		term.Debugln("Response Time: ", time.Since(timeStamp).String()+"\n")
 	}
 	return res, err
 }

@@ -25,9 +25,9 @@ import (
 	"time"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -60,18 +60,18 @@ type shareMesssage struct {
 
 // String - Themefied string message for console printing.
 func (s shareMesssage) String() string {
-	msg := console.Colorize("URL", fmt.Sprintf("URL: %s\n", s.ObjectURL))
-	msg += console.Colorize("Expire", fmt.Sprintf("Expire: %s\n", timeDurationToHumanizedDuration(s.TimeLeft)))
+	msg := term.Colorize("URL", fmt.Sprintf("URL: %s\n", s.ObjectURL))
+	msg += term.Colorize("Expire", fmt.Sprintf("Expire: %s\n", timeDurationToHumanizedDuration(s.TimeLeft)))
 	if s.ContentType != "" {
-		msg += console.Colorize("Content-type", fmt.Sprintf("Content-Type: %s\n", s.ContentType))
+		msg += term.Colorize("Content-type", fmt.Sprintf("Content-Type: %s\n", s.ContentType))
 	}
 
 	// Highlight <FILE> specifically. "share upload" sub-commands use this identifier.
-	shareURL := strings.Replace(s.ShareURL, "<FILE>", console.Colorize("File", "<FILE>"), 1)
+	shareURL := strings.Replace(s.ShareURL, "<FILE>", term.Colorize("File", "<FILE>"), 1)
 	// Highlight <KEY> specifically for recursive operation.
-	shareURL = strings.Replace(shareURL, "<NAME>", console.Colorize("File", "<NAME>"), 1)
+	shareURL = strings.Replace(shareURL, "<NAME>", term.Colorize("File", "<NAME>"), 1)
 
-	msg += console.Colorize("Share", fmt.Sprintf("Share: %s\n", shareURL))
+	msg += term.Colorize("Share", fmt.Sprintf("Share: %s\n", shareURL))
 
 	return msg
 }
@@ -95,11 +95,11 @@ func (s shareMesssage) JSON() string {
 // shareSetColor sets colors share sub-commands.
 func shareSetColor() {
 	// Additional command speific theme customization.
-	console.SetColor("URL", color.New(color.Bold))
-	console.SetColor("Expire", color.New(color.FgCyan))
-	console.SetColor("Content-type", color.New(color.FgBlue))
-	console.SetColor("Share", color.New(color.FgGreen))
-	console.SetColor("File", color.New(color.FgRed, color.Bold))
+	term.SetColor("URL", color.New(color.Bold))
+	term.SetColor("Expire", color.New(color.FgCyan))
+	term.SetColor("Content-type", color.New(color.FgBlue))
+	term.SetColor("Share", color.New(color.FgGreen))
+	term.SetColor("File", color.New(color.FgRed, color.Bold))
 }
 
 // Get share dir name.
@@ -179,7 +179,7 @@ func initShareConfig() {
 		fatalIf(createShareDir().Trace(mustGetShareDir()),
 			"Failed to create share `"+mustGetShareDir()+"` folder.")
 		if !globalQuiet && !globalJSON {
-			console.Infof("Successfully created `%s`.\n", mustGetShareDir())
+			term.Infof("Successfully created `%s`.\n", mustGetShareDir())
 		}
 	}
 
@@ -188,7 +188,7 @@ func initShareConfig() {
 		fatalIf(initShareUploadsFile().Trace(getShareUploadsFile()),
 			"Failed to initialize share uploads `"+getShareUploadsFile()+"` file.")
 		if !globalQuiet && !globalJSON {
-			console.Infof("Initialized share uploads `%s` file.\n", getShareUploadsFile())
+			term.Infof("Initialized share uploads `%s` file.\n", getShareUploadsFile())
 		}
 	}
 
@@ -197,7 +197,7 @@ func initShareConfig() {
 		fatalIf(initShareDownloadsFile().Trace(getShareDownloadsFile()),
 			"Failed to initialize share downloads `"+getShareDownloadsFile()+"` file.")
 		if !globalQuiet && !globalJSON {
-			console.Infof("Initialized share downloads `%s` file.\n", getShareDownloadsFile())
+			term.Infof("Initialized share downloads `%s` file.\n", getShareDownloadsFile())
 		}
 	}
 }

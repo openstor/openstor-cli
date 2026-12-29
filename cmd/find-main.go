@@ -23,8 +23,8 @@ import (
 
 	humanize "github.com/dustin/go-humanize"
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -215,8 +215,8 @@ func mainFind(cliCtx *cli.Command) error {
 	defer cancelFind()
 
 	// Additional command specific theme customization.
-	console.SetColor("Find", color.New(color.FgGreen, color.Bold))
-	console.SetColor("FindExecErr", color.New(color.FgRed, color.Italic, color.Bold))
+	term.SetColor("Find", color.New(color.FgGreen, color.Bold))
+	term.SetColor("FindExecErr", color.New(color.FgRed, color.Italic, color.Bold))
 
 	// Parse encryption keys per command.
 	encKeyDB, err := getEncKeys(cliCtx)

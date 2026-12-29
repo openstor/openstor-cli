@@ -23,10 +23,10 @@ import (
 	"strings"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
 	"github.com/openstor/openstor-sdk/v8/pkg/replication"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -76,7 +76,7 @@ func printReplicateListHeader() {
 	tagsFieldMaxLen := 25
 	scFieldMaxLen := 15
 	destBucketFieldMaxLen := 20
-	console.Println(console.Colorize("Headers", newPrettyTable(" | ",
+	term.Println(term.Colorize("Headers", newPrettyTable(" | ",
 		Field{"ID", idFieldMaxLen},
 		Field{"Priority", priorityFieldMaxLen},
 		Field{"Status", statusFieldMaxLen},
@@ -110,7 +110,7 @@ func (l replicateListMessage) String() string {
 	scFieldMaxLen := 15
 	destBucketFieldMaxLen := 20
 	r := l.Rule
-	return console.Colorize("replicateListMessage", newPrettyTable(" | ",
+	return term.Colorize("replicateListMessage", newPrettyTable(" | ",
 		Field{"ID", idFieldMaxLen},
 		Field{"Priority", priorityFieldMaxLen},
 		Field{"Status", statusFieldMaxLen},
@@ -125,7 +125,7 @@ func mainReplicateList(cliCtx *cli.Command) error {
 	ctx, cancelReplicateList := context.WithCancel(globalContext)
 	defer cancelReplicateList()
 
-	console.SetColor("Headers", color.New(color.Bold, color.FgHiGreen))
+	term.SetColor("Headers", color.New(color.Bold, color.FgHiGreen))
 
 	checkReplicateListSyntax(cliCtx)
 

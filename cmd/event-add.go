@@ -21,9 +21,9 @@ import (
 	"strings"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -105,7 +105,7 @@ func (u eventAddMessage) JSON() string {
 }
 
 func (u eventAddMessage) String() string {
-	msg := console.Colorize("Event", "Successfully added "+u.ARN)
+	msg := term.Colorize("Event", "Successfully added "+u.ARN)
 	return msg
 }
 
@@ -113,7 +113,7 @@ func mainEventAdd(cliCtx *cli.Command) error {
 	ctx, cancelEventAdd := context.WithCancel(globalContext)
 	defer cancelEventAdd()
 
-	console.SetColor("Event", color.New(color.FgGreen, color.Bold))
+	term.SetColor("Event", color.New(color.FgGreen, color.Bold))
 
 	checkEventAddSyntax(cliCtx)
 

@@ -22,9 +22,9 @@ import (
 	"strings"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -65,10 +65,10 @@ type configResetMessage struct {
 
 // String colorized service status message.
 func (u configResetMessage) String() (msg string) {
-	msg += console.Colorize("ResetConfigSuccess",
+	msg += term.Colorize("ResetConfigSuccess",
 		"Key is successfully reset.\n")
 	suggestion := fmt.Sprintf("mc admin service restart %s", u.targetAlias)
-	msg += console.Colorize("ResetConfigSuccess",
+	msg += term.Colorize("ResetConfigSuccess",
 		fmt.Sprintf("Please restart your server with `%s`.\n", suggestion))
 	return
 }
@@ -96,8 +96,8 @@ func mainAdminConfigReset(ctx *cli.Command) error {
 	checkAdminConfigResetSyntax(ctx)
 
 	// Reset color preference of command outputs
-	console.SetColor("ResetConfigSuccess", color.New(color.FgGreen, color.Bold))
-	console.SetColor("ResetConfigFailure", color.New(color.FgRed, color.Bold))
+	term.SetColor("ResetConfigSuccess", color.New(color.FgGreen, color.Bold))
+	term.SetColor("ResetConfigFailure", color.New(color.FgRed, color.Bold))
 
 	// Get the alias parameter from cli
 	args := ctx.Args().Slice()

@@ -20,10 +20,10 @@ import (
 	"context"
 	"strings"
 
+	"github.com/openstor/openstor-cli/internal/term"
 	"github.com/openstor/openstor-cli/pkg/probe"
 	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 	"github.com/openstor/openstor-sdk/v8/pkg/set"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -119,6 +119,6 @@ func mainAdminProfileStart(ctx *cli.Command) error {
 	_, cmdErr := client.StartProfiling(globalContext, admin.ProfilerType(profilers))
 	fatalIf(probe.NewError(cmdErr), "Unable to start profile.")
 
-	console.Infoln("Profile data successfully started.")
+	term.Infoln("Profile data successfully started.")
 	return nil
 }

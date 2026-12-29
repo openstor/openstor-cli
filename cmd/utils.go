@@ -39,9 +39,9 @@ import (
 	"github.com/openstor/openstor-sdk/v8/pkg/encrypt"
 	"github.com/urfave/cli/v3"
 
+	"github.com/openstor/openstor-cli/internal/term"
 	"github.com/openstor/openstor-cli/pkg/ioutils"
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/console"
 )
 
 func isErrIgnored(err *probe.Error) (ignored bool) {
@@ -109,14 +109,14 @@ func randString(n int, src rand.Source, prefix string) string {
 func printTLSCertInfo(t *tls.ConnectionState) {
 	if globalDebug {
 		for _, cert := range t.PeerCertificates {
-			console.Debugln("TLS Certificate found: ")
+			term.Debugln("TLS Certificate found: ")
 			if len(cert.Issuer.Country) > 0 {
-				console.Debugln(" >> Country: " + cert.Issuer.Country[0])
+				term.Debugln(" >> Country: " + cert.Issuer.Country[0])
 			}
 			if len(cert.Issuer.Organization) > 0 {
-				console.Debugln(" >> Organization: " + cert.Issuer.Organization[0])
+				term.Debugln(" >> Organization: " + cert.Issuer.Organization[0])
 			}
-			console.Debugln(" >> Expires: " + cert.NotAfter.String())
+			term.Debugln(" >> Expires: " + cert.NotAfter.String())
 		}
 	}
 }

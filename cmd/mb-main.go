@@ -20,9 +20,9 @@ import (
 	"context"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -94,7 +94,7 @@ type makeBucketMessage struct {
 
 // String colorized make bucket message.
 func (s makeBucketMessage) String() string {
-	return console.Colorize("MakeBucket", "Bucket created successfully `"+s.Bucket+"`.")
+	return term.Colorize("MakeBucket", "Bucket created successfully `"+s.Bucket+"`.")
 }
 
 // JSON jsonified make bucket message.
@@ -119,7 +119,7 @@ func mainMakeBucket(cli *cli.Command) error {
 	checkMakeBucketSyntax(cli)
 
 	// Additional command speific theme customization.
-	console.SetColor("MakeBucket", color.New(color.FgGreen, color.Bold))
+	term.SetColor("MakeBucket", color.New(color.FgGreen, color.Bold))
 
 	// Save region.
 	region := cli.String("region")

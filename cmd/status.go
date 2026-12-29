@@ -20,8 +20,8 @@ import (
 	"io"
 	"sync/atomic"
 
+	"github.com/openstor/openstor-cli/internal/term"
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/console"
 )
 
 // Status implements a interface that can be used in quit mode or with progressbar.
@@ -212,8 +212,8 @@ func (ps *ProgressStatus) Add(v int64) Status {
 
 // Println prints line, ignored for quietstatus
 func (ps *ProgressStatus) Println(data ...interface{}) {
-	console.Eraseline()
-	console.Println(data...)
+	term.Eraseline()
+	term.Println(data...)
 }
 
 // PrintMsg prints message
@@ -237,7 +237,7 @@ func (ps *ProgressStatus) Update() {
 
 func (ps *ProgressStatus) errorIf(err *probe.Error, msg string) {
 	// remove progressbar
-	console.Eraseline()
+	term.Eraseline()
 	errorIf(err, "%s", msg)
 
 	ps.progressBar.Update()
@@ -245,7 +245,7 @@ func (ps *ProgressStatus) errorIf(err *probe.Error, msg string) {
 
 func (ps *ProgressStatus) fatalIf(err *probe.Error, msg string) {
 	// remove progressbar
-	console.Eraseline()
+	term.Eraseline()
 	fatalIf(err, msg)
 
 	ps.progressBar.Update()

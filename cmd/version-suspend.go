@@ -21,9 +21,9 @@ import (
 	"fmt"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -74,14 +74,14 @@ func (v versionSuspendMessage) JSON() string {
 }
 
 func (v versionSuspendMessage) String() string {
-	return console.Colorize("versionSuspendMessage", fmt.Sprintf("%s versioning is suspended", v.URL))
+	return term.Colorize("versionSuspendMessage", fmt.Sprintf("%s versioning is suspended", v.URL))
 }
 
 func mainVersionSuspend(cliCtx *cli.Command) error {
 	ctx, cancelVersionSuspend := context.WithCancel(globalContext)
 	defer cancelVersionSuspend()
 
-	console.SetColor("versionSuspendMessage", color.New(color.FgGreen))
+	term.SetColor("versionSuspendMessage", color.New(color.FgGreen))
 
 	checkVersionSuspendSyntax(cliCtx)
 

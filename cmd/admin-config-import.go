@@ -22,9 +22,9 @@ import (
 	"os"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -58,10 +58,10 @@ type configImportMessage struct {
 
 // String colorized service status message.
 func (u configImportMessage) String() (msg string) {
-	msg += console.Colorize("SetConfigSuccess",
+	msg += term.Colorize("SetConfigSuccess",
 		"Setting new key has been successful.\n")
 	suggestion := fmt.Sprintf("mc admin service restart %s", u.targetAlias)
-	msg += console.Colorize("SetConfigSuccess",
+	msg += term.Colorize("SetConfigSuccess",
 		fmt.Sprintf("Please restart your server with `%s`.\n", suggestion))
 	return msg
 }
@@ -87,7 +87,7 @@ func mainAdminConfigImport(ctx *cli.Command) error {
 	checkAdminConfigImportSyntax(ctx)
 
 	// Set color preference of command outputs
-	console.SetColor("SetConfigSuccess", color.New(color.FgGreen, color.Bold))
+	term.SetColor("SetConfigSuccess", color.New(color.FgGreen, color.Bold))
 
 	// Import the alias parameter from cli
 	args := ctx.Args().Slice()

@@ -20,10 +20,10 @@ import (
 	"context"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
 	"github.com/openstor/openstor-sdk/v8/pkg/replication"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -75,7 +75,7 @@ func (r replicateExportMessage) JSON() string {
 
 func (r replicateExportMessage) String() string {
 	if r.ReplicationConfig.Empty() {
-		return console.Colorize("ReplicateNMessage", "No replication configuration found for "+r.URL+".")
+		return term.Colorize("ReplicateNMessage", "No replication configuration found for "+r.URL+".")
 	}
 	msgBytes, e := json.MarshalIndent(r.ReplicationConfig, "", " ")
 	fatalIf(probe.NewError(e), "Unable to marshal replication configuration")
@@ -86,8 +86,8 @@ func mainReplicateExport(cliCtx *cli.Command) error {
 	ctx, cancelReplicateExport := context.WithCancel(globalContext)
 	defer cancelReplicateExport()
 
-	console.SetColor("replicateExportMessage", color.New(color.FgGreen))
-	console.SetColor("replicateExportFailure", color.New(color.FgRed))
+	term.SetColor("replicateExportMessage", color.New(color.FgGreen))
+	term.SetColor("replicateExportFailure", color.New(color.FgRed))
 
 	checkReplicateExportSyntax(cliCtx)
 

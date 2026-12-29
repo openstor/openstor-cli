@@ -26,9 +26,9 @@ import (
 	"time"
 
 	humanize "github.com/dustin/go-humanize"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/console"
 )
 
 // printDate - human friendly formatted date.
@@ -54,25 +54,25 @@ type contentMessage struct {
 
 // String colorized string message.
 func (c contentMessage) String() string {
-	message := console.Colorize("Time", fmt.Sprintf("[%s]", c.Time.Format(printDate)))
-	message += console.Colorize("Size", fmt.Sprintf("%7s", strings.Join(strings.Fields(humanize.IBytes(uint64(c.Size))), "")))
+	message := term.Colorize("Time", fmt.Sprintf("[%s]", c.Time.Format(printDate)))
+	message += term.Colorize("Size", fmt.Sprintf("%7s", strings.Join(strings.Fields(humanize.IBytes(uint64(c.Size))), "")))
 	fileDesc := ""
 
 	if c.VersionID != "" {
-		fileDesc += console.Colorize("VersionID", " "+c.VersionID) + console.Colorize("VersionOrd", fmt.Sprintf(" v%d", c.VersionOrd))
+		fileDesc += term.Colorize("VersionID", " "+c.VersionID) + term.Colorize("VersionOrd", fmt.Sprintf(" v%d", c.VersionOrd))
 		if c.IsDeleteMarker {
-			fileDesc += console.Colorize("DEL", " DEL")
+			fileDesc += term.Colorize("DEL", " DEL")
 		} else {
-			fileDesc += console.Colorize("PUT", " PUT")
+			fileDesc += term.Colorize("PUT", " PUT")
 		}
 	}
 
 	fileDesc += " " + c.Key
 
 	if c.Filetype == "folder" {
-		message += console.Colorize("Dir", fileDesc)
+		message += term.Colorize("Dir", fileDesc)
 	} else {
-		message += console.Colorize("File", fileDesc)
+		message += term.Colorize("File", fileDesc)
 	}
 	return message
 }
@@ -179,8 +179,8 @@ type summaryMessage struct {
 
 // String colorized string message
 func (s summaryMessage) String() string {
-	msg := console.Colorize("Summarize", fmt.Sprintf("\nTotal Size: %s", humanize.IBytes(uint64(s.TotalSize))))
-	msg += "\n" + console.Colorize("Summarize", fmt.Sprintf("Total Objects: %d", s.TotalObjects))
+	msg := term.Colorize("Summarize", fmt.Sprintf("\nTotal Size: %s", humanize.IBytes(uint64(s.TotalSize))))
+	msg += "\n" + term.Colorize("Summarize", fmt.Sprintf("Total Objects: %d", s.TotalObjects))
 	return msg
 }
 

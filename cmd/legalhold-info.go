@@ -24,10 +24,10 @@ import (
 	"time"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
 	minio "github.com/openstor/openstor-sdk/v8"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -83,7 +83,7 @@ EXAMPLES:
 `,
 }
 
-// Structured message depending on the type of console.
+// Structured message depending on the type of term.
 type legalHoldInfoMessage struct {
 	LegalHold minio.LegalHoldStatus `json:"legalhold"`
 	URLPath   string                `json:"urlpath"`
@@ -96,24 +96,24 @@ type legalHoldInfoMessage struct {
 // Colorized message for console printing.
 func (l legalHoldInfoMessage) String() string {
 	if l.Err != nil {
-		return console.Colorize("LegalHoldMessageFailure", "Unable to get object legal hold status `"+l.Key+"`. "+l.Err.Error())
+		return term.Colorize("LegalHoldMessageFailure", "Unable to get object legal hold status `"+l.Key+"`. "+l.Err.Error())
 	}
 	var msg string
 
 	var legalhold string
 	switch l.LegalHold {
 	case "":
-		legalhold = console.Colorize("LegalHoldNotSet", "Not set")
+		legalhold = term.Colorize("LegalHoldNotSet", "Not set")
 	case minio.LegalHoldEnabled:
-		legalhold = console.Colorize("LegalHoldOn", l.LegalHold)
+		legalhold = term.Colorize("LegalHoldOn", l.LegalHold)
 	case minio.LegalHoldDisabled:
-		legalhold = console.Colorize("LegalHoldOff", l.LegalHold)
+		legalhold = term.Colorize("LegalHoldOff", l.LegalHold)
 	}
 
 	msg += "[ " + centerText(legalhold, 8) + " ] "
 
 	if l.VersionID != "" {
-		msg += " " + console.Colorize("LegalHoldVersion", l.VersionID) + " "
+		msg += " " + term.Colorize("LegalHoldVersion", l.VersionID) + " "
 	}
 
 	msg += " "
@@ -211,9 +211,9 @@ func showLegalHoldInfo(ctx context.Context, urlStr, versionID string, timeRef ti
 	if cErr == nil && !globalJSON {
 		switch {
 		case errorsFound:
-			console.Print(console.Colorize("LegalHoldPartialFailure", fmt.Sprintf("Errors found while getting legal hold status on objects with prefix `%s`. \n", urlStr)))
+			term.Print(term.Colorize("LegalHoldPartialFailure", fmt.Sprintf("Errors found while getting legal hold status on objects with prefix `%s`. \n", urlStr)))
 		case !objectsFound:
-			console.Print(console.Colorize("LegalHoldMessageFailure", fmt.Sprintf("No objects/versions found while getting legal hold status with prefix `%s`. \n", urlStr)))
+			term.Print(term.Colorize("LegalHoldMessageFailure", fmt.Sprintf("No objects/versions found while getting legal hold status with prefix `%s`. \n", urlStr)))
 		}
 	}
 	return cErr
@@ -221,13 +221,13 @@ func showLegalHoldInfo(ctx context.Context, urlStr, versionID string, timeRef ti
 
 // main for legalhold info command.
 func mainLegalHoldInfo(cliCtx *cli.Command) error {
-	console.SetColor("LegalHoldSuccess", color.New(color.FgGreen, color.Bold))
-	console.SetColor("LegalHoldNotSet", color.New(color.FgYellow))
-	console.SetColor("LegalHoldOn", color.New(color.FgGreen, color.Bold))
-	console.SetColor("LegalHoldOff", color.New(color.FgRed, color.Bold))
-	console.SetColor("LegalHoldVersion", color.New(color.FgGreen))
-	console.SetColor("LegalHoldPartialFailure", color.New(color.FgRed, color.Bold))
-	console.SetColor("LegalHoldMessageFailure", color.New(color.FgYellow))
+	term.SetColor("LegalHoldSuccess", color.New(color.FgGreen, color.Bold))
+	term.SetColor("LegalHoldNotSet", color.New(color.FgYellow))
+	term.SetColor("LegalHoldOn", color.New(color.FgGreen, color.Bold))
+	term.SetColor("LegalHoldOff", color.New(color.FgRed, color.Bold))
+	term.SetColor("LegalHoldVersion", color.New(color.FgGreen))
+	term.SetColor("LegalHoldPartialFailure", color.New(color.FgRed, color.Bold))
+	term.SetColor("LegalHoldMessageFailure", color.New(color.FgYellow))
 
 	targetURL, versionID, timeRef, recursive, withVersions := parseLegalHoldArgs(cliCtx)
 	if timeRef.IsZero() && withVersions {

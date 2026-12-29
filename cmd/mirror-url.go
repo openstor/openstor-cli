@@ -26,8 +26,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/openstor/openstor-cli/internal/wildcard"
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/wildcard"
 	"github.com/urfave/cli/v3"
 )
 

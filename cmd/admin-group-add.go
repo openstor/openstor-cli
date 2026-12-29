@@ -22,10 +22,10 @@ import (
 	"strings"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
 	"github.com/openstor/openstor-sdk/v8/pkg/admin"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -74,28 +74,28 @@ func (u groupMessage) String() string {
 	case "list":
 		var s []string
 		for _, g := range u.Groups {
-			s = append(s, console.Colorize("GroupMessage", g))
+			s = append(s, term.Colorize("GroupMessage", g))
 		}
 		return strings.Join(s, "\n")
 	case "disable":
-		return console.Colorize("GroupMessage", "Disabled group `"+u.GroupName+"` successfully.")
+		return term.Colorize("GroupMessage", "Disabled group `"+u.GroupName+"` successfully.")
 	case "enable":
-		return console.Colorize("GroupMessage", "Enabled group `"+u.GroupName+"` successfully.")
+		return term.Colorize("GroupMessage", "Enabled group `"+u.GroupName+"` successfully.")
 	case "add":
 		membersStr := fmt.Sprintf("{%s}", strings.Join(u.Members, ","))
-		return console.Colorize("GroupMessage", "Added members "+membersStr+" to group "+u.GroupName+" successfully.")
+		return term.Colorize("GroupMessage", "Added members "+membersStr+" to group "+u.GroupName+" successfully.")
 	case "remove":
 		if len(u.Members) > 0 {
 			membersStr := fmt.Sprintf("{%s}", strings.Join(u.Members, ","))
-			return console.Colorize("GroupMessage", "Removed members "+membersStr+" from group "+u.GroupName+" successfully.")
+			return term.Colorize("GroupMessage", "Removed members "+membersStr+" from group "+u.GroupName+" successfully.")
 		}
-		return console.Colorize("GroupMessage", "Removed group "+u.GroupName+" successfully.")
+		return term.Colorize("GroupMessage", "Removed group "+u.GroupName+" successfully.")
 	case "info":
 		return strings.Join([]string{
-			console.Colorize("GroupMessage", "Group: "+u.GroupName),
-			console.Colorize("GroupMessage", "Status: "+u.GroupStatus),
-			console.Colorize("GroupMessage", "Policy: "+u.GroupPolicy),
-			console.Colorize("GroupMessage", "Members: "+strings.Join(u.Members, ",")),
+			term.Colorize("GroupMessage", "Group: "+u.GroupName),
+			term.Colorize("GroupMessage", "Status: "+u.GroupStatus),
+			term.Colorize("GroupMessage", "Policy: "+u.GroupPolicy),
+			term.Colorize("GroupMessage", "Members: "+strings.Join(u.Members, ",")),
 		}, "\n")
 
 	}
@@ -114,7 +114,7 @@ func (u groupMessage) JSON() string {
 func mainAdminGroupAdd(ctx *cli.Command) error {
 	checkAdminGroupAddSyntax(ctx)
 
-	console.SetColor("GroupMessage", color.New(color.FgGreen))
+	term.SetColor("GroupMessage", color.New(color.FgGreen))
 
 	// Get the alias parameter from cli
 	args := ctx.Args().Slice()

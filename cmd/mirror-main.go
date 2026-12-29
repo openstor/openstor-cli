@@ -30,12 +30,12 @@ import (
 	"time"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
 	minio "github.com/openstor/openstor-sdk/v8"
 	"github.com/openstor/openstor-sdk/v8/pkg/encrypt"
 	"github.com/openstor/openstor-sdk/v8/pkg/notification"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promauto"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
@@ -288,7 +288,7 @@ type mirrorMessage struct {
 
 // String colorized mirror message
 func (m mirrorMessage) String() string {
-	return console.Colorize("Mirror", fmt.Sprintf("`%s` -> `%s`", m.Source, m.Target))
+	return term.Colorize("Mirror", fmt.Sprintf("`%s` -> `%s`", m.Source, m.Target))
 }
 
 // JSON jsonified mirror message
@@ -1092,7 +1092,7 @@ func runMirror(ctx context.Context, srcURL, dstURL string, cli *cli.Command, enc
 // Main entry point for mirror command.
 func mainMirror(cliCtx *cli.Command) error {
 	// Additional command specific theme customization.
-	console.SetColor("Mirror", color.New(color.FgGreen, color.Bold))
+	term.SetColor("Mirror", color.New(color.FgGreen, color.Bold))
 
 	ctx, cancelMirror := context.WithCancel(globalContext)
 	defer cancelMirror()

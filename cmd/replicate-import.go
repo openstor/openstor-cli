@@ -21,10 +21,10 @@ import (
 	"os"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
 	"github.com/openstor/openstor-sdk/v8/pkg/replication"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -75,7 +75,7 @@ func (r replicateImportMessage) JSON() string {
 }
 
 func (r replicateImportMessage) String() string {
-	return console.Colorize("replicateImportMessage", "Replication configuration successfully set on `"+r.URL+"`.")
+	return term.Colorize("replicateImportMessage", "Replication configuration successfully set on `"+r.URL+"`.")
 }
 
 // readReplicationConfig read from stdin, returns XML.
@@ -96,7 +96,7 @@ func mainReplicateImport(cliCtx *cli.Command) error {
 	ctx, cancelReplicateImport := context.WithCancel(globalContext)
 	defer cancelReplicateImport()
 
-	console.SetColor("replicateImportMessage", color.New(color.FgGreen))
+	term.SetColor("replicateImportMessage", color.New(color.FgGreen))
 	checkReplicateImportSyntax(cliCtx)
 
 	// Get the alias parameter from cli

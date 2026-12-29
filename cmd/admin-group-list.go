@@ -20,8 +20,8 @@ import (
 	"context"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -58,7 +58,7 @@ func checkAdminGroupListSyntax(ctx *cli.Command) {
 func mainAdminGroupList(ctx *cli.Command) error {
 	checkAdminGroupListSyntax(ctx)
 
-	console.SetColor("GroupMessage", color.New(color.FgGreen))
+	term.SetColor("GroupMessage", color.New(color.FgGreen))
 
 	// Get the alias parameter from cli
 	args := ctx.Args().Slice()

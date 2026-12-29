@@ -20,9 +20,9 @@ import (
 	"context"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -56,7 +56,7 @@ type serviceStopMessage struct {
 
 // String colorized make bucket message.
 func (s serviceStopMessage) String() string {
-	return console.Colorize("ServiceStop", "Stopped `"+s.ServerURL+"` successfully.")
+	return term.Colorize("ServiceStop", "Stopped `"+s.ServerURL+"` successfully.")
 }
 
 // JSON jsonified make bucket message.
@@ -80,7 +80,7 @@ func mainAdminServiceStop(ctx *cli.Command) error {
 	checkAdminServiceStopSyntax(ctx)
 
 	// Set color.
-	console.SetColor("ServiceStop", color.New(color.FgGreen, color.Bold))
+	term.SetColor("ServiceStop", color.New(color.FgGreen, color.Bold))
 
 	// Get the alias parameter from cli
 	args := ctx.Args().Slice()

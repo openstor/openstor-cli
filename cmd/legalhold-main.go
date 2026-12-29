@@ -22,10 +22,10 @@ import (
 	"fmt"
 	"net/http"
 
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
 	minio "github.com/openstor/openstor-sdk/v8"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -44,7 +44,7 @@ var legalHoldCmd = &cli.Command{
 	Commands: legalHoldSubcommands,
 }
 
-// Structured message depending on the type of console.
+// Structured message depending on the type of term.
 type legalHoldCmdMessage struct {
 	LegalHold minio.LegalHoldStatus `json:"legalhold"`
 	URLPath   string                `json:"urlpath"`
@@ -57,7 +57,7 @@ type legalHoldCmdMessage struct {
 // Colorized message for console printing.
 func (l legalHoldCmdMessage) String() string {
 	if l.Err != nil {
-		return console.Colorize("LegalHoldMessageFailure", "Unable to set object legal hold status `"+l.Key+"`. "+l.Err.Error())
+		return term.Colorize("LegalHoldMessageFailure", "Unable to set object legal hold status `"+l.Key+"`. "+l.Err.Error())
 	}
 	op := "set"
 	if l.LegalHold == minio.LegalHoldDisabled {
@@ -69,7 +69,7 @@ func (l legalHoldCmdMessage) String() string {
 		msg += fmt.Sprintf(" (version-id=%s)", l.VersionID)
 	}
 	msg += "."
-	return console.Colorize("LegalHoldSuccess", msg)
+	return term.Colorize("LegalHoldSuccess", msg)
 }
 
 // JSON'ified message for scripting.

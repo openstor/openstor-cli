@@ -21,10 +21,10 @@ import (
 	"errors"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
 	"github.com/openstor/openstor-sdk/v8/pkg/replication"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -107,16 +107,16 @@ func (l replicateRemoveMessage) JSON() string {
 
 func (l replicateRemoveMessage) String() string {
 	if l.ID != "" {
-		return console.Colorize("replicateRemoveMessage", "Replication configuration rule with ID `"+l.ID+"`removed from "+l.URL+".")
+		return term.Colorize("replicateRemoveMessage", "Replication configuration rule with ID `"+l.ID+"`removed from "+l.URL+".")
 	}
-	return console.Colorize("replicateRemoveMessage", "Replication configuration removed from "+l.URL+" successfully.")
+	return term.Colorize("replicateRemoveMessage", "Replication configuration removed from "+l.URL+" successfully.")
 }
 
 func mainReplicateRemove(cliCtx *cli.Command) error {
 	ctx, cancelReplicateRemove := context.WithCancel(globalContext)
 	defer cancelReplicateRemove()
 
-	console.SetColor("replicateRemoveMessage", color.New(color.FgGreen))
+	term.SetColor("replicateRemoveMessage", color.New(color.FgGreen))
 
 	checkReplicateRemoveSyntax(cliCtx)
 

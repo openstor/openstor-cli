@@ -22,10 +22,10 @@ import (
 
 	humanize "github.com/dustin/go-humanize"
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
 	"github.com/openstor/openstor-sdk/v8/pkg/admin"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -56,13 +56,13 @@ type quotaMessage struct {
 func (q quotaMessage) String() string {
 	switch q.op {
 	case "set":
-		return console.Colorize("QuotaMessage",
+		return term.Colorize("QuotaMessage",
 			fmt.Sprintf("Successfully set bucket quota of %s with %s type on `%s`", humanize.IBytes(q.Quota), q.QuotaType, q.Bucket))
 	case "unset":
-		return console.Colorize("QuotaMessage",
+		return term.Colorize("QuotaMessage",
 			fmt.Sprintf("Successfully cleared bucket quota configured on `%s`", q.Bucket))
 	default:
-		return console.Colorize("QuotaInfo",
+		return term.Colorize("QuotaInfo",
 			fmt.Sprintf("Bucket `%s` has %s quota of %s", q.Bucket, q.QuotaType, humanize.IBytes(q.Quota)))
 	}
 }
@@ -133,8 +133,8 @@ func checkAdminBucketQuotaSyntax(ctx *cli.Command) {
 func mainAdminBucketQuota(ctx *cli.Command) error {
 	checkAdminBucketQuotaSyntax(ctx)
 
-	console.SetColor("QuotaMessage", color.New(color.FgGreen))
-	console.SetColor("QuotaInfo", color.New(color.FgBlue))
+	term.SetColor("QuotaMessage", color.New(color.FgGreen))
+	term.SetColor("QuotaInfo", color.New(color.FgBlue))
 
 	// Get the alias parameter from cli
 	args := ctx.Args().Slice()

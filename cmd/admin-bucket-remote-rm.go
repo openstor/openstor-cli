@@ -20,9 +20,9 @@ import (
 	"context"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	"github.com/openstor/openstor-cli/pkg/probe"
 	"github.com/openstor/openstor-sdk/v8/pkg/admin"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -67,7 +67,7 @@ func checkAdminBucketRemoteRemoveSyntax(ctx *cli.Command) {
 func mainAdminBucketRemoteRemove(ctx *cli.Command) error {
 	checkAdminBucketRemoteRemoveSyntax(ctx)
 
-	console.SetColor("RemoteMessage", color.New(color.FgGreen))
+	term.SetColor("RemoteMessage", color.New(color.FgGreen))
 
 	// Get the alias parameter from cli
 	args := ctx.Args().Slice()

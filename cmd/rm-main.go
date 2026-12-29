@@ -27,10 +27,10 @@ import (
 	"time"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
 	minio "github.com/openstor/openstor-sdk/v8"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -151,7 +151,7 @@ EXAMPLES:
 `,
 }
 
-// Structured message depending on the type of console.
+// Structured message depending on the type of term.
 type rmMessage struct {
 	Status    string    `json:"status"`
 	Key       string    `json:"key"`
@@ -162,7 +162,7 @@ type rmMessage struct {
 
 // Colorized message for console printing.
 func (r rmMessage) String() string {
-	msg := console.Colorize("Remove", fmt.Sprintf("Removing `%s`", r.Key))
+	msg := term.Colorize("Remove", fmt.Sprintf("Removing `%s`", r.Key))
 	if r.VersionID != "" {
 		if !r.ModTime.IsZero() {
 			msg += fmt.Sprintf(" (versionId=%s, modTime=%s)", r.VersionID, r.ModTime)
@@ -493,7 +493,7 @@ func mainRm(cliCtx *cli.Command) error {
 	}
 
 	// Set color.
-	console.SetColor("Remove", color.New(color.FgGreen, color.Bold))
+	term.SetColor("Remove", color.New(color.FgGreen, color.Bold))
 
 	var rerr error
 	var e error

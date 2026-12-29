@@ -20,8 +20,8 @@ import (
 	"context"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -61,7 +61,7 @@ func checkAdminPolicyRemoveSyntax(ctx *cli.Command) {
 func mainAdminPolicyRemove(ctx *cli.Command) error {
 	checkAdminPolicyRemoveSyntax(ctx)
 
-	console.SetColor("PolicyMessage", color.New(color.FgGreen))
+	term.SetColor("PolicyMessage", color.New(color.FgGreen))
 
 	// Get the alias parameter from cli
 	args := ctx.Args().Slice()

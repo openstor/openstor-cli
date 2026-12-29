@@ -23,10 +23,10 @@ import (
 	"time"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
 	"github.com/openstor/openstor-sdk/v8/pkg/admin"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -128,7 +128,7 @@ func (l logMessage) String() string {
 			apiString = apiString + ", object=" + l.API.Args.Object
 		}
 		apiString += ")"
-		fmt.Fprintf(b, "\n%s %s", hostStr, console.Colorize("API", apiString))
+		fmt.Fprintf(b, "\n%s %s", hostStr, term.Colorize("API", apiString))
 	}
 	if l.Time != "" {
 		fmt.Fprintf(b, "\n%s Time: %s", hostStr, getLogTime(l.Time))
@@ -147,7 +147,7 @@ func (l logMessage) String() string {
 	}
 	if l.Trace != nil {
 		if l.Trace.Message != "" {
-			fmt.Fprintf(b, "\n%s Error: %s", hostStr, console.Colorize("LogMessage", l.Trace.Message))
+			fmt.Fprintf(b, "\n%s Error: %s", hostStr, term.Colorize("LogMessage", l.Trace.Message))
 		}
 		if l.Trace.Variables != nil {
 			for key, value := range l.Trace.Variables {
@@ -171,10 +171,10 @@ func (l logMessage) String() string {
 func mainAdminConsole(ctx *cli.Command) error {
 	// Check for command syntax
 	checkAdminLogSyntax(ctx)
-	console.SetColor("LogMessage", color.New(color.Bold, color.FgRed))
-	console.SetColor("Api", color.New(color.Bold, color.FgWhite))
+	term.SetColor("LogMessage", color.New(color.Bold, color.FgRed))
+	term.SetColor("Api", color.New(color.Bold, color.FgWhite))
 	for _, c := range colors {
-		console.SetColor(fmt.Sprintf("Node%d", c), color.New(c))
+		term.SetColor(fmt.Sprintf("Node%d", c), color.New(c))
 	}
 	aliasedURL := ctx.Args().Get(0)
 	var node string

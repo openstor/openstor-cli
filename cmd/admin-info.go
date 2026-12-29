@@ -28,10 +28,10 @@ import (
 	humanize "github.com/dustin/go-humanize"
 	"github.com/dustin/go-humanize/english"
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
 	"github.com/openstor/openstor-sdk/v8/pkg/admin"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -95,9 +95,9 @@ func (u clusterStruct) String() (msg string) {
 	var totalOfflineDisksCluster int
 
 	// Color palette initialization
-	console.SetColor("Info", color.New(color.FgGreen, color.Bold))
-	console.SetColor("InfoFail", color.New(color.FgRed, color.Bold))
-	console.SetColor("InfoWarning", color.New(color.FgYellow, color.Bold))
+	term.SetColor("Info", color.New(color.FgGreen, color.Bold))
+	term.SetColor("InfoFail", color.New(color.FgRed, color.Bold))
+	term.SetColor("InfoWarning", color.New(color.FgYellow, color.Bold))
 
 	// OpenStor server type default
 	backendType := "Unknown"
@@ -113,9 +113,9 @@ func (u clusterStruct) String() (msg string) {
 		}
 	}
 
-	coloredDot := console.Colorize("Info", dot)
+	coloredDot := term.Colorize("Info", dot)
 	if admin.ItemState(u.Info.Mode) == admin.ItemInitializing {
-		coloredDot = console.Colorize("InfoWarning", dot)
+		coloredDot = term.Colorize("InfoWarning", dot)
 	}
 
 	// Loop through each server and put together info for each one
@@ -124,8 +124,8 @@ func (u clusterStruct) String() (msg string) {
 		// If offline, error out
 		if srv.State == "offline" {
 			// "PrintB" is color blue in console library package
-			msg += fmt.Sprintf("%s  %s\n", console.Colorize("InfoFail", dot), console.Colorize("PrintB", srv.Endpoint))
-			msg += fmt.Sprintf("   Uptime: %s\n", console.Colorize("InfoFail", "offline"))
+			msg += fmt.Sprintf("%s  %s\n", term.Colorize("InfoFail", dot), term.Colorize("PrintB", srv.Endpoint))
+			msg += fmt.Sprintf("   Uptime: %s\n", term.Colorize("InfoFail", "offline"))
 
 			if backendType != "FS" {
 				// Info about drives on a server, only available for non-FS types
@@ -148,7 +148,7 @@ func (u clusterStruct) String() (msg string) {
 				totalOfflineDisksCluster += OffDisks
 
 				dispNoOfDisks = strconv.Itoa(OnDisks) + "/" + strconv.Itoa(totalDisksPerServer)
-				msg += fmt.Sprintf("   Drives: %s %s\n", dispNoOfDisks, console.Colorize("InfoFail", "OK "))
+				msg += fmt.Sprintf("   Drives: %s %s\n", dispNoOfDisks, term.Colorize("InfoFail", "OK "))
 			}
 
 			msg += "\n"
@@ -158,10 +158,10 @@ func (u clusterStruct) String() (msg string) {
 		}
 
 		// Print server title
-		msg += fmt.Sprintf("%s  %s\n", coloredDot, console.Colorize("PrintB", srv.Endpoint))
+		msg += fmt.Sprintf("%s  %s\n", coloredDot, term.Colorize("PrintB", srv.Endpoint))
 
 		// Uptime
-		msg += fmt.Sprintf("   Uptime: %s\n", console.Colorize("Info",
+		msg += fmt.Sprintf("   Uptime: %s\n", term.Colorize("Info",
 			humanize.RelTime(time.Now(), time.Now().Add(time.Duration(srv.Uptime)*time.Second), "", "")))
 
 		// Version
@@ -181,7 +181,7 @@ func (u clusterStruct) String() (msg string) {
 				}
 			}
 			displayNwInfo := strconv.Itoa(connectionAlive) + "/" + totalNodes
-			msg += fmt.Sprintf("   Network: %s %s\n", displayNwInfo, console.Colorize("Info", "OK "))
+			msg += fmt.Sprintf("   Network: %s %s\n", displayNwInfo, term.Colorize("Info", "OK "))
 		}
 
 		if backendType != "FS" {
@@ -205,7 +205,7 @@ func (u clusterStruct) String() (msg string) {
 			totalOfflineDisksCluster += OffDisks
 
 			dispNoOfDisks = strconv.Itoa(OnDisks) + "/" + strconv.Itoa(totalDisksPerServer)
-			msg += fmt.Sprintf("   Drives: %s %s\n", dispNoOfDisks, console.Colorize("Info", "OK "))
+			msg += fmt.Sprintf("   Drives: %s %s\n", dispNoOfDisks, term.Colorize("Info", "OK "))
 
 		}
 

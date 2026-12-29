@@ -21,10 +21,10 @@ import (
 
 	humanize "github.com/dustin/go-humanize"
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
 	"github.com/openstor/openstor-sdk/v8/pkg/replication"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -76,7 +76,7 @@ func printReplicateStatusHeader() {
 		return
 	}
 	maxLen := 15
-	console.Println(console.Colorize("Headers", newPrettyTable(" | ",
+	term.Println(term.Colorize("Headers", newPrettyTable(" | ",
 		Field{"Status", 20},
 		Field{"Size", maxLen},
 		Field{"Count", maxLen},
@@ -98,24 +98,24 @@ func (s replicateStatusMessage) String() string {
 		if row[1] == "0 B" && i == 1 {
 			th = theme[0]
 		}
-		r := console.Colorize(th, newPrettyTable(" | ",
+		r := term.Colorize(th, newPrettyTable(" | ",
 			Field{"Status", 20},
 			Field{"Size", maxLen},
 			Field{"Count", maxLen},
 		).buildRow(row[0], row[1], row[2])+"\n")
 		rows += r
 	}
-	return console.Colorize("replicateStatusMessage", rows)
+	return term.Colorize("replicateStatusMessage", rows)
 }
 
 func mainReplicateStatus(cliCtx *cli.Command) error {
 	ctx, cancelReplicateStatus := context.WithCancel(globalContext)
 	defer cancelReplicateStatus()
 
-	console.SetColor("Headers", color.New(color.FgGreen))
-	console.SetColor("Replica", color.New(color.Bold, color.FgCyan))
-	console.SetColor("Failed", color.New(color.Bold, color.FgRed))
-	console.SetColor("Pending", color.New(color.Bold, color.FgWhite))
+	term.SetColor("Headers", color.New(color.FgGreen))
+	term.SetColor("Replica", color.New(color.Bold, color.FgCyan))
+	term.SetColor("Failed", color.New(color.Bold, color.FgRed))
+	term.SetColor("Pending", color.New(color.Bold, color.FgWhite))
 
 	checkReplicateStatusSyntax(cliCtx)
 

@@ -21,11 +21,11 @@ import (
 	"os"
 	"strings"
 
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
 	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 	iampolicy "github.com/openstor/openstor-sdk/v8/pkg/iampolicy"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -110,7 +110,7 @@ func (u svcAcctMessage) String() string {
 		} else {
 			policyField = "embedded"
 		}
-		return console.Colorize("UserMessage", strings.Join(
+		return term.Colorize("UserMessage", strings.Join(
 			[]string{
 				fmt.Sprintf("AccessKey: %s", u.AccessKey),
 				fmt.Sprintf("ParentUser: %s", u.ParentUser),
@@ -119,15 +119,15 @@ func (u svcAcctMessage) String() string {
 				// fmt.Sprintf("MemberOf: %s", strings.Join(u.MemberOf, ",")),
 			}, "\n"))
 	case "rm":
-		return console.Colorize("UserMessage", "Removed service account `"+u.AccessKey+"` successfully.")
+		return term.Colorize("UserMessage", "Removed service account `"+u.AccessKey+"` successfully.")
 	case "disable":
-		return console.Colorize("UserMessage", "Disabled service account `"+u.AccessKey+"` successfully.")
+		return term.Colorize("UserMessage", "Disabled service account `"+u.AccessKey+"` successfully.")
 	case "enable":
-		return console.Colorize("UserMessage", "Enabled service account `"+u.AccessKey+"` successfully.")
+		return term.Colorize("UserMessage", "Enabled service account `"+u.AccessKey+"` successfully.")
 	case "add":
-		return console.Colorize("UserMessage", "Added service account `"+u.AccessKey+"` successfully.")
+		return term.Colorize("UserMessage", "Added service account `"+u.AccessKey+"` successfully.")
 	case "set":
-		return console.Colorize("UserMessage", "Edited service account `"+u.AccessKey+"` successfully.")
+		return term.Colorize("UserMessage", "Edited service account `"+u.AccessKey+"` successfully.")
 	}
 	return ""
 }

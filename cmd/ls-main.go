@@ -23,9 +23,9 @@ import (
 	"time"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	"github.com/openstor/openstor-cli/pkg/ioutils"
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -176,15 +176,15 @@ func mainList(cliCtx *cli.Command) error {
 	defer cancelList()
 
 	// Additional command specific theme customization.
-	console.SetColor("File", color.New(color.Bold))
-	console.SetColor("DEL", color.New(color.FgRed))
-	console.SetColor("PUT", color.New(color.FgGreen))
-	console.SetColor("VersionID", color.New(color.FgHiBlue))
-	console.SetColor("VersionOrd", color.New(color.FgHiMagenta))
-	console.SetColor("Dir", color.New(color.FgCyan, color.Bold))
-	console.SetColor("Size", color.New(color.FgYellow))
-	console.SetColor("Time", color.New(color.FgGreen))
-	console.SetColor("Summarize", color.New(color.Bold))
+	term.SetColor("File", color.New(color.Bold))
+	term.SetColor("DEL", color.New(color.FgRed))
+	term.SetColor("PUT", color.New(color.FgGreen))
+	term.SetColor("VersionID", color.New(color.FgHiBlue))
+	term.SetColor("VersionOrd", color.New(color.FgHiMagenta))
+	term.SetColor("Dir", color.New(color.FgCyan, color.Bold))
+	term.SetColor("Size", color.New(color.FgYellow))
+	term.SetColor("Time", color.New(color.FgGreen))
+	term.SetColor("Summarize", color.New(color.Bold))
 
 	// check 'ls' cliCtx arguments.
 	args, isRecursive, isIncomplete, isSummary, timeRef, withOlderVersions := checkListSyntax(ctx, cliCtx)

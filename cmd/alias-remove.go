@@ -18,7 +18,7 @@ package cmd
 
 import (
 	"github.com/fatih/color"
-	"github.com/openstor/openstor/pkg/console"
+	"github.com/openstor/openstor-cli/internal/term"
 	"github.com/urfave/cli/v3"
 )
 
@@ -68,7 +68,7 @@ func checkAliasRemoveSyntax(ctx *cli.Command) {
 func mainAliasRemove(ctx *cli.Command) error {
 	checkAliasRemoveSyntax(ctx)
 
-	console.SetColor("AliasMessage", color.New(color.FgGreen))
+	term.SetColor("AliasMessage", color.New(color.FgGreen))
 
 	args := ctx.Args().Slice()
 	alias := argumentAt(args, 0)

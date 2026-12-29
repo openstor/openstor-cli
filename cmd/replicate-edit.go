@@ -23,10 +23,10 @@ import (
 	"strings"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
 	"github.com/openstor/openstor-sdk/v8/pkg/replication"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -122,16 +122,16 @@ func (l replicateEditMessage) JSON() string {
 
 func (l replicateEditMessage) String() string {
 	if l.ID != "" {
-		return console.Colorize("replicateEditMessage", "Replication configuration rule with ID `"+l.ID+"` applied to "+l.URL+".")
+		return term.Colorize("replicateEditMessage", "Replication configuration rule with ID `"+l.ID+"` applied to "+l.URL+".")
 	}
-	return console.Colorize("replicateEditMessage", "Replication configuration rule applied to "+l.URL+" successfully.")
+	return term.Colorize("replicateEditMessage", "Replication configuration rule applied to "+l.URL+" successfully.")
 }
 
 func mainReplicateEdit(cliCtx *cli.Command) error {
 	ctx, cancelReplicateEdit := context.WithCancel(globalContext)
 	defer cancelReplicateEdit()
 
-	console.SetColor("replicateEditMessage", color.New(color.FgGreen))
+	term.SetColor("replicateEditMessage", color.New(color.FgGreen))
 
 	checkReplicateEditSyntax(cliCtx)
 

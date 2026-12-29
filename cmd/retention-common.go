@@ -24,13 +24,13 @@ import (
 	"strings"
 	"time"
 
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
 	minio "github.com/openstor/openstor-sdk/v8"
-	"github.com/openstor/openstor/pkg/console"
 )
 
-// Structured message depending on the type of console.
+// Structured message depending on the type of term.
 type retentionCmdMessage struct {
 	Op                lockOpType          `json:"op"`
 	Mode              minio.RetentionMode `json:"mode"`
@@ -68,7 +68,7 @@ func (m retentionCmdMessage) String() string {
 		}
 	}
 	msg += "."
-	return console.Colorize(color, msg)
+	return term.Colorize(color, msg)
 }
 
 // JSON'ified message for scripting.
@@ -89,7 +89,7 @@ const (
 	lockOpSet   = "set"
 )
 
-// Structured message depending on the type of console.
+// Structured message depending on the type of term.
 type retentionBucketMessage struct {
 	Op                lockOpType          `json:"op"`
 	Enabled           string              `json:"enabled"`
@@ -102,18 +102,18 @@ type retentionBucketMessage struct {
 // Colorized message for console printing.
 func (m retentionBucketMessage) String() string {
 	if m.Op == lockOpClear {
-		return console.Colorize("RetentionSuccess", "Object lock configuration cleared successfully.")
+		return term.Colorize("RetentionSuccess", "Object lock configuration cleared successfully.")
 	}
 	// info/set command
 	if m.Mode == "" && m.EventHoldDuration == "" {
-		return console.Colorize("RetentionNotFound", "No locking mode is enabled.")
+		return term.Colorize("RetentionNotFound", "No locking mode is enabled.")
 	}
 	if m.EventHoldDuration == "" {
 		if m.Validity == "" {
-			return console.Colorize("RetentionSuccess", fmt.Sprintf("%s mode is enabled.", console.Colorize("Mode", m.Mode)))
+			return term.Colorize("RetentionSuccess", fmt.Sprintf("%s mode is enabled.", term.Colorize("Mode", m.Mode)))
 		}
-		return console.Colorize("RetentionSuccess", fmt.Sprintf("%s mode is enabled for %s.",
-			console.Colorize("Mode", m.Mode), console.Colorize("Validity", m.Validity)))
+		return term.Colorize("RetentionSuccess", fmt.Sprintf("%s mode is enabled for %s.",
+			term.Colorize("Mode", m.Mode), term.Colorize("Validity", m.Validity)))
 	}
 	details := []string{}
 	if m.Mode != "" {
@@ -124,7 +124,7 @@ func (m retentionBucketMessage) String() string {
 		details = append(details, modeText)
 	}
 	details = append(details, "event hold for "+m.EventHoldDuration)
-	return console.Colorize("RetentionSuccess", "Object lock configuration: "+strings.Join(details, ", ")+".")
+	return term.Colorize("RetentionSuccess", "Object lock configuration: "+strings.Join(details, ", ")+".")
 }
 
 // JSON'ified message for scripting.

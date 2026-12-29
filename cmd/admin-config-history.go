@@ -23,9 +23,9 @@ import (
 	"text/template"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -117,8 +117,8 @@ func mainAdminConfigHistory(ctx *cli.Command) error {
 
 	checkAdminConfigHistorySyntax(ctx)
 
-	console.SetColor("ConfigHistoryMessageRestoreID", color.New(color.Bold))
-	console.SetColor("ConfigHistoryMessageTime", color.New(color.FgGreen))
+	term.SetColor("ConfigHistoryMessageRestoreID", color.New(color.Bold))
+	term.SetColor("ConfigHistoryMessageTime", color.New(color.FgGreen))
 
 	// Get the alias parameter from cli
 	args := ctx.Args().Slice()

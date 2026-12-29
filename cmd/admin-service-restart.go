@@ -22,10 +22,10 @@ import (
 	"time"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
 	"github.com/openstor/openstor-sdk/v8/pkg/admin"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -59,7 +59,7 @@ type serviceRestartCommand struct {
 
 // String colorized service restart command message.
 func (s serviceRestartCommand) String() string {
-	return console.Colorize("ServiceRestart", "Restart command successfully sent to `"+s.ServerURL+"`. Type Ctrl-C or wait to see the status of the restart.")
+	return term.Colorize("ServiceRestart", "Restart command successfully sent to `"+s.ServerURL+"`. Type Ctrl-C or wait to see the status of the restart.")
 }
 
 // JSON jsonified service restart command message.
@@ -80,9 +80,9 @@ type serviceRestartMessage struct {
 // String colorized service restart message.
 func (s serviceRestartMessage) String() string {
 	if s.Err == nil {
-		return console.Colorize("ServiceRestart", "\nRestarted `"+s.ServerURL+"` successfully.")
+		return term.Colorize("ServiceRestart", "\nRestarted `"+s.ServerURL+"` successfully.")
 	}
-	return console.Colorize("FailedServiceRestart", "Failed to restart `"+s.ServerURL+"`. error: "+s.Err.Error())
+	return term.Colorize("FailedServiceRestart", "Failed to restart `"+s.ServerURL+"`. error: "+s.Err.Error())
 }
 
 // JSON jsonified service restart message.
@@ -106,10 +106,10 @@ func mainAdminServiceRestart(ctx *cli.Command) error {
 	checkAdminServiceRestartSyntax(ctx)
 
 	// Set color.
-	console.SetColor("ServiceOffline", color.New(color.FgRed, color.Bold))
-	console.SetColor("ServiceInitializing", color.New(color.FgYellow, color.Bold))
-	console.SetColor("ServiceRestart", color.New(color.FgGreen, color.Bold))
-	console.SetColor("FailedServiceRestart", color.New(color.FgRed, color.Bold))
+	term.SetColor("ServiceOffline", color.New(color.FgRed, color.Bold))
+	term.SetColor("ServiceInitializing", color.New(color.FgYellow, color.Bold))
+	term.SetColor("ServiceRestart", color.New(color.FgGreen, color.Bold))
+	term.SetColor("FailedServiceRestart", color.New(color.FgRed, color.Bold))
 
 	// Get the alias parameter from cli
 	args := ctx.Args().Slice()

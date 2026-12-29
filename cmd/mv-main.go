@@ -23,8 +23,8 @@ import (
 	"sync"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -254,7 +254,7 @@ func mainMove(cliCtx *cli.Command) error {
 	}
 
 	// Additional command speific theme customization.
-	console.SetColor("Copy", color.New(color.FgGreen, color.Bold))
+	term.SetColor("Copy", color.New(color.FgGreen, color.Bold))
 
 	recursive := cliCtx.Bool("recursive")
 	olderThan := cliCtx.String("older-than")
@@ -311,7 +311,7 @@ func mainMove(cliCtx *cli.Command) error {
 		session.Delete()
 	}
 
-	console.Colorize("Copy", "Waiting for move operations to complete")
+	term.Colorize("Copy", "Waiting for move operations to complete")
 	rmManager.close()
 
 	return e

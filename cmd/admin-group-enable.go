@@ -21,9 +21,9 @@ import (
 	"errors"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	"github.com/openstor/openstor-cli/pkg/probe"
 	"github.com/openstor/openstor-sdk/v8/pkg/admin"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -60,7 +60,7 @@ func checkAdminGroupEnableSyntax(ctx *cli.Command) {
 func mainAdminGroupEnableDisable(ctx *cli.Command) error {
 	checkAdminGroupEnableSyntax(ctx)
 
-	console.SetColor("GroupMessage", color.New(color.FgGreen))
+	term.SetColor("GroupMessage", color.New(color.FgGreen))
 
 	// Get the alias parameter from cli
 	args := ctx.Args().Slice()

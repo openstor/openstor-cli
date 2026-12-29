@@ -23,10 +23,10 @@ import (
 	"os"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
 	iampolicy "github.com/openstor/openstor-sdk/v8/pkg/iampolicy"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -99,14 +99,14 @@ func (u userPolicyMessage) String() string {
 			Field{"Policy", policyFieldMaxLen},
 		).buildRow(u.Policy)
 	case "remove":
-		return console.Colorize("PolicyMessage", "Removed policy `"+u.Policy+"` successfully.")
+		return term.Colorize("PolicyMessage", "Removed policy `"+u.Policy+"` successfully.")
 	case "add":
-		return console.Colorize("PolicyMessage", "Added policy `"+u.Policy+"` successfully.")
+		return term.Colorize("PolicyMessage", "Added policy `"+u.Policy+"` successfully.")
 	case "set", "unset":
-		return console.Colorize("PolicyMessage",
+		return term.Colorize("PolicyMessage",
 			fmt.Sprintf("Policy `%s` is %s on %s `%s`", u.Policy, u.op, u.accountType(), u.UserOrGroup))
 	case "update":
-		return console.Colorize("PolicyMessage",
+		return term.Colorize("PolicyMessage",
 			fmt.Sprintf("Policy `%s` is added to %s `%s`", u.Policy, u.accountType(), u.UserOrGroup))
 	}
 
@@ -125,7 +125,7 @@ func (u userPolicyMessage) JSON() string {
 func mainAdminPolicyAdd(ctx *cli.Command) error {
 	checkAdminPolicyAddSyntax(ctx)
 
-	console.SetColor("PolicyMessage", color.New(color.FgGreen))
+	term.SetColor("PolicyMessage", color.New(color.FgGreen))
 
 	// Get the alias parameter from cli
 	args := ctx.Args().Slice()

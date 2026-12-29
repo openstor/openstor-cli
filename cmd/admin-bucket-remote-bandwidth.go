@@ -25,10 +25,10 @@ import (
 
 	"github.com/dustin/go-humanize"
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
 	"github.com/openstor/openstor-sdk/v8/pkg/admin"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -85,7 +85,7 @@ func printTable(report admin.Report, bits bool, iec bool) {
 	}
 
 	cellText := make([][]string, len(report.Report.BucketStats)+1) // 1 for the header
-	tbl := console.NewTable(printColors, []bool{false, false, false}, 0)
+	tbl := term.NewTable(printColors, []bool{false, false, false}, 0)
 	bucketTitle := fmt.Sprintf("%-16v", "Bucket")
 	cellText[0] = []string{
 		bucketTitle,
@@ -128,7 +128,7 @@ func printTable(report admin.Report, bits bool, iec bool) {
 	if len(report.Report.BucketStats) > 0 {
 		err := tbl.DisplayTable(cellText)
 		if err != nil {
-			console.Error(err)
+			term.Error(err)
 		}
 	}
 }
@@ -163,7 +163,7 @@ func mainAdminBwInfo(ctx *cli.Command) error {
 				if strings.Contains(report.Err.Error(), "EOF") {
 					continue
 				}
-				console.Error(report.Err)
+				term.Error(report.Err)
 			}
 			printBandwidth(report, firstPrint, bandwidthUnitsString == "bi" || bandwidthUnitsString == "b",
 				bandwidthUnitsString == "bi" || bandwidthUnitsString == "Bi")
@@ -182,12 +182,12 @@ func printBandwidth(report admin.Report, firstPrint bool, bits bool, iec bool) {
 	if globalJSON {
 		reportJSON, e := json.MarshalIndent(report, "", "  ")
 		fatalIf(probe.NewError(e), "Unable to marshal to JSON")
-		console.Println(string(reportJSON))
+		term.Println(string(reportJSON))
 		time.Sleep(1 * time.Second)
 		return
 	}
 	if len(report.Report.BucketStats) > 0 {
-		console.RewindLines(rewindLines)
+		term.RewindLines(rewindLines)
 		// For the next iteration, rewind lines
 		printTable(report, bits, iec)
 	}

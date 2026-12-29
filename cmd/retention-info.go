@@ -23,10 +23,10 @@ import (
 	"time"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
 	minio "github.com/openstor/openstor-sdk/v8"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -105,7 +105,7 @@ func parseInfoRetentionArgs(cliCtx *cli.Command) (target, versionID string, recu
 	return
 }
 
-// Structured message depending on the type of console.
+// Structured message depending on the type of term.
 type retentionInfoMessage struct {
 	Mode              minio.RetentionMode `json:"mode"`
 	Until             time.Time           `json:"until"`
@@ -143,14 +143,14 @@ func (m *retentionInfoMessageList) SetEventHold(status, duration string) {
 // Colorized message for console printing.
 func (m retentionInfoMessageList) String() string {
 	if m.Err != nil {
-		return console.Colorize("RetentionFailure", fmt.Sprintf("Unable to get get object retention on `%s`: %s", m.URLPath, m.Err))
+		return term.Colorize("RetentionFailure", fmt.Sprintf("Unable to get get object retention on `%s`: %s", m.URLPath, m.Err))
 	}
 
 	var msg string
 	var retentionField string
 
 	if m.Mode == "" {
-		retentionField += console.Colorize("RetentionNotFound", "NO RETENTION")
+		retentionField += term.Colorize("RetentionNotFound", "NO RETENTION")
 	} else {
 		exp := ""
 		if m.Mode == minio.Governance {
@@ -159,7 +159,7 @@ func (m retentionInfoMessageList) String() string {
 				exp = "EXPIRED"
 			}
 		}
-		retentionField += console.Colorize("RetentionSuccess", m.Mode.String()) + " " + console.Colorize("RetentionExpired", exp)
+		retentionField += term.Colorize("RetentionSuccess", m.Mode.String()) + " " + term.Colorize("RetentionExpired", exp)
 	}
 
 	msg += "[ " + centerText(retentionField, 18) + " ]  "
@@ -173,7 +173,7 @@ func (m retentionInfoMessageList) String() string {
 	}
 
 	if m.VersionID != "" {
-		msg += console.Colorize("RetentionVersionID", m.VersionID+"  ")
+		msg += term.Colorize("RetentionVersionID", m.VersionID+"  ")
 	}
 
 	msg += m.URLPath
@@ -216,38 +216,38 @@ func (m *retentionInfoMessageRecord) SetEventHold(status, duration string) {
 // Colorized message for console printing.
 func (m retentionInfoMessageRecord) String() string {
 	if m.Err != nil {
-		return console.Colorize("RetentionFailure", fmt.Sprintf("Unable to get object retention on `%s`: %s", m.URLPath, m.Err))
+		return term.Colorize("RetentionFailure", fmt.Sprintf("Unable to get object retention on `%s`: %s", m.URLPath, m.Err))
 	}
 
 	var msg strings.Builder
-	fmt.Fprintf(&msg, "Name    : %s\n", console.Colorize("RetentionSuccess", m.URLPath))
+	fmt.Fprintf(&msg, "Name    : %s\n", term.Colorize("RetentionSuccess", m.URLPath))
 
 	if m.VersionID != "" {
-		fmt.Fprintf(&msg, "Version : %s\n", console.Colorize("RetentionSuccess", m.VersionID))
+		fmt.Fprintf(&msg, "Version : %s\n", term.Colorize("RetentionSuccess", m.VersionID))
 	}
 
 	fmt.Fprintf(&msg, "Mode    : ")
 	if m.Mode == "" {
-		fmt.Fprint(&msg, console.Colorize("RetentionNotFound", "NO RETENTION"))
+		fmt.Fprint(&msg, term.Colorize("RetentionNotFound", "NO RETENTION"))
 	} else {
-		fmt.Fprint(&msg, console.Colorize("RetentionSuccess", m.Mode))
+		fmt.Fprint(&msg, term.Colorize("RetentionSuccess", m.Mode))
 		if !m.Until.IsZero() {
 			msg.WriteString(", ")
 			exp := ""
 			now := time.Now()
 			if now.After(m.Until) {
 				prettyDuration := timeDurationToHumanizedDuration(now.Sub(m.Until)).StringShort()
-				exp = console.Colorize("RetentionExpired", "expired "+prettyDuration+" ago")
+				exp = term.Colorize("RetentionExpired", "expired "+prettyDuration+" ago")
 			} else {
 				prettyDuration := timeDurationToHumanizedDuration(m.Until.Sub(now)).StringShort()
-				exp = console.Colorize("RetentionSuccess", "expiring in "+prettyDuration)
+				exp = term.Colorize("RetentionSuccess", "expiring in "+prettyDuration)
 			}
 			fmt.Fprint(&msg, exp)
 		}
 	}
 	fmt.Fprintf(&msg, "\n")
 	if m.EventHold != "" {
-		fmt.Fprintf(&msg, "EventHold: %s", console.Colorize("RetentionSuccess", m.EventHold))
+		fmt.Fprintf(&msg, "EventHold: %s", term.Colorize("RetentionSuccess", m.EventHold))
 		if m.EventHoldDuration != "" {
 			fmt.Fprintf(&msg, " (%s)", m.EventHoldDuration)
 		}
@@ -388,11 +388,11 @@ func mainRetentionInfo(cliCtx *cli.Command) error {
 	ctx, cancelSetRetention := context.WithCancel(globalContext)
 	defer cancelSetRetention()
 
-	console.SetColor("RetentionSuccess", color.New(color.FgGreen, color.Bold))
-	console.SetColor("RetentionNotFound", color.New(color.FgYellow))
-	console.SetColor("RetentionVersionID", color.New(color.FgGreen))
-	console.SetColor("RetentionExpired", color.New(color.FgRed, color.Bold))
-	console.SetColor("RetentionFailure", color.New(color.FgYellow))
+	term.SetColor("RetentionSuccess", color.New(color.FgGreen, color.Bold))
+	term.SetColor("RetentionNotFound", color.New(color.FgYellow))
+	term.SetColor("RetentionVersionID", color.New(color.FgGreen))
+	term.SetColor("RetentionExpired", color.New(color.FgRed, color.Bold))
+	term.SetColor("RetentionFailure", color.New(color.FgYellow))
 
 	if cliCtx.Args().Len() != 1 {
 		cli.ShowCommandHelpAndExit(context.Background(), cliCtx, "info", 1)

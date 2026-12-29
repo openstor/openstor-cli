@@ -23,9 +23,9 @@ import (
 	"time"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -84,19 +84,19 @@ func (d diffMessage) String() string {
 	msg := ""
 	switch d.Diff {
 	case differInFirst:
-		msg = console.Colorize("DiffOnlyInFirst", "< "+d.FirstURL)
+		msg = term.Colorize("DiffOnlyInFirst", "< "+d.FirstURL)
 	case differInSecond:
-		msg = console.Colorize("DiffOnlyInSecond", "> "+d.SecondURL)
+		msg = term.Colorize("DiffOnlyInSecond", "> "+d.SecondURL)
 	case differInType:
-		msg = console.Colorize("DiffType", "! "+d.SecondURL)
+		msg = term.Colorize("DiffType", "! "+d.SecondURL)
 	case differInSize:
-		msg = console.Colorize("DiffSize", "! "+d.SecondURL)
+		msg = term.Colorize("DiffSize", "! "+d.SecondURL)
 	case differInMetadata:
-		msg = console.Colorize("DiffMetadata", "! "+d.SecondURL)
+		msg = term.Colorize("DiffMetadata", "! "+d.SecondURL)
 	case differInAASourceMTime:
-		msg = console.Colorize("DiffMMSourceMTime", "! "+d.SecondURL)
+		msg = term.Colorize("DiffMMSourceMTime", "! "+d.SecondURL)
 	case differInNone:
-		msg = console.Colorize("DiffInNone", "= "+d.FirstURL)
+		msg = term.Colorize("DiffInNone", "= "+d.FirstURL)
 	default:
 		fatalIf(errDummy().Trace(d.FirstURL, d.SecondURL),
 			"Unhandled difference between `"+d.FirstURL+"` and `"+d.SecondURL+"`.")
@@ -209,13 +209,13 @@ func mainDiff(cliCtx *cli.Command) error {
 	checkDiffSyntax(ctx, cliCtx, encKeyDB)
 
 	// Additional command specific theme customization.
-	console.SetColor("DiffMessage", color.New(color.FgGreen, color.Bold))
-	console.SetColor("DiffOnlyInFirst", color.New(color.FgRed))
-	console.SetColor("DiffOnlyInSecond", color.New(color.FgGreen))
-	console.SetColor("DiffType", color.New(color.FgMagenta))
-	console.SetColor("DiffSize", color.New(color.FgYellow, color.Bold))
-	console.SetColor("DiffMetadata", color.New(color.FgYellow, color.Bold))
-	console.SetColor("DiffMMSourceMTime", color.New(color.FgYellow, color.Bold))
+	term.SetColor("DiffMessage", color.New(color.FgGreen, color.Bold))
+	term.SetColor("DiffOnlyInFirst", color.New(color.FgRed))
+	term.SetColor("DiffOnlyInSecond", color.New(color.FgGreen))
+	term.SetColor("DiffType", color.New(color.FgMagenta))
+	term.SetColor("DiffSize", color.New(color.FgYellow, color.Bold))
+	term.SetColor("DiffMetadata", color.New(color.FgYellow, color.Bold))
+	term.SetColor("DiffMMSourceMTime", color.New(color.FgYellow, color.Bold))
 
 	URLs := cliCtx.Args().Slice()
 	firstURL := argumentAt(URLs, 0)

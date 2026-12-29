@@ -25,10 +25,10 @@ import (
 	"time"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
 	minio "github.com/openstor/openstor-sdk/v8"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -114,18 +114,18 @@ func (t tagListMessage) String() string {
 
 	maxKeyLen += 2 // add len(" :")
 	strs := []string{
-		fmt.Sprintf("%v%*v %v", console.Colorize("Name", "Name"), maxKeyLen-4, ":", console.Colorize("Name", t.URL+" ("+t.VersionID+")")),
+		fmt.Sprintf("%v%*v %v", term.Colorize("Name", "Name"), maxKeyLen-4, ":", term.Colorize("Name", t.URL+" ("+t.VersionID+")")),
 	}
 
 	for _, key := range keys {
 		strs = append(
 			strs,
-			fmt.Sprintf("%v%*v %v", console.Colorize("Key", key), maxKeyLen-len(key), ":", console.Colorize("Value", t.Tags[key])),
+			fmt.Sprintf("%v%*v %v", term.Colorize("Key", key), maxKeyLen-len(key), ":", term.Colorize("Value", t.Tags[key])),
 		)
 	}
 
 	if len(keys) == 0 {
-		strs = append(strs, console.Colorize("NoTags", "No tags found"))
+		strs = append(strs, term.Colorize("NoTags", "No tags found"))
 	}
 
 	return strings.Join(strs, "\n")
@@ -178,10 +178,10 @@ func mainListTag(cliCtx *cli.Command) error {
 	ctx, cancelListTag := context.WithCancel(globalContext)
 	defer cancelListTag()
 
-	console.SetColor("Name", color.New(color.Bold, color.FgCyan))
-	console.SetColor("Key", color.New(color.FgGreen))
-	console.SetColor("Value", color.New(color.FgYellow))
-	console.SetColor("NoTags", color.New(color.FgRed))
+	term.SetColor("Name", color.New(color.Bold, color.FgCyan))
+	term.SetColor("Key", color.New(color.FgGreen))
+	term.SetColor("Value", color.New(color.FgYellow))
+	term.SetColor("NoTags", color.New(color.FgRed))
 
 	targetURL, versionID, timeRef, withVersions := parseTagListSyntax(cliCtx)
 	if timeRef.IsZero() && withVersions {

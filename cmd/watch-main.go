@@ -24,10 +24,10 @@ import (
 
 	humanize "github.com/dustin/go-humanize"
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
 	"github.com/openstor/openstor-sdk/v8/pkg/notification"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -121,22 +121,22 @@ func (u watchMessage) JSON() string {
 }
 
 func (u watchMessage) String() string {
-	msg := console.Colorize("Time", fmt.Sprintf("[%s] ", u.Event.Time))
+	msg := term.Colorize("Time", fmt.Sprintf("[%s] ", u.Event.Time))
 	if strings.HasPrefix(string(u.Event.Type), "s3:ObjectCreated:") {
-		msg += console.Colorize("Size", fmt.Sprintf("%6s ", humanize.IBytes(uint64(u.Event.Size))))
+		msg += term.Colorize("Size", fmt.Sprintf("%6s ", humanize.IBytes(uint64(u.Event.Size))))
 	} else {
 		msg += fmt.Sprintf("%6s ", "")
 	}
-	msg += console.Colorize("EventType", fmt.Sprintf("%s ", u.Event.Type))
-	msg += console.Colorize("ObjectName", u.Event.Path)
+	msg += term.Colorize("EventType", fmt.Sprintf("%s ", u.Event.Type))
+	msg += term.Colorize("ObjectName", u.Event.Path)
 	return msg
 }
 
 func mainWatch(cliCtx *cli.Command) error {
-	console.SetColor("Time", color.New(color.FgGreen))
-	console.SetColor("Size", color.New(color.FgYellow))
-	console.SetColor("EventType", color.New(color.FgCyan, color.Bold))
-	console.SetColor("ObjectName", color.New(color.Bold))
+	term.SetColor("Time", color.New(color.FgGreen))
+	term.SetColor("Size", color.New(color.FgYellow))
+	term.SetColor("EventType", color.New(color.FgCyan, color.Bold))
+	term.SetColor("ObjectName", color.New(color.Bold))
 
 	checkWatchSyntax(cliCtx)
 

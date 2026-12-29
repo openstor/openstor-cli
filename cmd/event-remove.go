@@ -21,9 +21,9 @@ import (
 	"errors"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -98,7 +98,7 @@ func (u eventRemoveMessage) JSON() string {
 }
 
 func (u eventRemoveMessage) String() string {
-	msg := console.Colorize("Event", "Successfully removed "+u.ARN)
+	msg := term.Colorize("Event", "Successfully removed "+u.ARN)
 	return msg
 }
 
@@ -106,7 +106,7 @@ func mainEventRemove(cliCtx *cli.Command) error {
 	ctx, cancelEventRemove := context.WithCancel(globalContext)
 	defer cancelEventRemove()
 
-	console.SetColor("Event", color.New(color.FgGreen, color.Bold))
+	term.SetColor("Event", color.New(color.FgGreen, color.Bold))
 
 	checkEventRemoveSyntax(cliCtx)
 

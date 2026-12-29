@@ -23,9 +23,9 @@ import (
 	"strings"
 	"unicode"
 
+	"github.com/openstor/openstor-cli/internal/term"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 )
 
@@ -79,10 +79,10 @@ func fatal(err *probe.Error, msg string, data ...interface{}) {
 			Error:  errorMsg,
 		})
 		if e != nil {
-			console.Fatalln(probe.NewError(e))
+			term.Fatalln(probe.NewError(e))
 		}
-		console.Println(string(json))
-		console.Fatalln()
+		term.Println(string(json))
+		term.Fatalln()
 	}
 
 	errmsg := err.String()
@@ -117,7 +117,7 @@ func fatal(err *probe.Error, msg string, data ...interface{}) {
 		}
 	}
 
-	console.Fatalln(fmt.Sprintf("%s %s", msg, errmsg))
+	term.Fatalln(fmt.Sprintf("%s %s", msg, errmsg))
 }
 
 // Exit coder wraps cli new exit error with a
@@ -157,9 +157,9 @@ func errorIf(err *probe.Error, msg string, data ...interface{}) {
 			Error:  errorMsg,
 		})
 		if e != nil {
-			console.Fatalln(probe.NewError(e))
+			term.Fatalln(probe.NewError(e))
 		}
-		console.Println(string(json))
+		term.Println(string(json))
 		return
 	}
 	msg = fmt.Sprintf(msg, data...)
@@ -170,8 +170,8 @@ func errorIf(err *probe.Error, msg string, data ...interface{}) {
 			// that the user is seeing to a better one.
 			e = errors.New("canceling upon user request")
 		}
-		console.Errorln(fmt.Sprintf("%s %s", msg, e))
+		term.Errorln(fmt.Sprintf("%s %s", msg, e))
 		return
 	}
-	console.Errorln(fmt.Sprintf("%s %s", msg, err))
+	term.Errorln(fmt.Sprintf("%s %s", msg, err))
 }

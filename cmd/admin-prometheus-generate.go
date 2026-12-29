@@ -22,9 +22,9 @@ import (
 	"time"
 
 	"github.com/fatih/color"
+	"github.com/openstor/openstor-cli/internal/term"
 	"github.com/openstor/openstor-cli/pkg/probe"
 	"github.com/openstor/openstor-sdk/v8/pkg/admin"
-	"github.com/openstor/openstor/pkg/console"
 	"github.com/urfave/cli/v3"
 
 	jwtgo "github.com/golang-jwt/jwt/v5"
@@ -76,7 +76,7 @@ func (c PrometheusConfig) String() string {
 	if err != nil {
 		return fmt.Sprintf("error creating config string: %s", err)
 	}
-	return console.Colorize("yaml", string(b))
+	return term.Colorize("yaml", string(b))
 }
 
 // JSON jsonified prometheus config.
@@ -100,7 +100,7 @@ func (t StatConfig) String() string {
 	if err != nil {
 		return fmt.Sprintf("error creating config string: %s", err)
 	}
-	return console.Colorize("yaml", string(b))
+	return term.Colorize("yaml", string(b))
 }
 
 // JSON jsonified stat config.
@@ -218,7 +218,7 @@ func generatePrometheusConfig(ctx *cli.Command) error {
 // mainAdminPrometheus is the handle for "mc admin prometheus generate" sub-command.
 func mainAdminPrometheusGenerate(ctx *cli.Command) error {
 
-	console.SetColor("yaml", color.New(color.FgGreen))
+	term.SetColor("yaml", color.New(color.FgGreen))
 
 	checkAdminPrometheusSyntax(ctx)
 
