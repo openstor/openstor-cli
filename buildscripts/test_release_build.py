@@ -55,6 +55,8 @@ class ReleaseBuildTests(unittest.TestCase):
             self.assertEqual(manifest['openstor_source'], support['openstorSource'])
             self.assertEqual(manifest['storage_sdk'], support['storageSDK'])
             self.assertEqual(manifest['openstor_kits'], support['openstorKits'])
+            self.assertEqual(manifest['storage_sdk']['source'], support['storageSDK']['source'])
+            self.assertEqual(manifest['openstor_kits']['source'], support['openstorKits']['source'])
             targets = support['launchTargets']
             self.assertEqual([asset['target'] for asset in manifest['assets']], targets)
             self.assertEqual(len(list(output.iterdir())), len(targets) + 2)

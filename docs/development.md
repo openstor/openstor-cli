@@ -17,7 +17,7 @@ Without Make:
 GOTOOLCHAIN=local go build -trimpath -o openstor-cli .
 ```
 
-Committed `go.mod` files contain no local `replace` directives. The CLI's direct OpenStor dependency is `github.com/openstor/openstor-sdk/v8`; it does not require `github.com/openstor/openstor`. `docs/compatibility.json` (schema version 2) records the SDK version and source commit, launch targets, kits, framework, and budgets, plus the compatible OpenStor server source commit used only for integration evidence.
+Committed `go.mod` files contain no local `replace` directives. The CLI's direct OpenStor dependency is `github.com/openstor/openstor-sdk/v8` with `github.com/openstor/openstor-kits` pinned; it does not require `github.com/openstor/openstor`. Both libraries are internal and have no independent release tags or artifacts; pin updates use `go get <module>@<commit-sha>` so Go writes the pseudo-version and `go.sum` checksums. Verify pins with `GOWORK=off` and a fresh empty `GOMODCACHE` against the public module proxy. `docs/compatibility.json` (schema version 2) records the SDK and kits pinned versions and source commits, launch targets, framework, and budgets, plus the compatible OpenStor server source commit used only for integration evidence.
 
 ## Checks
 

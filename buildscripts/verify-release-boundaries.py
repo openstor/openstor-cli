@@ -7,11 +7,8 @@ import sys
 
 from check_budgets import budgets
 
-REVIEWED_STORAGE_SDK_SOURCES = {
-    'v8.0.0': '6c4bdf59c57bf48d2d9fc8e16040e07e147f542b',
-    'v8.0.1': 'b5c7ed9192b983c7e6d7f9cd241c31587fc281d3',
-    'v8.0.2-0.20261227005821-16355978ebdf': '16355978ebdf6dc246b4b45ba6206b07b2634b2d',
-}
+PSEUDO_VERSION = re.compile(r'^v[0-9]+\.[0-9]+\.[0-9]+-(?:[0-9A-Za-z.-]+\.)?[0-9]{14}-[0-9a-f]{12}$')
+FULL_COMMIT = re.compile(r'^[0-9a-f]{40}$')
 FORBIDDEN_IDENTITIES = (
     r'OTTERIO_', r'/otterio/', r'X-Otterio', r'ar[n]?:otterio:', r'\.otterio\.sys',
     r'"OC_[A-Z0-9_]+"', r'"MC_[A-Z0-9_]+"', r'github\.com/soulteary/',
@@ -62,13 +59,21 @@ if (storage_sdk.get('module') != sdk_module
         or required_version(storage_sdk.get('module', '')) != storage_sdk.get('version')
         or storage_sdk.get('version') != support.get('openstorSDK')):
     failures.append('storage SDK differs from the reviewed compatibility manifest')
-if not re.fullmatch(r'[0-9a-f]{40}', storage_sdk.get('source', '')):
+if not PSEUDO_VERSION.fullmatch(str(storage_sdk.get('version', ''))):
+    failures.append('storage SDK pin must be a Go commit pseudo-version')
+if not FULL_COMMIT.fullmatch(str(storage_sdk.get('source', ''))):
     failures.append('compatibility manifest requires the full storage SDK source SHA')
-elif storage_sdk['source'] != REVIEWED_STORAGE_SDK_SOURCES.get(storage_sdk.get('version')):
-    failures.append('storage SDK source does not match the reviewed release')
+elif PSEUDO_VERSION.fullmatch(str(storage_sdk.get('version', ''))) and not storage_sdk['source'].startswith(storage_sdk['version'][-12:]):
+    failures.append('storage SDK source commit does not match the pinned pseudo-version')
 kits = support.get('openstorKits', {})
-if not kits or any((module != 'github.com/openstor/openstor-kits' and not module.startswith('github.com/openstor/openstor-kits/')) or required_version(module) != version for module, version in kits.items()):
+if (not isinstance(kits, dict)
+        or kits.get('module') != 'github.com/openstor/openstor-kits'
+        or required_version(kits.get('module', '')) != kits.get('version')):
     failures.append('OpenStor kits differ from the reviewed compatibility manifest')
+if not isinstance(kits, dict) or not FULL_COMMIT.fullmatch(str(kits.get('source', ''))):
+    failures.append('compatibility manifest requires the full OpenStor kits source SHA')
+elif PSEUDO_VERSION.fullmatch(str(kits.get('version', ''))) and not kits['source'].startswith(kits['version'][-12:]):
+    failures.append('OpenStor kits source commit does not match the pinned pseudo-version')
 framework = support.get('cliFramework', {})
 if framework.get('module') != 'github.com/urfave/cli/v3' or required_version(framework.get('module', '')) != framework.get('version'):
     failures.append('CLI framework differs from the reviewed compatibility manifest')

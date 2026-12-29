@@ -19,7 +19,8 @@ NEWER = "RELEASE.2026-10-08T07-00-00Z"
 SHA = "a" * 40
 DIGEST = "sha256:" + "b" * 64
 REPOSITORY = "openstor/openstor-cli"
-SDK_PIN = json.loads((Path(__file__).resolve().parents[1] / 'docs' / 'compatibility.json').read_text())['openstorSDK']
+SUPPORT = json.loads((Path(__file__).resolve().parents[1] / 'docs' / 'compatibility.json').read_text())
+SDK_PIN = SUPPORT['openstorSDK']
 
 
 def archive_manifest():
@@ -29,6 +30,9 @@ def archive_manifest():
         "source_commit": SHA,
         "go_toolchain": "1.27.1",
         "openstor_sdk": SDK_PIN,
+        "openstor_source": SUPPORT['openstorSource'],
+        "storage_sdk": dict(SUPPORT['storageSDK']),
+        "openstor_kits": dict(SUPPORT['openstorKits']),
         "assets": [
             {"name": "openstor-cli-" + TAG + "-linux-amd64.tar.gz", "target": "linux/amd64", "sha256": "c" * 64},
             {"name": "openstor-cli-" + TAG + "-windows-arm64.zip", "target": "windows/arm64", "sha256": "d" * 64},
@@ -74,13 +78,30 @@ class ManifestTests(unittest.TestCase):
                 self.build(manifest=original)
 
     def test_archive_metadata_is_required(self):
-        for field, value in (("schema_version", True), ("go_toolchain", ""), ("openstor_sdk", None), ("assets", [])):
+        for field, value in (("schema_version", True), ("go_toolchain", ""), ("openstor_sdk", None), ("assets", []),
+                             ("openstor_source", "short"), ("storage_sdk", None), ("openstor_kits", None)):
             original = archive_manifest()
             original[field] = value
             with self.subTest(field=field), self.assertRaises(ValueError):
                 self.build(manifest=original)
         with self.assertRaises(ValueError):
             self.build(manifest={"schema_version": 1, "tag": TAG, "source_sha": SHA})
+
+    def test_library_commits_are_required_and_must_match_pseudo_versions(self):
+        for field in ("storage_sdk", "openstor_kits"):
+            original = archive_manifest()
+            original[field] = dict(original[field], source="a" * 39)
+            with self.subTest(field=field, change="short"), self.assertRaisesRegex(ValueError, "commit"):
+                self.build(manifest=original)
+        original = archive_manifest()
+        original["openstor_kits"] = dict(original["openstor_kits"],
+            version="v0.0.0-20261228162543-6270e7a604de", source="a" * 40)
+        with self.assertRaisesRegex(ValueError, "pseudo-version"):
+            self.build(manifest=original)
+        original = archive_manifest()
+        original["storage_sdk"] = dict(original["storage_sdk"], version="v8.0.0")
+        with self.assertRaisesRegex(ValueError, "differs from openstor_sdk"):
+            self.build(manifest=original)
 
     def test_archive_checksum_and_duplicate_assets_are_rejected(self):
         original = archive_manifest()

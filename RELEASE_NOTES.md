@@ -15,7 +15,13 @@ RELEASE.2026-12-28T08-34-26Z.
   `windows/amd64`. Release archives include `openstor-cli`, licenses, notices,
   credits, README files, and `docs/compatibility.json`.
 - Required OpenStor SDK module: `github.com/openstor/openstor-sdk/v8
-  v8.0.2-0.20261227005821-16355978ebdf`.
+  v8.0.2-0.20261227005821-16355978ebdf` (commit
+  `16355978ebdf6dc246b4b45ba6206b07b2634b2d`).
+- Tested OpenStor Kits module: `github.com/openstor/openstor-kits v1.0.0`
+  (commit `7ea2b7e3d320b0caaed9daa60c69ad4b38cf967f`).
+- `openstor-sdk` and `openstor-kits` are internal libraries without independent
+  release tags or artifacts; the recorded commits are the tested application
+  dependency pins.
 - Compatible OpenStor Server source used for integration evidence:
   `dcb89e9fe3faeeadef50566e8403f661dde6b139`.
 

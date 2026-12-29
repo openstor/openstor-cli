@@ -4,10 +4,11 @@
 
 Releases use immutable UTC timestamp tags: `RELEASE.YYYY-MM-DDTHH-MM-SSZ`.
 
-GitHub release titles and release-note version references use the exact timestamp tag; do not use SemVer or product version labels such as `v1.0.0`. Generate the tag at release time instead of asking for a version number.
+GitHub release titles and release-note version references use the exact timestamp tag; do not use SemVer or product version labels such as `v1.0.0`. Generate the tag at release time instead of asking for a version number. SDK and kits are internal libraries without independent release tags or artifacts; at release time update their `go.mod` pins to the selected validated commits with `go get <module>@<commit-sha>`, run the suite, commit `go.mod`/`go.sum`, and record both tested commits in `release-manifest.json` and triple-acceptance evidence.
 
 ## Boundaries
 
+- Update `github.com/openstor/openstor-sdk/v8` and `github.com/openstor/openstor-kits` pins to the selected validated commits with `go get <module>@<commit-sha>`, verify `go.mod`/`go.sum` with `GOWORK=off` and a fresh empty `GOMODCACHE`, run the suite, and commit the pin update with the recorded tested commits in `docs/compatibility.json` and release evidence.
 - `prepare-release-tag.py` validates source and creates a tag, then dispatches the draft workflow.
 - `.github/workflows/release.yml` builds launch-target archives with `build-release.py`, verifies checksums and licenses, prepares an image context with `release-images.py`, builds and verifies fixed-version OCI images for `linux/amd64` and `linux/arm64`, and uploads a stable draft release.
 - `.github/workflows/publish-release.yml` requires the dashboard-hosted triple acceptance run ID and acceptance SHA-256, validates all three unchanged draft manifests, checksums, packaged program hashes, and immutable image digests with `release-stage.py publish`, then publishes the unchanged CLI draft without rebuilding.

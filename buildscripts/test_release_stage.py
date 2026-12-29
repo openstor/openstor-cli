@@ -20,6 +20,7 @@ CLI = 'openstor/openstor-cli'
 TAG_CLI = 'RELEASE.2026-12-24T00-00-01Z'
 CLI_SOURCE = 'a' * 40
 DIGEST = 'sha256:' + 'c' * 64
+SUPPORT = __import__('json').loads((ROOT / 'docs' / 'compatibility.json').read_text())
 
 
 def sha(data):
@@ -49,7 +50,13 @@ def write_cli_release(directory, tag=TAG_CLI, source=CLI_SOURCE, images=None):
                 row.size, row.mode = len(b'CLI'), 0o755
                 data.addfile(row, io.BytesIO(b'CLI'))
         assets.append({'name': path.name, 'target': target.replace('-', '/', 1), 'sha256': sha(path.read_bytes())})
-    manifest = {'schema_version': 1, 'release_tag': tag, 'source_commit': source, 'assets': assets,
+    manifest = {'schema_version': 1, 'release_tag': tag, 'source_commit': source,
+                'go_toolchain': SUPPORT['goToolchain'],
+                'openstor_sdk': SUPPORT['openstorSDK'],
+                'openstor_source': SUPPORT['openstorSource'],
+                'storage_sdk': dict(SUPPORT['storageSDK']),
+                'openstor_kits': dict(SUPPORT['openstorKits']),
+                'assets': assets,
                 'images': images if images is not None else [{'repository': 'ghcr.io/' + CLI, 'digest': DIGEST}]}
     (directory / 'release-manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
     refresh_cli_checksums(directory)

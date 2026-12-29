@@ -26,6 +26,20 @@ def image_repository(repository):
     return "ghcr.io/" + repository.lower()
 
 
+def validate_library_pin(name, value, module):
+    if not isinstance(value, dict) or value.get("module") != module:
+        raise ValueError("release manifest has an invalid " + name + " pin")
+    version, source = value.get("version"), value.get("source")
+    if not isinstance(version, str) or not version.strip():
+        raise ValueError("release manifest has no " + name + " version")
+    if not isinstance(source, str) or not re.fullmatch(r"[0-9a-f]{40}", source):
+        raise ValueError("release manifest requires the full " + name + " commit")
+    if re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+-(?:[0-9A-Za-z.-]+\.)?[0-9]{14}-[0-9a-f]{12}", version):
+        if not source.startswith(version[-12:]):
+            raise ValueError(name + " commit does not match the pinned pseudo-version")
+    return {"module": module, "version": version, "source": source}
+
+
 def validate_archive_manifest(tag, manifest, source_sha):
     """Retain the archive manifest's schema and its checked-out source identity."""
     release_time(tag)
@@ -38,6 +52,12 @@ def validate_archive_manifest(tag, manifest, source_sha):
     for field in ("go_toolchain", "openstor_sdk"):
         if not isinstance(manifest.get(field), str) or not manifest[field].strip():
             raise ValueError("release manifest has no " + field)
+    sdk = validate_library_pin("storage SDK", manifest.get("storage_sdk"), "github.com/openstor/openstor-sdk/v8")
+    kits = validate_library_pin("OpenStor kits", manifest.get("openstor_kits"), "github.com/openstor/openstor-kits")
+    if sdk["version"] != manifest["openstor_sdk"]:
+        raise ValueError("release manifest storage SDK version differs from openstor_sdk")
+    if not isinstance(manifest.get("openstor_source"), str) or not re.fullmatch(r"[0-9a-f]{40}", manifest["openstor_source"]):
+        raise ValueError("release manifest requires the full OpenStor source commit")
     assets = manifest.get("assets")
     if not isinstance(assets, list) or not assets:
         raise ValueError("release manifest has no archive assets")

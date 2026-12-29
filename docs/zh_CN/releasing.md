@@ -2,8 +2,9 @@
 
 [文档目录](README.md) · [开发](development.md) · [English](../releasing.md)
 
-发布使用不可变 UTC 时间戳标签 `RELEASE.YYYY-MM-DDTHH-MM-SSZ`。
+发布使用不可变 UTC 时间戳标签 `RELEASE.YYYY-MM-DDTHH-MM-SSZ`。SDK 与 kits 是没有独立发布标签或构建产物的内部库；发布时使用 `go get <module>@<commit-sha>` 将 `go.mod` 固定版本更新到选定的已验证提交，运行测试，提交 `go.mod`/`go.sum`，并在 `release-manifest.json` 与三方验收证据中记录经过测试的 SDK 与 kits 提交。
 
+- 使用 `go get <module>@<commit-sha>` 将 `github.com/openstor/openstor-sdk/v8` 与 `github.com/openstor/openstor-kits` 更新到选定的已验证提交，使用 `GOWORK=off` 与全新的空 `GOMODCACHE` 验证 `go.mod`/`go.sum`，运行测试并提交更新以及记录在 `docs/compatibility.json` 和发布证据中的提交。
 - `prepare-release-tag.py` 校验源码并创建标签，触发草稿构建。
 - `release.yml` 使用 `build-release.py` 构建四个平台归档，校验校验和与许可证，使用 `release-images.py` 生成镜像上下文并推送、校验固定版本 OCI 镜像，上传稳定草稿。
 - `publish-release.yml` 要求 dashboard 托管的三方验收运行 ID 与验收摘要，使用 `release-stage.py publish` 校验三个仓库未改动草稿的清单、校验和、打包程序哈希与不可变镜像摘要，然后发布未改动的 CLI 草稿，不重新构建。

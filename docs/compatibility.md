@@ -5,12 +5,14 @@
 The machine-readable [compatibility manifest](compatibility.json) (schema version 2) records:
 
 - Go toolchain: `1.27.5`
-- Required OpenStor SDK `/v8` module version and source commit
+- Required OpenStor SDK `/v8` module Go commit pseudo-version and source commit
 - Compatible OpenStor server source commit used only for integration evidence
-- OpenStor kits versions
+- OpenStor kits module pin and source commit
 - CLI framework version
 - Launch targets: `linux/amd64`, `linux/arm64`, `darwin/arm64`, `windows/amd64`
 - Stability test budgets
+
+`openstor-sdk` and `openstor-kits` are internal libraries: they have no independent release tags, artifacts, images, or release workflow, and CI on `main` is their quality gate. Applications pin both libraries by Go commit pseudo-version in `go.mod` and record the tested SDK and kits commits in release manifests and evidence. Verify pins and `go.sum` with `GOWORK=off` and a fresh empty `GOMODCACHE` against the public module proxy.
 
 ## Supported scope
 

@@ -9,7 +9,9 @@
     "source": "16355978ebdf6dc246b4b45ba6206b07b2634b2d"
   },
   "openstorKits": {
-    "github.com/openstor/openstor-kits": "v1.0.0"
+    "module": "github.com/openstor/openstor-kits",
+    "version": "v1.0.0",
+    "source": "7ea2b7e3d320b0caaed9daa60c69ad4b38cf967f"
   },
   "cliFramework": {
     "module": "github.com/urfave/cli/v3",

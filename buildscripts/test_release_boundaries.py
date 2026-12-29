@@ -71,24 +71,48 @@ class ReleaseBoundaryTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('compatibility manifest differs from the pinned dependencies', result.stderr)
 
-    def test_full_sdk_source_must_match_the_reviewed_release(self):
+    def test_full_sdk_source_must_match_the_pinned_pseudo_version(self):
         support = json.loads((ROOT / 'docs/compatibility.json').read_text())
         sdk = dict(support['storageSDK'], source='a' * 40)
         result = self.check(self.manifest_change('storageSDK', sdk))
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn('storage SDK source does not match the reviewed release', result.stderr)
+        self.assertIn('storage SDK source commit does not match the pinned pseudo-version', result.stderr)
 
-    def test_missing_sdk_source_and_drifted_kit_are_rejected(self):
+    def test_missing_sources_and_drifted_kits_are_rejected(self):
         support = json.loads((ROOT / 'docs/compatibility.json').read_text())
         cases = (
             ('storageSDK', dict(support['storageSDK'], source='c11549d'), 'full storage SDK source SHA'),
-            ('openstorKits', dict(support['openstorKits'], **{'github.com/openstor/openstor-kits/md5-simd': 'v1.1.2'}), 'OpenStor kits differ'),
+            ('openstorKits', dict(support['openstorKits'], version='v1.1.2'), 'OpenStor kits differ'),
+            ('openstorKits', dict(support['openstorKits'], source='c11549d'), 'full OpenStor kits source SHA'),
         )
         for field, value, message in cases:
-            with self.subTest(field=field):
+            with self.subTest(field=field, value=value):
                 result = self.check(self.manifest_change(field, value))
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn(message, result.stderr)
+
+    def test_pseudo_version_library_pins_and_matching_commits_are_accepted(self):
+        support = json.loads((ROOT / 'docs/compatibility.json').read_text())
+        kits_version = 'v0.0.0-20261228162543-6270e7a604de'
+        kits_source = '6270e7a604de8bdf4ddcb8797cd127f567e57220'
+        def modify(root):
+            path = root / 'go.mod'
+            path.write_text(path.read_text().replace('github.com/openstor/openstor-kits v1.0.0', 'github.com/openstor/openstor-kits ' + kits_version))
+            path = root / 'docs/compatibility.json'
+            changed = json.loads(path.read_text())
+            changed['openstorKits'] = dict(changed['openstorKits'], version=kits_version, source=kits_source)
+            path.write_text(json.dumps(changed))
+        result = self.check(modify)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        def mismatch(root):
+            modify(root)
+            path = root / 'docs/compatibility.json'
+            changed = json.loads(path.read_text())
+            changed['openstorKits']['source'] = 'a' * 40
+            path.write_text(json.dumps(changed))
+        result = self.check(mismatch)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('OpenStor kits source commit does not match the pinned pseudo-version', result.stderr)
 
     def test_retired_storage_import_is_rejected(self):
         def modify(root):
