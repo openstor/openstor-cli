@@ -14,7 +14,7 @@ import (
 	"testing"
 
 	"github.com/openstor/openstor-cli/internal/consoleapi"
-	"github.com/openstor/openstor/pkg/auth"
+	"github.com/openstor/openstor-sdk/v8/pkg/auth"
 	"github.com/openstor/openstor/pkg/madmin"
 )
 
