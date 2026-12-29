@@ -9,7 +9,7 @@ Use a release archive for a native executable, a [container](containers.md) for 
 - `darwin/arm64` → `darwin-arm64`
 - `windows/amd64` → `windows-amd64` (ZIP archive)
 
-Each release contains four archives, `checksums.txt`, and `release-manifest.json`. Archive names are `openstor-cli-<tag>-<os>-<arch>.tar.gz` (or `.zip` on Windows). An archive contains `openstor-cli` (`openstor-cli.exe` on Windows), `openstor-console`, `LICENSE`, `NOTICE`, `CREDITS`, `licenses/notify-LICENSE`, `README.md`, `README_zh_CN.md`, and `docs/compatibility.json`.
+Each release contains four archives, `checksums.txt`, and `release-manifest.json`. Archive names are `openstor-cli-<tag>-<os>-<arch>.tar.gz` (or `.zip` on Windows). An archive contains `openstor-cli` (`openstor-cli.exe` on Windows), `LICENSE`, `NOTICE`, `CREDITS`, `licenses/notify-LICENSE`, `README.md`, `README_zh_CN.md`, and `docs/compatibility.json`.
 
 Tags use `RELEASE.YYYY-MM-DDTHH-MM-SSZ` in UTC. Checksums detect corruption and bind assets to the downloaded manifest; they are not detached signatures.
 
@@ -30,7 +30,6 @@ test "$(wc -l < "$WORK_DIR/selected-checksum.txt" | tr -d ' ')" = 1
 tar -xzf "$WORK_DIR/$ARCHIVE" -C "$WORK_DIR"
 mkdir -p "$HOME/.local/bin"
 install -m 0755 "$WORK_DIR/openstor-cli-$TAG-$PLATFORM/openstor-cli" "$HOME/.local/bin/openstor-cli"
-install -m 0755 "$WORK_DIR/openstor-cli-$TAG-$PLATFORM/openstor-console" "$HOME/.local/bin/openstor-console"
 "$HOME/.local/bin/openstor-cli" --version
 ```
 
@@ -59,7 +58,6 @@ Expand-Archive -LiteralPath (Join-Path $WorkDir $Archive) -DestinationPath $Work
 $InstallDir = Join-Path $HOME 'bin'
 New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
 Copy-Item (Join-Path $WorkDir "openstor-cli-$Tag-$Platform/openstor-cli.exe") (Join-Path $InstallDir 'openstor-cli.exe')
-Copy-Item (Join-Path $WorkDir "openstor-cli-$Tag-$Platform/openstor-console.exe") (Join-Path $InstallDir 'openstor-console.exe')
 & (Join-Path $InstallDir 'openstor-cli.exe') --version
 ```
 
@@ -73,16 +71,13 @@ Go `1.27.5`, Git, and Make are required; CI and Make set `GOTOOLCHAIN=local`.
 git clone https://github.com/openstor/openstor-cli.git
 cd openstor-cli
 make build
-make build-console
 ./openstor-cli --help
-./openstor-console --version
 ```
 
 Without Make:
 
 ```sh
 GOTOOLCHAIN=local go build -trimpath -o openstor-cli .
-GOTOOLCHAIN=local go build -trimpath -o openstor-console ./cmd/openstor-console
 ```
 
 The repository is `openstor/openstor-cli`; the Go module path is `github.com/openstor/openstor-cli`. Direct OpenStor dependencies use the `openstor` organization; local `replace` directives are not permitted in committed `go.mod` files.

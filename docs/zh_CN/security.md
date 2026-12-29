@@ -8,4 +8,4 @@
 
 仅支持 SigV4，401/403 不会降级协议或匿名重试；不完整凭据显式失败。`doctor` 不输出凭据。HTTPS 默认校验证书，对象与管理传输要求 TLS 1.2+；`--insecure` 仅限测试。私有 S3 CA 放在 `certs/CAs/`，管理 CA 可独立配置。
 
-`openstor-console` 默认只读且本机模式监听回环地址；原生 IAM 与 OIDC 模式要求 HTTPS 和独立会话；写入与分享必须显式开启。Cookie 使用 `openstor` 命名，包含 CSRF、固定 OIDC 会话期限与失败关闭；失败或不确定的变更不会自动重放。外部 KMS/SSE-KMS、LDAP、OPA、Gateway、SUBNET、自更新、SigV2、SQL/Select 和旧配置导入/迁移路径均未实现并被拒绝；升级请下载校验当前发布归档。
+外部 KMS/SSE-KMS、LDAP、OPA、Gateway、SUBNET、自更新、SigV2、SQL/Select 和旧配置导入/迁移路径均未实现并被拒绝；升级请下载校验当前发布归档。

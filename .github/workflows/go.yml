@@ -57,8 +57,6 @@ jobs:
           export OPENSTOR_CLI_TEST_BASH
           go mod download
           python3 buildscripts/test-maintenance.py
-          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s buildscripts -p 'test_console_*.py' -v
-          node buildscripts/test-console-web.js
           PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s buildscripts -p 'test_release_*.py' -v
           python3 buildscripts/verify-release-boundaries.py
           go mod verify
@@ -165,71 +163,38 @@ jobs:
       - uses: ./.github/actions/go-cache
         with:
           build-scope: core-cgo${{ matrix.cgo }}-trimpath
-      - name: Build openstor-cli, Console and pinned OpenStor server
+      - name: Resolve tested OpenStor server source
+        id: server
+        run: python3 -c 'import json; print("source=" + json.load(open("docs/compatibility.json"))["openstorSource"])' >> "$GITHUB_OUTPUT"
+      - name: Check out tested OpenStor server source
+        env:
+          OPENSTOR_SOURCE: ${{ steps.server.outputs.source }}
+        run: |
+          git init "$RUNNER_TEMP/openstor-source"
+          git -C "$RUNNER_TEMP/openstor-source" remote add origin https://github.com/openstor/openstor.git
+          git -C "$RUNNER_TEMP/openstor-source" fetch --depth 1 origin "$OPENSTOR_SOURCE"
+          git -C "$RUNNER_TEMP/openstor-source" checkout --detach FETCH_HEAD
+      - name: Build openstor-cli and tested OpenStor server
         env:
           GOTOOLCHAIN: local
           CGO_ENABLED: ${{ matrix.cgo }}
         run: |
           go mod download
           go build -mod=readonly -trimpath -o "$RUNNER_TEMP/openstor-cli" .
-          go build -mod=readonly -trimpath -o "$RUNNER_TEMP/openstor-console" ./cmd/openstor-console
-          openstor_source=$(go list -m -f '{{.Dir}}' github.com/openstor/openstor)
-          cp -R "$openstor_source" "$RUNNER_TEMP/openstor-source"
-          chmod -R u+w "$RUNNER_TEMP/openstor-source"
           cd "$RUNNER_TEMP/openstor-source"
+          go mod download
           go build -mod=readonly -trimpath -o "$RUNNER_TEMP/openstor" .
-      - name: Verify real Range, diagnostics and OIDC STS protocols
-        timeout-minutes: 9
-        env:
-          GOTOOLCHAIN: local
-          CGO_ENABLED: ${{ matrix.cgo }}
-          PYTHONDONTWRITEBYTECODE: '1'
-        run: |
-          go mod verify
-          python3 -m unittest discover -s buildscripts -p test_real_protocol_ci.py -v
-          python3 -m unittest discover -s buildscripts -p test_range_readiness.py -v
-          python3 buildscripts/test-real-protocol-ci.py \
-            --cli "$RUNNER_TEMP/openstor-cli" --console "$RUNNER_TEMP/openstor-console" \
-            --server "$RUNNER_TEMP/openstor" \
-            --server-source "$(python3 -c 'import json; print(json.load(open("docs/compatibility.json"))["openstorSource"])')" \
-            --source-kind module-build --source-state clean \
-            --output "$RUNNER_TEMP/console-real-protocols.json"
       - name: Verify ports, TLS, permissions, streams and performance budgets
         run: |
           python3 buildscripts/test-core-integration.py --oc "$RUNNER_TEMP/openstor-cli" --openstor "$RUNNER_TEMP/openstor" --extended --stability --soak-seconds 30 --report "$RUNNER_TEMP/core-integration.json" --artifacts-dir "$RUNNER_TEMP/core-evidence"
-      - name: Verify console reads and object writes on the current pinned server
-        run: |
-          python3 buildscripts/test-console-integration.py \
-            --cli "$RUNNER_TEMP/openstor-cli" --console "$RUNNER_TEMP/openstor-console" \
-            --server "$RUNNER_TEMP/openstor" --writes \
-            --server-source "$(python3 -c 'import json; print(json.load(open("docs/compatibility.json"))["openstorSource"])')" \
-            --output "$RUNNER_TEMP/console-current-integration.json"
-      - name: Verify protected settings on the current pinned server
-        run: |
-          python3 buildscripts/test-console-integration.py \
-            --cli "$RUNNER_TEMP/openstor-cli" --console "$RUNNER_TEMP/openstor-console" \
-            --server "$RUNNER_TEMP/openstor" --settings \
-            --server-source "$(python3 -c 'import json; print(json.load(open("docs/compatibility.json"))["openstorSource"])')" \
-            --output "$RUNNER_TEMP/console-current-settings-integration.json"
-      - name: Verify current storage features and conditional IAM creation
-        run: |
-          python3 buildscripts/test-console-integration.py \
-            --cli "$RUNNER_TEMP/openstor-cli" --console "$RUNNER_TEMP/openstor-console" \
-            --server "$RUNNER_TEMP/openstor" --features --version-copy \
-            --server-source "$(python3 -c 'import json; print(json.load(open("docs/compatibility.json"))["openstorSource"])')" \
-            --output "$RUNNER_TEMP/console-current-features-integration.json"
       - name: Upload integration results
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: core-integration-${{ matrix.os }}-cgo-${{ matrix.cgo }}
           path: |
-            ${{ runner.temp }}/console-real-protocols.json
             ${{ runner.temp }}/core-integration.json
             ${{ runner.temp }}/core-evidence/
-            ${{ runner.temp }}/console-current-integration.json
-            ${{ runner.temp }}/console-current-settings-integration.json
-            ${{ runner.temp }}/console-current-features-integration.json
 
   inventory:
     name: Binary dependency inventory

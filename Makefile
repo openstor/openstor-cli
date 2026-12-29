@@ -68,12 +68,6 @@ build: checks
 	@echo "Building openstor-cli binary to './openstor-cli'"
 	@GO111MODULE=on CGO_ENABLED=0 go build -trimpath -tags kqueue --ldflags $(BUILD_LDFLAGS) -o $(PWD)/openstor-cli
 
-# Local console (read-only by default).
-build-console:
-
-test-console:
-	@node buildscripts/test-console-web.js
-
 # Builds openstor-cli and installs it to $GOPATH/bin.
 install: build
 	@echo "Installing openstor-cli binary to '$(GOPATH)/bin/openstor-cli'"

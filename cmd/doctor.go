@@ -60,7 +60,7 @@ func mainDoctor(ctx *cli.Command) error {
 		Online: ctx.Bool("online")}
 	if build, ok := debug.ReadBuildInfo(); ok {
 		for _, dep := range build.Deps {
-			if dep.Path == "github.com/openstor/openstor" {
+			if dep.Path == "github.com/openstor/openstor-sdk/v8" {
 				report.AdminSDK = dep.Version
 			}
 		}

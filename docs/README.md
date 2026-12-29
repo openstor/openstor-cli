@@ -16,8 +16,6 @@ English is the canonical language for current engineering and user documentation
 
 - [Command reference](commands.md): retained command families and flags.
 - [OpenStor administration](administration.md): identities, policies, service accounts, replication/ILM, and diagnostics.
-- [Local Web console](console.md): local, native IAM, and OIDC sessions; explicit write/share enablement; settings and ZIP tasks.
-- [Packaged release acceptance](console-release-acceptance.md): current candidate profiles, registry image verification, and publication evidence.
 - [Compatibility and validation](compatibility.md): pinned modules, launch targets, validation scope, and removed features.
 - [Troubleshooting](troubleshooting.md): configuration, authentication, TLS, endpoints, and streaming.
 - [Security](../SECURITY.md): credentials, trust, and private vulnerability reporting.
@@ -35,10 +33,11 @@ English is the canonical language for current engineering and user documentation
 ## Related projects
 
 - [OpenStor](https://github.com/openstor/openstor): storage server, deployment, and server documentation.
+- [OpenStor Dashboard](https://github.com/openstor/dashboard): independent browser management UI.
 - [OpenStor SDK](https://github.com/openstor/openstor-sdk): independent Go S3 SDK (`/v8`).
 
 ## Historical records
 
 These files retain their original source ranges, limitations, and results. They are not current installation or operation instructions.
 
-- `console-*`, `console-parallel-plans/`, `console-features-evidence/`, `reviews/`, `releases/`, `evidence/`, `openstor-cli-phase-*`, `lifecycle-transition*`, and `console-keycloak-*` records.
+- `openstor-cli-phase-*`, `releases/2026-10-07-release-review.md`, and `identity/revocation-ledger.md`.

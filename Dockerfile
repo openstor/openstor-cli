@@ -13,13 +13,11 @@ COPY . .
 ARG TARGETOS=linux
 ARG TARGETARCH
 RUN GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags "$(go run buildscripts/gen-ldflags.go)" -o /out/openstor-cli .
-RUN GOOS=$TARGETOS GOARCH=$TARGETARCH go build -mod=readonly -trimpath -o /out/openstor-console ./cmd/openstor-console
 
 FROM registry.access.redhat.com/ubi8/ubi-minimal:8.10
 LABEL org.opencontainers.image.title="OpenStor CLI" \
       org.opencontainers.image.source="https://github.com/openstor/openstor-cli"
 COPY --from=builder /out/openstor-cli /usr/bin/openstor-cli
-COPY --from=builder /out/openstor-console /usr/bin/openstor-console
 COPY --from=builder /src/CREDITS /licenses/CREDITS
 COPY --from=builder /src/LICENSE /licenses/LICENSE
 COPY --from=builder /src/NOTICE /licenses/NOTICE

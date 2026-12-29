@@ -15,7 +15,7 @@ openstor server /tmp/openstor-quickstart-data \
   --address 127.0.0.1:9000 --admin-address 127.0.0.1:9001
 ```
 
-Port 9000 serves the S3 API. Port 9001 serves Admin v3 management routes and the OpenStor Console; the management client uses root URLs such as `http://127.0.0.1:9001`, not console page paths. For a single-listener deployment omit `--admin-address`.
+Port 9000 serves the S3 API. Port 9001 serves Admin v3 management routes; the management client uses root URLs such as `http://127.0.0.1:9001`. For a single-listener deployment omit `--admin-address`.
 
 ## Configure an alias and transfer data
 

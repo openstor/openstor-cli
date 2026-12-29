@@ -21,7 +21,7 @@ LICENSES = {
     'CREDITS': 'CREDITS',
     'licenses/notify-LICENSE': 'internal/notify/LICENSE',
 }
-ARCHIVE_FILES = {'openstor-cli', 'openstor-console', *LICENSES, 'README.md', 'README_zh_CN.md', 'docs/compatibility.json'}
+ARCHIVE_FILES = {'openstor-cli', *LICENSES, 'README.md', 'README_zh_CN.md', 'docs/compatibility.json'}
 
 
 def sha256(path):
@@ -85,9 +85,9 @@ def read_archive(archive, tag, target, expected_licenses):
             if relative in seen:
                 raise ValueError(f'{archive.name}: duplicate archive entry {member.name!r}')
             seen.add(relative)
-            if relative not in ('openstor-cli', 'openstor-console') and relative not in LICENSES:
+            if relative != 'openstor-cli' and relative not in LICENSES:
                 continue
-            maximum = 256 * 1024 * 1024 if relative in ('openstor-cli', 'openstor-console') else 4 * 1024 * 1024
+            maximum = 256 * 1024 * 1024 if relative == 'openstor-cli' else 4 * 1024 * 1024
             if member.size <= 0 or member.size > maximum:
                 raise ValueError(f'{archive.name}: invalid size for {relative}')
             source = data.extractfile(member)
@@ -100,7 +100,7 @@ def read_archive(archive, tag, target, expected_licenses):
             if relative in LICENSES and payload != expected_licenses[relative]:
                 raise ValueError(f'{archive.name}: {relative} differs from the source license')
             extracted[relative] = payload
-    missing = {'openstor-cli', 'openstor-console', *LICENSES} - set(extracted)
+    missing = {'openstor-cli', *LICENSES} - set(extracted)
     if missing:
         raise ValueError(f'{archive.name}: missing required entries: {", ".join(sorted(missing))}')
     return extracted
@@ -145,10 +145,9 @@ def prepare(root, artifacts, destination, tag, source_sha):
         recipe.write_bytes(dockerfile)
         recipe.chmod(0o644)
         for arch, payloads in binaries.items():
-            for name in ('openstor-cli', 'openstor-console'):
-                executable = stage / 'dist' / f'{name}-linux-{arch}'
-                executable.write_bytes(payloads[name])
-                executable.chmod(0o755)
+            executable = stage / 'dist' / f'openstor-cli-linux-{arch}'
+            executable.write_bytes(payloads['openstor-cli'])
+            executable.chmod(0o755)
         for name, payload in licenses.items():
             license_file = stage / 'licenses' / PurePosixPath(name).name
             license_file.write_bytes(payload)

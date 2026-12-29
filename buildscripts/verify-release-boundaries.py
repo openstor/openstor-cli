@@ -51,10 +51,16 @@ def required_version(module):
 
 
 toolchain = re.search(r'^go\s+(\S+)\s*$', mod, re.M)
-if required_version('github.com/openstor/openstor') != support.get('openstorSDK') or not toolchain or toolchain.group(1) != support.get('goToolchain'):
+server_module = required_version('github.com/openstor/openstor')
+if server_module is not None:
+    failures.append('go.mod must not depend on the OpenStor server module')
+sdk_module = 'github.com/openstor/openstor-sdk/v8'
+if required_version(sdk_module) != support.get('openstorSDK') or not toolchain or toolchain.group(1) != support.get('goToolchain'):
     failures.append('compatibility manifest differs from the pinned dependencies')
 storage_sdk = support.get('storageSDK', {})
-if storage_sdk.get('module') != 'github.com/openstor/openstor-sdk/v8' or required_version(storage_sdk.get('module', '')) != storage_sdk.get('version'):
+if (storage_sdk.get('module') != sdk_module
+        or required_version(storage_sdk.get('module', '')) != storage_sdk.get('version')
+        or storage_sdk.get('version') != support.get('openstorSDK')):
     failures.append('storage SDK differs from the reviewed compatibility manifest')
 if not re.fullmatch(r'[0-9a-f]{40}', storage_sdk.get('source', '')):
     failures.append('compatibility manifest requires the full storage SDK source SHA')
@@ -81,8 +87,6 @@ for path in root.rglob('*.go'):
 source = support.get('openstorSource', '')
 if not re.fullmatch(r'[0-9a-f]{40}', source):
     failures.append('compatibility manifest requires the full OpenStor source SHA')
-elif re.search(r'-[0-9a-f]{12}$', support.get('openstorSDK', '')) and not support['openstorSDK'].endswith('-' + source[:12]):
-    failures.append('OpenStor module version does not match the recorded source SHA')
 try:
     budgets()
 except (ValueError, TypeError, KeyError) as error:

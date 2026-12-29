@@ -12,7 +12,6 @@ LABEL org.opencontainers.image.title="OpenStor CLI" \
       org.opencontainers.image.licenses="Apache-2.0 AND MIT"
 
 COPY dist/openstor-cli-linux-${TARGETARCH} /usr/bin/openstor-cli
-COPY dist/openstor-console-linux-${TARGETARCH} /usr/bin/openstor-console
 COPY licenses/ /licenses/
 
 RUN microdnf install ca-certificates --nodocs && microdnf clean all

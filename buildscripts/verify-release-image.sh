@@ -66,14 +66,10 @@ test "$(docker image inspect "$image" --format '{{json .Config.Entrypoint}}')" =
 version="$(docker run --rm --platform linux/amd64 "$image" --version)"
 test "$version" = "openstor-cli version $tag"
 docker run --rm --platform linux/amd64 "$image" --help >/dev/null
-test "$(docker run --rm --platform linux/amd64 --entrypoint openstor-console "$image" --version)" = "openstor-console $tag"
-docker run --rm --platform linux/amd64 --entrypoint openstor-console "$image" --help >/dev/null
 
 container="$(docker create --platform linux/amd64 "$image")"
 docker cp "$container:/usr/bin/openstor-cli" "$temporary/openstor-cli"
 cmp "$temporary/openstor-cli" "$context/dist/openstor-cli-linux-amd64"
-docker cp "$container:/usr/bin/openstor-console" "$temporary/openstor-console"
-cmp "$temporary/openstor-console" "$context/dist/openstor-console-linux-amd64"
 for license in LICENSE NOTICE CREDITS notify-LICENSE; do
   docker cp "$container:/licenses/$license" "$temporary/$license"
   cmp "$temporary/$license" "$context/licenses/$license"

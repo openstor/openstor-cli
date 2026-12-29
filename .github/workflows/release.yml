@@ -78,9 +78,6 @@ jobs:
           binary="$smoke_dir/openstor-cli-${RELEASE_TAG}-linux-amd64/openstor-cli"
           "$binary" --version | grep -F -- "$RELEASE_TAG"
           "$binary" --help >/dev/null
-          console="$smoke_dir/openstor-cli-${RELEASE_TAG}-linux-amd64/openstor-console"
-          test "$("$console" --version)" = "openstor-console $RELEASE_TAG"
-          "$console" --help >/dev/null
       - name: Prepare the image context from verified release archives
         env:
           RELEASE_SHA: ${{ steps.meta.outputs.sha }}

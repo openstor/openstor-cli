@@ -69,7 +69,7 @@ func checkLifecycleTargetProtocol(ctx context.Context, config *Config, bucket st
 	}
 	values := resp.Header.Values(lifecycleTargetProtocolHeader)
 	if (resp.StatusCode != http.StatusOK && resp.StatusCode != http.StatusNotFound) || len(values) != 1 || values[0] != "v1" {
-		return fmt.Errorf("server does not confirm lifecycle transition v1 support; install the matching console-server-p3.patch before managing ilm targets")
+		return fmt.Errorf("server does not confirm lifecycle transition v1 support; upgrade the OpenStor server before managing ilm targets")
 	}
 	return nil
 }

@@ -2,6 +2,6 @@
 
 [Documentation index](README.md)
 
-Maintainers review changes against `AGENTS.md`, run the checks in [development](development.md), and preserve license/attribution/provenance. Current guides must match the retained CLI, Console UI, and Server capabilities; removed features must leave no menu, route, command, configuration, or release residue.
+Maintainers review changes against `AGENTS.md`, run the checks in [development](development.md), and preserve license/attribution/provenance. Current guides must match the retained CLI and server capabilities; removed features must leave no command, configuration, test, or release residue. The browser management UI is maintained in the independent `openstor/dashboard` repository.
 
-Release work follows [releasing](releasing.md): prepare a timestamp tag, build and verify a draft with four launch-target archives and fixed-version images, run packaged acceptance for current drafts, review evidence, and explicitly approve publication. Historical records under `console-*`, `reviews/`, and `releases/` are not current operating instructions.
+Release work follows [releasing](releasing.md): prepare a timestamp tag, build and verify a draft with four launch-target archives and fixed-version images, review the triple acceptance evidence hosted by `openstor/dashboard`, and explicitly approve publication of the unchanged draft. Historical records under `openstor-cli-phase-*`, `releases/2026-10-07-release-review.md`, and `identity/revocation-ledger.md` are not current operating instructions.

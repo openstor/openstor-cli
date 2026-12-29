@@ -16,8 +16,6 @@
 
 - [命令参考](commands.md)
 - [OpenStor 管理](administration.md)
-- [本机 Web 控制台](console.md)
-- [打包发布验收](../console-release-acceptance.md)
 - [兼容与验证范围](compatibility.md)
 - [故障排查](troubleshooting.md)
 - [安全说明](security.md)
@@ -28,8 +26,8 @@
 - [参与贡献](CONTRIBUTING.md)、[开发与测试](development.md)、[维护者流程](MAINTAINERS.md)
 - [发布流程](releasing.md)、[文档维护](documentation.md)
 - [兼容清单](../compatibility.json)
-- 相关项目：[OpenStor](https://github.com/openstor/openstor)、[OpenStor SDK](https://github.com/openstor/openstor-sdk)
+- 相关项目：[OpenStor](https://github.com/openstor/openstor)、[OpenStor Dashboard](https://github.com/openstor/dashboard)、[OpenStor SDK](https://github.com/openstor/openstor-sdk)
 
 ## 历史记录
 
-`console-*`、`console-parallel-plans/`、`console-features-evidence/`、`reviews/`、`releases/`、`evidence/`、`openstor-cli-phase-*`、`lifecycle-transition*`、`console-keycloak-*` 保留原始记录，不作为当前操作指南。
+`openstor-cli-phase-*`、`releases/2026-10-07-release-review.md` 与 `identity/revocation-ledger.md` 保留原始记录，不作为当前操作指南。

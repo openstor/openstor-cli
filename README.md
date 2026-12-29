@@ -17,14 +17,14 @@ English · [简体中文](./README_zh_CN.md)
 
 </div>
 
-OpenStor CLI is the command-line client for OpenStor, standard S3 storage and local filesystems. It provides the `openstor-cli` executable and the `openstor-console` local browser console.
+OpenStor CLI is the command-line client for OpenStor, standard S3 storage and local filesystems. It provides the `openstor-cli` executable.
 
 > [!IMPORTANT]
 > OpenStor CLI is an independent Apache-2.0 project derived from the upstream command-line codebase. It is **not** affiliated with or endorsed by any upstream project. Original copyright and attribution notices are retained; see [License and attribution](#license-and-attribution).
 
 ## Install
 
-Download a release archive from [GitHub Releases](https://github.com/openstor/openstor-cli/releases), verify its SHA-256 checksum, and put `openstor-cli` (`openstor-cli.exe` on Windows) on your `PATH`. Release archives also contain `openstor-console` and the project licenses. The [installation guide](docs/installation.md) covers Linux, macOS, Windows, containers and source builds.
+Download a release archive from [GitHub Releases](https://github.com/openstor/openstor-cli/releases), verify its SHA-256 checksum, and put `openstor-cli` (`openstor-cli.exe` on Windows) on your `PATH`. Release archives also contain the project licenses. The [installation guide](docs/installation.md) covers Linux, macOS, Windows, containers and source builds.
 
 ```sh
 TAG=RELEASE.2026-12-24T00-00-00Z
@@ -56,7 +56,6 @@ For a single-listener OpenStor deployment, omit `--admin-url`. S3 operations use
 - S3 features: versioning, lifecycle and ILM, tags, retention, legal hold, replication, notifications, sharing, and local SSE-S3/SSE-C.
 - OpenStor administration: server information, native IAM users/groups/policies, service accounts, configuration import/export, quotas, profiles, logs, traces, metrics configuration, service control, and bucket targets.
 - Independent S3 and management endpoints, with independently configured management CA trust.
-- `openstor-console`: a local Web console with bucket/object browsing, uploads/deletes, history, ZIP downloads, opt-in presigned sharing, bucket policy/versioning/lifecycle settings, native IAM and OIDC sessions, and self-secret rotation. Writes and sharing are disabled by default.
 
 Removed features are not accepted by the client or server: SQL/S3 Select, SigV2, LDAP/STS LDAP, external KMS/SSE-KMS, OPA, Gateway, etcd/CoreDNS, Disk Cache, non-Webhook notification drivers, SUBNET, self-update, Admin v2, and old configuration/CLI migration paths. Invalid configuration and unknown commands fail explicitly.
 
@@ -72,7 +71,6 @@ CLI-specific environment variables use the `OPENSTOR_CLI_*` namespace only; ther
 - [Try OpenStor CLI with a local server](docs/quickstart.md).
 - [Configure endpoints and TLS](docs/configuration.md), [transfer and synchronize](docs/usage.md), or [look up commands](docs/commands.md).
 - [Administer OpenStor](docs/administration.md) and [check compatibility](docs/compatibility.md).
-- [Use the local Web console](docs/console.md) and [review packaged acceptance](docs/console-release-acceptance.md).
 - [Troubleshoot problems](docs/troubleshooting.md) and [report vulnerabilities privately](SECURITY.md).
 - [Build and test](docs/development.md), [contribute](CONTRIBUTING.md), or [prepare a release](docs/releasing.md).
 
@@ -89,7 +87,7 @@ make build
 ./openstor-cli --help
 ```
 
-The module path is `github.com/openstor/openstor-cli`. [Development](docs/development.md) explains checks, tests, and the pinned server dependency.
+The module path is `github.com/openstor/openstor-cli`. [Development](docs/development.md) explains checks, tests, and how integration tests check out the compatible OpenStor server source.
 
 ## License and attribution
 

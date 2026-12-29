@@ -30,4 +30,4 @@ SQL/S3 Select (`sql`), SigV2 selection (`--api s3v2`), and `openstor-cli`-style 
 - `prometheus generate`: produce Prometheus configuration for `/openstor/v2/metrics/cluster` or `/openstor/v2/metrics/node`.
 - `bucket quota` and `bucket remote`: bucket quotas and Replication/ILM remote targets.
 
-Removed admin families such as `admin kms`, `admin subnet`, `admin health`, `admin report`, and `admin heal` are not available. Replication and ILM management remain available through the CLI and Server Admin APIs; the Console UI does not provide Replication/ILM management pages.
+Removed admin families such as `admin kms`, `admin subnet`, `admin health`, `admin report`, and `admin heal` are not available. Replication and ILM management remain available through the CLI and Server Admin APIs.

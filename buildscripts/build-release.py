@@ -16,12 +16,11 @@ preflight = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(preflight)
 
 
-def package(root, destination, tag, target, binary, console):
+def package(root, destination, tag, target, binary):
     os_name, arch = target.split('/')
     stem = f'openstor-cli-{tag}-{os_name}-{arch}'
     assets = {
         binary.name: binary,
-        console.name: console,
         'LICENSE': root / 'LICENSE',
         'NOTICE': root / 'NOTICE',
         'CREDITS': root / 'CREDITS',
@@ -65,9 +64,7 @@ def build(root, destination, tag):
             binary = Path(temporary) / ('openstor-cli.exe' if os_name == 'windows' else 'openstor-cli')
             env = dict(os.environ, GOOS=os_name, GOARCH=arch, CGO_ENABLED='0', GOTOOLCHAIN='local')
             subprocess.run(['go', 'build', '-tags', 'kqueue', '-trimpath', '-ldflags', flags, '-o', str(binary), '.'], cwd=root, env=env, check=True)
-            console = Path(temporary) / ('openstor-console.exe' if os_name == 'windows' else 'openstor-console')
-            subprocess.run(['go', 'build', '-mod=readonly', '-trimpath', '-ldflags', f'-s -w -X main.version={tag}', '-o', str(console), './cmd/openstor-console'], cwd=root, env=env, check=True)
-            archive = package(root, destination, tag, target, binary, console)
+            archive = package(root, destination, tag, target, binary)
             assets.append({'name': archive.name, 'target': target, 'sha256': hashlib.sha256(archive.read_bytes()).hexdigest()})
     manifest = {'schema_version': 1, 'release_tag': tag, 'source_commit': sha, 'go_toolchain': support['goToolchain'], 'openstor_sdk': support['openstorSDK'], 'openstor_source': support['openstorSource'], 'storage_sdk': support['storageSDK'], 'openstor_kits': support['openstorKits'], 'cli_framework': support['cliFramework'], 'assets': assets}
     (destination / 'release-manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')

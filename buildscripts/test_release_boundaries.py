@@ -43,12 +43,33 @@ class ReleaseBoundaryTests(unittest.TestCase):
         result = self.check()
         self.assertEqual(result.returncode, 0, result.stderr)
 
-    def test_server_version_cannot_label_the_independent_sdk(self):
+    def test_compatibility_manifest_must_match_the_pinned_sdk(self):
         support = json.loads((ROOT / 'docs/compatibility.json').read_text())
-        sdk = dict(support['storageSDK'], version=support['openstorSDK'])
+        result = self.check(self.manifest_change('openstorSDK', 'v8.0.0'))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('compatibility manifest differs from the pinned dependencies', result.stderr)
+        sdk = dict(support['storageSDK'], version='v8.0.0')
         result = self.check(self.manifest_change('storageSDK', sdk))
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('storage SDK differs', result.stderr)
+
+    def test_server_module_requirement_is_rejected(self):
+        def modify(root):
+            path = root / 'go.mod'
+            text = path.read_text()
+            path.write_text(text.replace('require (', 'require (\n\tgithub.com/openstor/openstor v0.0.0-20261228075553-dcb89e9fe3fa', 1))
+        result = self.check(modify)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('must not depend on the OpenStor server module', result.stderr)
+
+    def test_missing_sdk_requirement_is_rejected(self):
+        def modify(root):
+            path = root / 'go.mod'
+            lines = [line for line in path.read_text().splitlines() if 'github.com/openstor/openstor-sdk/v8' not in line]
+            path.write_text('\n'.join(lines) + '\n')
+        result = self.check(modify)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('compatibility manifest differs from the pinned dependencies', result.stderr)
 
     def test_full_sdk_source_must_match_the_reviewed_release(self):
         support = json.loads((ROOT / 'docs/compatibility.json').read_text())

@@ -17,14 +17,14 @@
 
 </div>
 
-OpenStor CLI 是用于 OpenStor、标准 S3 对象存储和本地文件系统的命令行客户端，提供 `openstor-cli` 命令和本机浏览器控制台 `openstor-console`。
+OpenStor CLI 是用于 OpenStor、标准 S3 对象存储和本地文件系统的命令行客户端，提供 `openstor-cli` 命令。
 
 > [!IMPORTANT]
 > OpenStor CLI 是继承上游命令行项目 Apache-2.0 代码的独立项目，与任何上游项目均**没有隶属或背书关系**。项目保留原始版权与归属说明，详见[许可证与归属](#许可证与归属)。
 
 ## 安装
 
-从 [GitHub Releases](https://github.com/openstor/openstor-cli/releases) 下载发布归档，验证 SHA-256 后将 `openstor-cli`（Windows 为 `openstor-cli.exe`）加入 `PATH`。归档同时包含 `openstor-console` 与许可证文件。[安装指南](docs/zh_CN/installation.md)包含 Linux、macOS、Windows、容器和源码构建步骤。
+从 [GitHub Releases](https://github.com/openstor/openstor-cli/releases) 下载发布归档，验证 SHA-256 后将 `openstor-cli`（Windows 为 `openstor-cli.exe`）加入 `PATH`。归档同时包含许可证文件。[安装指南](docs/zh_CN/installation.md)包含 Linux、macOS、Windows、容器和源码构建步骤。
 
 ```sh
 TAG=RELEASE.2026-12-24T00-00-00Z
@@ -56,7 +56,6 @@ openstor-cli admin info store
 - 版本、生命周期与 ILM、标签、保留期、法律保留、复制、通知、分享及本地 SSE-S3/SSE-C。
 - OpenStor 管理：服务信息、原生 IAM 用户/组/策略、服务账号、配置导入导出、配额、profile、日志、trace、监控配置、服务控制和复制/ILM 目标。
 - 独立 S3 与管理入口及独立管理 CA 信任。
-- `openstor-console` 本机 Web 控制台：桶和对象浏览、上传/删除、历史版本、ZIP、可选预签名分享、桶策略/版本/生命周期配置、native IAM 与 OIDC 会话及自身密钥轮换。默认关闭写入和分享。
 
 SQL/S3 Select、SigV2、LDAP、外部 KMS/SSE-KMS、OPA、Gateway、etcd/CoreDNS、Disk Cache、非 Webhook 通知驱动、SUBNET、自更新、Admin v2 以及旧配置/CLI 迁移路径均已移除并显式拒绝。
 
@@ -66,7 +65,7 @@ Unix 默认 `$HOME/.openstor-cli/config.json`，Windows 默认 `%USERPROFILE%\op
 
 ## 文档与源码构建
 
-当前文档入口见[文档目录](docs/zh_CN/README.md)：安装、容器、快速开始、配置、常用操作、命令、管理、兼容范围、排错、控制台、开发和发布流程。历史 `console-*`、`openstor-cli-phase-*`、`reviews/`、`releases/` 记录仅作历史材料保留。
+当前文档入口见[文档目录](docs/zh_CN/README.md)：安装、容器、快速开始、配置、常用操作、命令、管理、兼容范围、排错、开发和发布流程。`openstor-cli-phase-*` 与 `releases/2026-10-07-release-review.md` 保留为历史材料。
 
 使用 Go `1.27.5`、Git 和 Make 构建：
 
@@ -74,7 +73,6 @@ Unix 默认 `$HOME/.openstor-cli/config.json`，Windows 默认 `%USERPROFILE%\op
 git clone https://github.com/openstor/openstor-cli.git
 cd openstor-cli
 make build
-make build-console
 ./openstor-cli --help
 ```
 
