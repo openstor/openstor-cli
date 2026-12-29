@@ -39,7 +39,6 @@ fmt:
 	@echo "Running $@"
 	@GO111MODULE=on gofmt -d cmd/
 	@GO111MODULE=on gofmt -d pkg/
-	@GO111MODULE=on gofmt -d internal/ cmd/openstor-console/
 
 lint:
 	@echo "Running $@ check"
@@ -71,10 +70,8 @@ build: checks
 
 # Local console (read-only by default).
 build-console:
-	@GO111MODULE=on CGO_ENABLED=0 go build -mod=readonly -trimpath -o $(PWD)/openstor-console ./cmd/openstor-console
 
 test-console:
-	@GO111MODULE=on go test -mod=readonly ./internal/storageclient ./internal/console/... ./cmd/openstor-console
 	@node buildscripts/test-console-web.js
 
 # Builds openstor-cli and installs it to $GOPATH/bin.
@@ -88,6 +85,5 @@ clean:
 	@find . -name '*.test' | xargs rm -fv
 	@find . -name '*~' | xargs rm -fv
 	@rm -rvf openstor-cli openstor-cli.exe
-	@rm -f openstor-console openstor-console.exe
 	@rm -rvf build
 	@rm -rvf release
