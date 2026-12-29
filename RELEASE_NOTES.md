@@ -31,6 +31,9 @@ SUBNET, self-update, and Admin v2 paths.
 ## Publication
 
 The CLI draft is validated and published unchanged. Cross-repository triple
-release acceptance is hosted in the independent `openstor/dashboard`
-repository. Frozen image digests are verified before publication and aliases
-are promoted separately by digest.
+release acceptance for the dashboard, CLI and server drafts and their six
+platform image manifests is hosted in the independent `openstor/dashboard`
+repository. Publication follows the explicit dashboard -> openstor-cli ->
+openstor order using the dashboard acceptance run ID and SHA-256; frozen image
+digests are verified before publication and aliases are promoted separately by
+digest.

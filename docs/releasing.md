@@ -10,9 +10,9 @@ GitHub release titles and release-note version references use the exact timestam
 
 - `prepare-release-tag.py` validates source and creates a tag, then dispatches the draft workflow.
 - `.github/workflows/release.yml` builds launch-target archives with `build-release.py`, verifies checksums and licenses, prepares an image context with `release-images.py`, builds and verifies fixed-version OCI images for `linux/amd64` and `linux/arm64`, and uploads a stable draft release.
-- `.github/workflows/publish-release.yml` validates the stable draft's manifest, checksums, and immutable image digest with `release-stage.py publish`, then publishes the unchanged draft without rebuilding.
+- `.github/workflows/publish-release.yml` requires the dashboard-hosted triple acceptance run ID and acceptance SHA-256, validates all three unchanged draft manifests, checksums, packaged program hashes, and immutable image digests with `release-stage.py publish`, then publishes the unchanged CLI draft without rebuilding.
 - `.github/workflows/promote-release.yml` verifies immutable version image digests before updating `latest` aliases and the GitHub latest release.
-- Cross-repository triple acceptance for OpenStor server, OpenStor CLI, and OpenStor Dashboard drafts is hosted by the independent `openstor/dashboard` repository. Review that evidence before dispatching CLI publication. Draft, publish, and promotion share the `openstor-cli-stable-promotion` lock; publication requires main and repository permissions.
+- Cross-repository triple acceptance for OpenStor Dashboard, OpenStor CLI, and OpenStor server drafts is hosted by the independent `openstor/dashboard` repository. All three drafts must exist first; publication order is `dashboard -> openstor-cli -> openstor`. Draft, publish, and promotion share the `openstor-cli-stable-promotion` lock; publication requires main, the `RELEASE_ACCEPTANCE_TOKEN` cross-repository read token, and repository permissions.
 
 ## Artifacts
 
@@ -22,4 +22,4 @@ Container images use entrypoint `openstor-cli` and carry OCI labels for OpenStor
 
 ## Manual publication
 
-Choose a tag that passed `go.yml` and `codeql.yml` on the exact source commit. Confirm the `openstor/dashboard` triple acceptance evidence for the prepared drafts, then dispatch `publish-release.yml` with the tag. Publishing is an explicit human action; do not publish, push tags, or make repositories public without authorization.
+Choose a tag that passed `go.yml` and `codeql.yml` on the exact source commit. Prepare stable drafts in all three repositories, run the `openstor/dashboard` triple acceptance workflow against the actual drafts, and review its evidence. Dispatch `publish-release.yml` with the tag, acceptance run ID, and acceptance SHA-256 only after the dashboard repository is published and before the server repository is published. Publishing is an explicit human action; do not publish, push tags, or make repositories public without authorization.
