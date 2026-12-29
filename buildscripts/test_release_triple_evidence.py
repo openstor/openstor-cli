@@ -12,10 +12,10 @@ evidence = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(evidence)
 
 TAG = 'RELEASE.2026-12-28T08-34-26Z'
-SDK_PIN = 'v8.0.2-0.20261227005821-16355978ebdf'
-SDK_COMMIT = '16355978ebdf6dc246b4b45ba6206b07b2634b2d'
-KITS_PIN = 'v1.0.0'
-KITS_COMMIT = '7ea2b7e3d320b0caaed9daa60c69ad4b38cf967f'
+SDK_PIN = 'v8.0.0-20261229104359-d9dda230e307'
+SDK_COMMIT = 'd9dda230e307234a333a5130404bc4024d4f4adb'
+KITS_PIN = 'v0.0.0-20261229100925-93b7a7183354'
+KITS_COMMIT = '93b7a718335489719d64a1369c77814ef7eda359'
 SOURCES = {
     'openstor/dashboard': 'a' * 40,
     'openstor/openstor-cli': 'b' * 40,

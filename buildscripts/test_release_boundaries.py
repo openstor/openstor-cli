@@ -1,6 +1,7 @@
 """Reject drift between the independent SDK, server and release baselines."""
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -97,7 +98,9 @@ class ReleaseBoundaryTests(unittest.TestCase):
         kits_source = '6270e7a604de8bdf4ddcb8797cd127f567e57220'
         def modify(root):
             path = root / 'go.mod'
-            path.write_text(path.read_text().replace('github.com/openstor/openstor-kits v1.0.0', 'github.com/openstor/openstor-kits ' + kits_version))
+            updated, count = re.subn(r'(github\.com/openstor/openstor-kits\s+)\S+', r'\g<1>' + kits_version, path.read_text())
+            self.assertEqual(count, 1)
+            path.write_text(updated)
             path = root / 'docs/compatibility.json'
             changed = json.loads(path.read_text())
             changed['openstorKits'] = dict(changed['openstorKits'], version=kits_version, source=kits_source)
