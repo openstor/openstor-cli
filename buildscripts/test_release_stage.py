@@ -142,13 +142,17 @@ class InventoryTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'identity mismatch'):
                 stage.inventory(root / 'cli', CLI, TAG_CLI, require_images=False)
 
-    def test_secondary_registry_must_share_primary_digest(self):
+    def test_extra_or_hostless_image_is_rejected(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             write_cli_release(root / 'cli', images=[
                 {'repository': 'ghcr.io/' + CLI, 'digest': DIGEST},
                 {'repository': 'openstor/openstor-cli', 'digest': 'sha256:' + 'd' * 64}])
-            with self.assertRaisesRegex(ValueError, 'mirror differs'):
+            with self.assertRaisesRegex(ValueError, 'exactly one GHCR image'):
+                stage.inventory(root / 'cli', CLI, TAG_CLI)
+            write_cli_release(root / 'cli', images=[
+                {'repository': 'openstor/openstor-cli', 'digest': DIGEST}])
+            with self.assertRaisesRegex(ValueError, 'invalid candidate image'):
                 stage.inventory(root / 'cli', CLI, TAG_CLI)
 
 

@@ -35,8 +35,6 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
-      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
-      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
       PYTHONDONTWRITEBYTECODE: '1'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -64,14 +62,6 @@ jobs:
           gh api --paginate "repos/${GITHUB_REPOSITORY}/releases?per_page=100" --jq '.[] | select(.draft != true or .prerelease != false) | .tag_name' > "$RUNNER_TEMP/unavailable-tags"
           if grep -Fxq -- "$RELEASE_TAG" "$RUNNER_TEMP/unavailable-tags"; then
             echo '::error::Use a new tag; published releases cannot be rebuilt or overwritten.'
-            exit 1
-          fi
-      - name: Validate optional Docker Hub credentials
-        run: |
-          set -euo pipefail
-          if { [ -n "$DOCKERHUB_USERNAME" ] && [ -z "$DOCKERHUB_TOKEN" ]; } ||
-             { [ -z "$DOCKERHUB_USERNAME" ] && [ -n "$DOCKERHUB_TOKEN" ]; }; then
-            echo '::error::Set both DOCKERHUB_USERNAME and DOCKERHUB_TOKEN, or neither.'
             exit 1
           fi
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -108,12 +98,6 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Login to Docker Hub
-        if: env.DOCKERHUB_USERNAME != '' && env.DOCKERHUB_TOKEN != ''
-        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          username: ${{ env.DOCKERHUB_USERNAME }}
-          password: ${{ env.DOCKERHUB_TOKEN }}
       - name: Compute and check fixed-version image tags
         id: tags
         run: |
@@ -121,15 +105,9 @@ jobs:
           GHCR_REPO="ghcr.io/$(printf '%s' "$GITHUB_REPOSITORY" | LC_ALL=C tr '[:upper:]' '[:lower:]')"
           TAGS="${GHCR_REPO}:${RELEASE_TAG}"
           echo "ghcr_repository=$GHCR_REPO" >> "$GITHUB_OUTPUT"
-          dockerhub_published=false
-          if [ -n "$DOCKERHUB_USERNAME" ] && [ -n "$DOCKERHUB_TOKEN" ]; then
-            TAGS="${TAGS},openstor/openstor-cli:${RELEASE_TAG}"
-            dockerhub_published=true
-          fi
           IFS=',' read -ra references <<< "$TAGS"
           bash buildscripts/check-new-image-tags.sh "${references[@]}"
           echo "tags=$TAGS" >> "$GITHUB_OUTPUT"
-          echo "dockerhub_published=$dockerhub_published" >> "$GITHUB_OUTPUT"
       - name: Build and push fixed-version images
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         id: image
@@ -157,7 +135,6 @@ jobs:
         env:
           IMAGE_DIGEST: ${{ steps.image.outputs.digest }}
           IMAGE_TAGS: ${{ steps.tags.outputs.tags }}
-          DOCKERHUB_PUBLISHED: ${{ steps.tags.outputs.dockerhub_published }}
           RELEASE_SHA: ${{ steps.meta.outputs.sha }}
         run: |
           set -euo pipefail
@@ -169,8 +146,7 @@ jobs:
           python3 buildscripts/release-promotion.py "$RELEASE_TAG" \
             --write-manifest "$RUNNER_TEMP/cli-release/release-manifest.json" \
             --source-sha "$RELEASE_SHA" --repository "$GITHUB_REPOSITORY" \
-            --digest "$IMAGE_DIGEST" --dockerhub-published "$DOCKERHUB_PUBLISHED" \
-            --dockerhub-user "$DOCKERHUB_USERNAME"
+            --digest "$IMAGE_DIGEST"
           (cd "$RUNNER_TEMP/cli-release" && sha256sum openstor-cli-* release-manifest.json > checksums.txt)
       - name: Recheck the tag and checksums before draft upload
         run: |

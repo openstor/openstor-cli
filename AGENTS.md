@@ -54,3 +54,5 @@ Preserve LICENSE, NOTICE, CREDITS, `internal/notify/LICENSE`, and all historical
 ### Release identity
 
 OpenStor CLI and Console releases use immutable UTC timestamp tags (`RELEASE.YYYY-MM-DDTHH-MM-SSZ`) for tags, GitHub release titles, and release-note version references. The GitHub release title is exactly the tag. Do not use SemVer or product version labels such as `v1.0.0` for CLI releases; generate the tag at release time instead of asking for a version number.
+
+Container image references must use the explicit `ghcr.io/` host (for example `ghcr.io/openstor/openstor-cli:<tag>`). Never use hostless Docker Hub-style names, and publish OpenStor CLI/Console images only to GHCR.

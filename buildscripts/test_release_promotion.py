@@ -43,7 +43,7 @@ def published(tag, **kwargs):
 class ManifestTests(unittest.TestCase):
     def build(self, **kwargs):
         args = dict(tag=TAG, source_sha=SHA, repository=REPOSITORY, digest=DIGEST,
-                    dockerhub_published="false", dockerhub_user="", manifest=archive_manifest())
+                    manifest=archive_manifest())
         args.update(kwargs)
         return promotion.build_manifest(**args)
 
@@ -61,30 +61,10 @@ class ManifestTests(unittest.TestCase):
         manifest["assets"][0]["name"] = "changed"
         self.assertEqual(original, before)
 
-    def test_dockerhub_uses_the_actual_configured_identity(self):
-        for user in ("soulteary", "docker-owner"):
-            with self.subTest(user=user):
-                manifest = self.build(dockerhub_published="true", dockerhub_user=user)
-                self.assertEqual(manifest["images"], [
-                    {"repository": "ghcr.io/openstor/openstor-cli", "digest": DIGEST},
-                    {"repository": "openstor/openstor-cli", "digest": DIGEST},
-                ])
-
-    def test_unselected_dockerhub_is_omitted(self):
-        self.assertEqual(len(self.build(dockerhub_user="soulteary")["images"]), 1)
-
-    def test_missing_build_outputs_fail_closed(self):
-        for status in (None, "", "TRUE", "0", True, False, "false\n"):
-            with self.subTest(status=status), self.assertRaisesRegex(ValueError, "publication status"):
-                self.build(dockerhub_published=status)
+    def test_missing_or_malformed_build_digest_fails_closed(self):
         for digest in (None, "", "latest", "sha256:abc", DIGEST + "\n", "sha256:" + "z" * 64):
             with self.subTest(digest=digest), self.assertRaisesRegex(ValueError, "image digest"):
                 self.build(digest=digest)
-
-    def test_dockerhub_publication_requires_a_valid_username(self):
-        for user in ("", None, "SoulTeary", "owner/other", " owner", "owner\n", "***"):
-            with self.subTest(user=user), self.assertRaisesRegex(ValueError, "Docker Hub username"):
-                self.build(dockerhub_published="true", dockerhub_user=user)
 
     def test_archive_tag_and_source_commit_must_match(self):
         for key, value in (("release_tag", OLDER), ("source_commit", "e" * 40)):
@@ -126,8 +106,7 @@ class ManifestTests(unittest.TestCase):
             output = Path(directory) / "release-manifest.json"
             output.write_text(json.dumps(archive_manifest()), encoding="utf-8")
             command = [sys.executable, str(SCRIPT), TAG, "--write-manifest", str(output),
-                       "--source-sha", SHA, "--repository", REPOSITORY,
-                       "--dockerhub-published", "false", "--digest"]
+                       "--source-sha", SHA, "--repository", REPOSITORY, "--digest"]
             result = subprocess.run(command + [DIGEST], capture_output=True, text=True, timeout=10)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(json.loads(output.read_text(encoding="utf-8")), self.build())
@@ -157,7 +136,7 @@ class ManifestTests(unittest.TestCase):
             result = subprocess.run(
                 [sys.executable, str(SCRIPT), TAG, "--write-manifest", str(output),
                  "--manifest", str(source), "--source-sha", SHA, "--repository", REPOSITORY,
-                 "--dockerhub-published", "false", "--digest", "invalid"],
+                 "--digest", "invalid"],
                 capture_output=True, text=True, timeout=10,
             )
             self.assertNotEqual(result.returncode, 0)
@@ -167,13 +146,13 @@ class ManifestTests(unittest.TestCase):
 class PromotionTests(unittest.TestCase):
     def setUp(self):
         self.manifest = promotion.build_manifest(
-            TAG, SHA, REPOSITORY, DIGEST, "false", manifest=archive_manifest()
+            TAG, SHA, REPOSITORY, DIGEST, manifest=archive_manifest()
         )
 
-    def plan(self, releases=None, **kwargs):
+    def plan(self, releases=None):
         return promotion.promotion_plan(
             TAG, self.manifest, releases if releases is not None else [[published(TAG)]],
-            SHA, REPOSITORY, **kwargs,
+            SHA, REPOSITORY,
         )
 
     def test_newest_release_promotes_and_retry_preserves_digest(self):
@@ -223,23 +202,17 @@ class PromotionTests(unittest.TestCase):
             with self.subTest(name=name), self.assertRaisesRegex(ValueError, "unexpected"):
                 self.plan()
 
-    def test_duplicate_repository_is_rejected(self):
+    def test_multiple_or_dockerhub_images_are_rejected(self):
         self.manifest["images"].append(dict(self.manifest["images"][0]))
-        with self.assertRaisesRegex(ValueError, "duplicate"):
+        with self.assertRaisesRegex(ValueError, "exactly one GHCR image"):
             self.plan()
-
-    def test_dockerhub_requires_configured_identity_and_ghcr_remains_primary(self):
-        self.manifest["images"].append({"repository": "openstor/openstor-cli", "digest": DIGEST})
-        with self.assertRaises(ValueError):
+        self.manifest["images"] = [{"repository": "openstor/openstor-cli", "digest": DIGEST}]
+        with self.assertRaisesRegex(ValueError, "unexpected"):
             self.plan()
-        self.assertTrue(self.plan(dockerhub_user="docker-owner")["has_dockerhub"])
-        self.manifest["images"] = self.manifest["images"][1:]
-        with self.assertRaisesRegex(ValueError, "primary GHCR"):
-            self.plan(dockerhub_user="docker-owner")
 
     def test_manifest_without_images_is_not_silently_adopted(self):
         self.manifest.pop("images")
-        with self.assertRaisesRegex(ValueError, "one or two images"):
+        with self.assertRaisesRegex(ValueError, "exactly one GHCR image"):
             self.plan()
 
     def test_invalid_tags(self):

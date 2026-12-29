@@ -39,7 +39,7 @@ silently change OpenStor CLI's dependency or broaden compatibility claims.
 - [ ] Create a fresh annotated or signed UTC tag from clean synchronized main.
 - [ ] Confirm Release success, thirteen uploaded assets, correct licenses,
   checksums and manifest/runtime source identity.
-- [ ] Confirm GHCR amd64/arm64 images and any enabled Docker Hub images match the
+- [ ] Confirm GHCR amd64/arm64 images match the
   manifest digests and runtime release tag, and contain the required licenses.
 - [ ] Set the new GHCR package to public and confirm an unauthenticated pull.
 - [ ] Confirm Stable release promotion updates `latest` only after publication

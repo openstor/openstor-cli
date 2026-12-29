@@ -18,7 +18,7 @@ GitHub release titles and release-note version references use the exact timestam
 
 `build-release.py` builds four launch targets: `linux/amd64`, `linux/arm64`, `darwin/arm64`, and `windows/amd64`. Archives are named `openstor-cli-<tag>-<os>-<arch>.tar.gz` (`.zip` for Windows) and contain `openstor-cli`, `openstor-console`, `LICENSE`, `NOTICE`, `CREDITS`, `licenses/notify-LICENSE`, `README.md`, `README_zh_CN.md`, and `docs/compatibility.json`. `checksums.txt` covers the four archives and `release-manifest.json`.
 
-Container images use entrypoint `openstor-cli`, include `/usr/bin/openstor-console`, and carry OCI labels for OpenStor CLI, source, version, revision, and `Apache-2.0 AND MIT` licenses. The Docker Hub repository name is `openstor-cli` when configured; GHCR remains primary.
+Container images use entrypoint `openstor-cli`, include `/usr/bin/openstor-console`, and carry OCI labels for OpenStor CLI, source, version, revision, and `Apache-2.0 AND MIT` licenses. Images are published only to GHCR (`ghcr.io/openstor/openstor-cli`).
 
 ## Manual publication
 

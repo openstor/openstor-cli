@@ -10,7 +10,7 @@ GOOS := $(shell go env GOOS)
 BUILD_LDFLAGS := '$(LDFLAGS)'
 
 VERSION ?= $(shell git describe --tags)
-TAG ?= "openstor/openstor-cli:$(VERSION)"
+TAG ?= "ghcr.io/openstor/openstor-cli:$(VERSION)"
 
 all: build
 

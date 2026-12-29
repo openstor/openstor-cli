@@ -17,18 +17,13 @@ def release_time(tag):
     return datetime.strptime(tag, "RELEASE.%Y-%m-%dT%H-%M-%SZ")
 
 
-def image_repositories(repository, dockerhub_user=""):
-    """Derive public identities locally instead of transporting secret-like outputs."""
+def image_repository(repository):
+    """Derive the single canonical GHCR image identity."""
     if not isinstance(repository, str) or not re.fullmatch(
         r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository
     ):
         raise ValueError("invalid repository")
-    names = ["ghcr.io/" + repository.lower()]
-    if dockerhub_user:
-        if not isinstance(dockerhub_user, str) or not re.fullmatch(r"[a-z0-9_-]+", dockerhub_user):
-            raise ValueError("invalid Docker Hub username")
-        names.append("openstor/openstor-cli")
-    return names
+    return "ghcr.io/" + repository.lower()
 
 
 def validate_archive_manifest(tag, manifest, source_sha):
@@ -60,51 +55,38 @@ def validate_archive_manifest(tag, manifest, source_sha):
         seen.add(name)
 
 
-def validate_manifest(tag, manifest, source_sha, repository, dockerhub_user=""):
+def validate_manifest(tag, manifest, source_sha, repository):
     """Apply the same archive and image identity checks before promotion."""
     validate_archive_manifest(tag, manifest, source_sha)
-    expected = image_repositories(repository, dockerhub_user)
+    expected = image_repository(repository)
     images = manifest.get("images")
-    if not isinstance(images, list) or not images or len(images) > 2:
-        raise ValueError("release manifest must contain one or two images")
-    allowed = set(expected)
-    seen = set()
-    for image in images:
-        if not isinstance(image, dict):
-            raise ValueError("invalid image entry")
-        name, digest = image.get("repository"), image.get("digest")
-        if not isinstance(name, str) or name not in allowed or name in seen:
-            raise ValueError("unexpected or duplicate image repository")
-        if not isinstance(digest, str) or not re.fullmatch(r"sha256:[0-9a-f]{64}", digest):
-            raise ValueError("invalid image digest")
-        seen.add(name)
-    if expected[0] not in seen:
-        raise ValueError("release manifest has no primary GHCR image")
+    if not isinstance(images, list) or len(images) != 1:
+        raise ValueError("release manifest must contain exactly one GHCR image")
+    image = images[0]
+    if not isinstance(image, dict):
+        raise ValueError("invalid image entry")
+    name, digest = image.get("repository"), image.get("digest")
+    if name != expected:
+        raise ValueError("unexpected image repository")
+    if not isinstance(digest, str) or not re.fullmatch(r"sha256:[0-9a-f]{64}", digest):
+        raise ValueError("invalid image digest")
     return images
 
 
-def build_manifest(tag, source_sha, repository, digest, dockerhub_published,
-                   dockerhub_user="", manifest=None):
-    """Add only registries selected by the successful image build job."""
+def build_manifest(tag, source_sha, repository, digest, manifest=None):
+    """Add the single canonical GHCR image identity to an archive manifest."""
     validate_archive_manifest(tag, manifest, source_sha)
-    # Missing job outputs must fail closed, not silently omit a published image.
-    if dockerhub_published not in ("true", "false"):
-        raise ValueError("missing or invalid Docker Hub publication status")
-    if dockerhub_published == "true" and not dockerhub_user:
-        raise ValueError("Docker Hub username is required for a published image")
-    selected_user = dockerhub_user if dockerhub_published == "true" else ""
     result = copy.deepcopy(manifest)
     result["images"] = [
-        {"repository": name, "digest": digest}
-        for name in image_repositories(repository, selected_user)
+        {"repository": image_repository(repository), "digest": digest}
     ]
-    validate_manifest(tag, result, source_sha, repository, selected_user)
+    validate_manifest(tag, result, source_sha, repository)
     return result
 
 
-def promotion_plan(tag, manifest, pages, source_sha, repository, dockerhub_user=""):
+def promotion_plan(tag, manifest, pages, source_sha, repository):
     candidate = release_time(tag)
-    images = validate_manifest(tag, manifest, source_sha, repository, dockerhub_user)
+    images = validate_manifest(tag, manifest, source_sha, repository)
     if not isinstance(pages, list):
         raise ValueError("invalid published release listing")
     releases = []
@@ -128,7 +110,7 @@ def promotion_plan(tag, manifest, pages, source_sha, repository, dockerhub_user=
     promote = candidate >= stable[newest]
     return {
         "tag": tag, "source_sha": source_sha, "images": images,
-        "promote": promote, "has_dockerhub": len(images) == 2,
+        "promote": promote,
         "reason": "newest stable release" if promote else "newer stable release exists: " + newest,
     }
 
@@ -140,12 +122,10 @@ def main():
     mode.add_argument("--validate-tag", action="store_true")
     mode.add_argument("--write-manifest", type=Path)
     parser.add_argument("--digest")
-    parser.add_argument("--dockerhub-published", choices=("true", "false"))
     parser.add_argument("--manifest", type=Path)
     parser.add_argument("--published", type=Path)
     parser.add_argument("--source-sha")
     parser.add_argument("--repository")
-    parser.add_argument("--dockerhub-user", default="")
     args = parser.parse_args()
     try:
         release_time(args.tag)
@@ -155,7 +135,7 @@ def main():
             archive_manifest = json.loads((args.manifest or args.write_manifest).read_text(encoding="utf-8"))
             manifest = build_manifest(
                 args.tag, args.source_sha, args.repository, args.digest,
-                args.dockerhub_published, args.dockerhub_user, manifest=archive_manifest,
+                manifest=archive_manifest,
             )
             # Do not open/truncate the destination until every field is valid.
             args.write_manifest.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
@@ -165,7 +145,7 @@ def main():
         plan = promotion_plan(
             args.tag, json.loads(args.manifest.read_text(encoding="utf-8")),
             json.loads(args.published.read_text(encoding="utf-8")), args.source_sha,
-            args.repository, args.dockerhub_user,
+            args.repository,
         )
         print(json.dumps(plan, sort_keys=True))
     except (OSError, TypeError, ValueError) as exc:
