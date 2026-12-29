@@ -32,7 +32,7 @@ import (
 	"github.com/openstor/openstor-cli/pkg/probe"
 	"github.com/openstor/openstor/pkg/console"
 	"github.com/openstor/openstor/pkg/madmin"
-	"github.com/openstor/openstor/pkg/trace"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 	"github.com/urfave/cli/v3"
 )
 
@@ -330,7 +330,7 @@ type shortTraceMsg struct {
 
 	StorageStats storageStats `json:"storageStats"`
 	OSStats      osStats      `json:"osStats"`
-	Type         trace.Type   `json:"type"`
+	Type         admin.TraceType   `json:"type"`
 }
 
 type traceMessage struct {
@@ -373,7 +373,7 @@ type storageStats struct {
 }
 
 type verboseTrace struct {
-	Type trace.Type `json:"type"`
+	Type admin.TraceType `json:"type"`
 
 	NodeName string    `json:"host"`
 	FuncName string    `json:"api"`
@@ -397,15 +397,15 @@ func shortTrace(ti madmin.ServiceTraceInfo) shortTraceMsg {
 	s.Time = t.Time
 
 	switch t.TraceType {
-	case trace.Storage:
+	case admin.TraceStorage:
 		s.Path = t.StorageStats.Path
 		s.Host = t.NodeName
 		s.StorageStats.Duration = t.StorageStats.Duration
-	case trace.OS:
+	case admin.TraceOS:
 		s.Path = t.OSStats.Path
 		s.Host = t.NodeName
 		s.OSStats.Duration = t.OSStats.Duration
-	case trace.HTTP:
+	case admin.TraceHTTP:
 		s.Host = t.NodeName
 		s.Path = t.ReqInfo.Path
 		s.Query = t.ReqInfo.RawQuery
@@ -444,13 +444,13 @@ func (s shortTraceMsg) String() string {
 	fmt.Fprintf(b, "%s ", s.Time.Format(timeFormat))
 
 	switch s.Type {
-	case trace.Storage:
+	case admin.TraceStorage:
 		fmt.Fprintf(b, "[%s] %s %s %s %2s", console.Colorize("RespStatus", "STORAGE"), console.Colorize("FuncName", s.FuncName),
 			hostStr,
 			s.Path,
 			console.Colorize("HeaderValue", s.StorageStats.Duration))
 		return b.String()
-	case trace.OS:
+	case admin.TraceOS:
 		fmt.Fprintf(b, "[%s] %s %s %s %2s", console.Colorize("RespStatus", "OS"), console.Colorize("FuncName", s.FuncName),
 			hostStr,
 			s.Path,
@@ -562,10 +562,10 @@ func (t traceMessage) String() string {
 	}
 
 	switch trc.TraceType {
-	case trace.Storage:
+	case admin.TraceStorage:
 		fmt.Fprintf(b, "%s %s [%s] %s %s", nodeNameStr, console.Colorize("Request", fmt.Sprintf("[STORAGE %s]", trc.FuncName)), trc.Time.Format(timeFormat), trc.StorageStats.Path, trc.StorageStats.Duration)
 		return b.String()
-	case trace.OS:
+	case admin.TraceOS:
 		fmt.Fprintf(b, "%s %s [%s] %s %s", nodeNameStr, console.Colorize("Request", fmt.Sprintf("[OS %s]", trc.FuncName)), trc.Time.Format(timeFormat), trc.OSStats.Path, trc.OSStats.Duration)
 		return b.String()
 	}

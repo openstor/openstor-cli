@@ -11,7 +11,7 @@ import (
 	"sync/atomic"
 
 	"github.com/openstor/openstor/pkg/madmin"
-	"github.com/openstor/openstor/pkg/trace"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 )
 
 func (s *adminTraceStream) ioContext() context.Context { return s.ioCtx }
@@ -54,7 +54,7 @@ func (s *adminTraceStream) decode(body io.ReadCloser) io.ReadCloser {
 		defer stop()
 		decoder := json.NewDecoder(body)
 		for {
-			var info trace.Info
+			var info admin.TraceInfo
 			if err := decoder.Decode(&info); err != nil {
 				if s.ioCtx.Err() == nil {
 					if errors.Is(err, io.EOF) {
