@@ -74,7 +74,7 @@ build-console:
 	@GO111MODULE=on CGO_ENABLED=0 go build -mod=readonly -trimpath -o $(PWD)/openstor-console ./cmd/openstor-console
 
 test-console:
-	@GO111MODULE=on go test -mod=readonly ./internal/clienttransport ./internal/storageclient ./internal/console/... ./cmd/openstor-console
+	@GO111MODULE=on go test -mod=readonly ./internal/storageclient ./internal/console/... ./cmd/openstor-console
 	@node buildscripts/test-console-web.js
 
 # Builds openstor-cli and installs it to $GOPATH/bin.

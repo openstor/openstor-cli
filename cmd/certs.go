@@ -21,7 +21,7 @@ import (
 	"path/filepath"
 
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"github.com/openstor/openstor/pkg/certs"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 )
 
 // getCertsDir - return the full path of certs dir
@@ -99,7 +99,7 @@ func createCAsDir() *probe.Error {
 // Currently under Windows, there is no way to load system + user CAs at the same time
 func loadRootCAs() {
 	var e error
-	globalRootCAs, e = certs.GetRootCAs(mustGetCAsDir())
+	globalRootCAs, e = admin.GetRootCAs(mustGetCAsDir())
 	if e != nil {
 		fatalIf(probe.NewError(e), "Unable to load certificates.")
 	}

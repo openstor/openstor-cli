@@ -17,11 +17,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/openstor/openstor-cli/internal/clienttransport"
 	"github.com/openstor/openstor-cli/internal/console"
 	"github.com/openstor/openstor-cli/internal/consoleapi"
 	"github.com/openstor/openstor-cli/internal/oidc"
 	"github.com/openstor/openstor-cli/internal/storageclient"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 	"golang.org/x/net/idna"
 )
 
@@ -138,8 +138,8 @@ func runOIDC(ctx context.Context, opts options, output io.Writer) error {
 	storage, _ := url.Parse(cfg.S3URL)
 	issuerOrigin := oidcOrigin(issuer)
 	storageOrigin := oidcOrigin(storage)
-	admin, _ := url.Parse(cfg.AdminURL)
-	if issuerOrigin == storageOrigin || issuerOrigin == oidcOrigin(admin) {
+	adminEndpointURL, _ := url.Parse(cfg.AdminURL)
+	if issuerOrigin == storageOrigin || issuerOrigin == oidcOrigin(adminEndpointURL) {
 		return errors.New("identity provider and storage must use separate origins")
 	}
 	secret, err := readOIDCSecret(opts.oidcSecretFile)
@@ -149,7 +149,7 @@ func runOIDC(ctx context.Context, opts options, output io.Writer) error {
 	idp := http.DefaultTransport.(*http.Transport).Clone()
 	idp.TLSClientConfig = &tls.Config{MinVersion: tls.VersionTLS12}
 	if opts.oidcCA != "" {
-		idp.TLSClientConfig.RootCAs, _, err = clienttransport.LoadCAFile(opts.oidcCA)
+		idp.TLSClientConfig.RootCAs, _, err = admin.LoadCAFile(opts.oidcCA)
 		if err != nil {
 			return errors.New("cannot load identity provider CA")
 		}

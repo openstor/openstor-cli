@@ -15,8 +15,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/openstor/openstor-cli/internal/clienttransport"
 	"github.com/openstor/openstor-cli/internal/consoleapi"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 	"github.com/openstor/openstor-sdk/v8/pkg/credentials"
 	"github.com/openstor/openstor-sdk/v8/pkg/signer"
 	iampolicy "github.com/openstor/openstor/pkg/iam/policy"
@@ -75,7 +75,7 @@ func (t *iamTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 		return nil, err
 	}
 	t.dispatched = true
-	resp, err := t.base.RoundTrip(clienttransport.NormalizeAdminRequest(req))
+	resp, err := t.base.RoundTrip(admin.NormalizeAdminRequest(req))
 	if resp == nil || err != nil {
 		return resp, err
 	}
@@ -89,7 +89,7 @@ func (t *iamTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 		return nil, t.readErr
 	}
 	resp.Body = io.NopCloser(bytes.NewReader(t.data))
-	return clienttransport.NormalizeAdminResponse(resp, nil)
+	return admin.NormalizeAdminResponse(resp, nil)
 }
 
 func (t *iamTransport) mutationError(err error) error {

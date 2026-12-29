@@ -15,9 +15,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/openstor/openstor-cli/internal/clienttransport"
 	"github.com/openstor/openstor-cli/internal/storageclient"
-	"github.com/openstor/openstor/pkg/certs"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 )
 
 type options struct {
@@ -109,12 +108,12 @@ func loadClientConfig(opts options, getenv func(string) string) (storageclient.C
 		API: selected.API, Path: selected.Path, AppName: "openstor-console", AppVersion: version,
 	}
 	result.ShareURL = adminSetting(opts.shareURL, "OPENSTOR_CLI_SHARE_URL", opts.alias, "", "", getenv)
-	result.RootCAs, err = certs.GetRootCAs(filepath.Join(opts.configDir, "certs", "CAs"))
+	result.RootCAs, err = admin.GetRootCAs(filepath.Join(opts.configDir, "certs", "CAs"))
 	if err != nil {
 		return storageclient.Config{}, errors.New("cannot load OpenStor CLI certificates from certs/CAs")
 	}
 	if opts.s3CA != "" {
-		result.RootCAs, _, err = clienttransport.LoadCAFile(opts.s3CA)
+		result.RootCAs, _, err = admin.LoadCAFile(opts.s3CA)
 		if err != nil {
 			return storageclient.Config{}, errors.New("cannot load --s3-ca PEM certificates")
 		}
@@ -123,7 +122,7 @@ func loadClientConfig(opts options, getenv func(string) string) (storageclient.C
 	result.AdminRootCAs = result.RootCAs
 	adminCA := adminSetting(opts.adminCA, "OPENSTOR_CLI_ADMIN_CA", opts.alias, selected.AdminCAFile, "", getenv)
 	if adminCA != "" {
-		result.AdminRootCAs, _, err = clienttransport.LoadCAFile(adminCA)
+		result.AdminRootCAs, _, err = admin.LoadCAFile(adminCA)
 		if err != nil {
 			return storageclient.Config{}, errors.New("cannot load management CA PEM certificates")
 		}

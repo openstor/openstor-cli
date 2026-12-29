@@ -15,9 +15,9 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/openstor/openstor-cli/internal/clienttransport"
 	"github.com/openstor/openstor-cli/internal/console"
 	"github.com/openstor/openstor-cli/internal/storageclient"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 )
 
 func nativeClientConfig(opts options) (storageclient.Config, error) {
@@ -31,7 +31,7 @@ func nativeClientConfig(opts options) (storageclient.Config, error) {
 	if opts.tlsCert == "" || opts.tlsKey == "" {
 		return cfg, errors.New("native login requires --tls-cert and --tls-key")
 	}
-	public, err := clienttransport.ValidateAdminEndpoint(opts.publicURL)
+	public, err := admin.ValidateAdminEndpoint(opts.publicURL)
 	if err != nil || public.Scheme != "https" {
 		return cfg, errors.New("native login requires an HTTPS --public-url")
 	}
@@ -50,7 +50,7 @@ func nativeClientConfig(opts options) (storageclient.Config, error) {
 	if err != nil || number < 1 || number > 65535 {
 		return cfg, errors.New("invalid native listen port")
 	}
-	s3, err := clienttransport.ValidateAdminEndpoint(opts.s3URL)
+	s3, err := admin.ValidateAdminEndpoint(opts.s3URL)
 	if err != nil || s3.Scheme != "https" {
 		return cfg, errors.New("native login requires a fixed HTTPS --s3-url")
 	}
@@ -58,26 +58,26 @@ func nativeClientConfig(opts options) (storageclient.Config, error) {
 	if adminURL == "" {
 		adminURL = s3.String()
 	}
-	admin, err := clienttransport.ValidateAdminEndpoint(adminURL)
-	if err != nil || admin.Scheme != "https" {
+	adminEndpointURL, err := admin.ValidateAdminEndpoint(adminURL)
+	if err != nil || adminEndpointURL.Scheme != "https" {
 		return cfg, errors.New("native login requires an HTTPS management endpoint")
 	}
-	cfg = storageclient.Config{S3URL: s3.String(), AdminURL: admin.String(), ShareURL: opts.shareURL, API: "S3v4", Path: "auto", AppName: "openstor-console", AppVersion: version}
+	cfg = storageclient.Config{S3URL: s3.String(), AdminURL: adminEndpointURL.String(), ShareURL: opts.shareURL, API: "S3v4", Path: "auto", AppName: "openstor-console", AppVersion: version}
 	if opts.s3CA != "" {
-		cfg.RootCAs, _, err = clienttransport.LoadCAFile(opts.s3CA)
+		cfg.RootCAs, _, err = admin.LoadCAFile(opts.s3CA)
 		if err != nil {
 			return storageclient.Config{}, errors.New("cannot load --s3-ca PEM certificates")
 		}
 	}
 	cfg.AdminRootCAs = cfg.RootCAs
 	if opts.adminCA != "" {
-		cfg.AdminRootCAs, _, err = clienttransport.LoadCAFile(opts.adminCA)
+		cfg.AdminRootCAs, _, err = admin.LoadCAFile(opts.adminCA)
 		if err != nil {
 			return storageclient.Config{}, errors.New("cannot load --admin-ca PEM certificates")
 		}
 	}
 	if opts.shareURL != "" {
-		share, err := clienttransport.ValidateAdminEndpoint(opts.shareURL)
+		share, err := admin.ValidateAdminEndpoint(opts.shareURL)
 		if err != nil || share.Scheme != "https" {
 			return storageclient.Config{}, errors.New("native sharing requires an HTTPS --share-url")
 		}

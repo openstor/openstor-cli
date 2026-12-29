@@ -140,9 +140,9 @@ Mint module 的既有差异也不属于这个 Go/根 module 等价范围。
 
 ```sh
 make test-console
-go test -mod=readonly -race ./internal/clienttransport ./internal/storageclient \
+go test -mod=readonly -race ./internal/storageclient \
   ./internal/console/... ./cmd/openstor-cli-console
-go vet -mod=readonly ./internal/clienttransport ./internal/storageclient \
+go vet -mod=readonly ./internal/storageclient \
   ./internal/console/... ./cmd/openstor-cli-console
 python3 buildscripts/test-console-integration.py \
   --cli /path/to/openstor-cli --console /path/to/openstor-cli-console \

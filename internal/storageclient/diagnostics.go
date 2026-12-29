@@ -9,8 +9,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/openstor/openstor-cli/internal/clienttransport"
 	"github.com/openstor/openstor-cli/internal/consoleapi"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 	"github.com/openstor/openstor-sdk/v8/pkg/credentials"
 	"github.com/openstor/openstor-sdk/v8/pkg/signer"
 )
@@ -38,7 +38,7 @@ func (c *Client) ServerDiagnostics(ctx context.Context) (consoleapi.ServerDiagno
 	}
 	setPayloadHash(req, nil)
 	req = signer.SignV4(*req, credential.AccessKeyID, credential.SecretAccessKey, credential.SessionToken, "")
-	resp, err := c.adminTransport.RoundTrip(clienttransport.NormalizeAdminRequest(req))
+	resp, err := c.adminTransport.RoundTrip(admin.NormalizeAdminRequest(req))
 	if err != nil {
 		if resp != nil && resp.Body != nil {
 			_ = resp.Body.Close()

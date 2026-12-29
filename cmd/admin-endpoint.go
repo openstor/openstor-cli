@@ -6,16 +6,16 @@ import (
 	"net/url"
 	"os"
 
-	"github.com/openstor/openstor-cli/internal/clienttransport"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 )
 
 func validateAdminEndpoint(endpoint string) (*url.URL, error) {
-	return clienttransport.ValidateAdminEndpoint(endpoint)
+	return admin.ValidateAdminEndpoint(endpoint)
 }
 
 // Keep S3 import and management endpoints consistent about host syntax and ports.
 func validateEndpointHost(u *url.URL) error {
-	return clienttransport.ValidateEndpointHost(u)
+	return admin.ValidateEndpointHost(u)
 }
 
 func adminSetting(command, envName, alias, configured, fallback string) string {
@@ -40,7 +40,7 @@ func resolveAdminSettings(alias string, cfg *aliasConfigV10) (string, string) {
 }
 
 func loadAdminCAs(path string) (*x509.CertPool, string, error) {
-	return clienttransport.LoadCAFile(path)
+	return admin.LoadCAFile(path)
 }
 
 // The SDK owns its http.Client; intercept redirects before it can forward a
@@ -48,7 +48,7 @@ func loadAdminCAs(path string) (*x509.CertPool, string, error) {
 type adminNoRedirectTransport struct{ http.RoundTripper }
 
 func (t adminNoRedirectTransport) RoundTrip(req *http.Request) (*http.Response, error) {
-	req = clienttransport.NormalizeAdminRequest(req)
+	req = admin.NormalizeAdminRequest(req)
 	stream, _ := req.Context().Value(adminStreamErrorsKey{}).(adminResponseStream)
 	if stream != nil {
 		if err := req.Context().Err(); err != nil {
@@ -67,5 +67,5 @@ func (t adminNoRedirectTransport) RoundTrip(req *http.Request) (*http.Response, 
 			resp.Body = stream.decode(resp.Body)
 		}
 	}
-	return clienttransport.NormalizeAdminResponse(resp, err)
+	return admin.NormalizeAdminResponse(resp, err)
 }

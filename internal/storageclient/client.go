@@ -14,9 +14,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/openstor/openstor-cli/internal/clienttransport"
 	"github.com/openstor/openstor-cli/internal/consoleapi"
 	minio "github.com/openstor/openstor-sdk/v8"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 	"github.com/openstor/openstor-sdk/v8/pkg/credentials"
 	"github.com/openstor/openstor-sdk/v8/pkg/s3utils"
 	"github.com/openstor/openstor/pkg/madmin"
@@ -47,21 +47,21 @@ type Client struct {
 var _ consoleapi.Backend = (*Client)(nil)
 
 func New(cfg Config) (*Client, error) {
-	s3URL, err := clienttransport.ValidateAdminEndpoint(cfg.S3URL)
+	s3URL, err := admin.ValidateAdminEndpoint(cfg.S3URL)
 	if err != nil {
 		return nil, configError()
 	}
 	if cfg.AdminURL == "" {
 		cfg.AdminURL = s3URL.String()
 	}
-	adminURL, err := clienttransport.ValidateAdminEndpoint(cfg.AdminURL)
+	adminURL, err := admin.ValidateAdminEndpoint(cfg.AdminURL)
 	if err != nil {
 		return nil, configError()
 	}
 	if cfg.ShareURL == "" {
 		cfg.ShareURL = s3URL.String()
 	}
-	shareURL, err := clienttransport.ValidateAdminEndpoint(cfg.ShareURL)
+	shareURL, err := admin.ValidateAdminEndpoint(cfg.ShareURL)
 	if err != nil {
 		return nil, configError()
 	}
@@ -85,8 +85,8 @@ func New(cfg Config) (*Client, error) {
 		s3Endpoint: s3URL.Host, appName: cfg.AppName, appVersion: cfg.AppVersion,
 		shareEndpoint: shareURL.Host, shareSecure: shareURL.Scheme == "https",
 		adminEndpoint:   adminURL.String(),
-		s3Transport:     clienttransport.New(cfg.RootCAs),
-		adminTransport:  clienttransport.New(cfg.AdminRootCAs),
+		s3Transport:     admin.NewTransport(cfg.RootCAs),
+		adminTransport:  admin.NewTransport(cfg.AdminRootCAs),
 		metadataTimeout: 15 * time.Second,
 	}
 	client.s3Options = minio.Options{
@@ -107,7 +107,7 @@ func New(cfg Config) (*Client, error) {
 		client.Close()
 		return nil, configError()
 	}
-	client.admin.SetCustomTransport(clienttransport.Admin{Base: client.adminTransport})
+	client.admin.SetCustomTransport(admin.AdminTransport{Base: client.adminTransport})
 	client.admin.SetAppInfo(cfg.AppName, cfg.AppVersion)
 	return client, nil
 }

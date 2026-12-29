@@ -10,7 +10,7 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/openstor/openstor-cli/internal/clienttransport"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 	"github.com/openstor/openstor-sdk/v8/pkg/signer"
 )
 
@@ -33,18 +33,18 @@ func requireLifecycleTargetProtocol(ctx context.Context, aliasedURL, bucket stri
 }
 
 func checkLifecycleTargetProtocol(ctx context.Context, config *Config, bucket string) error {
-	endpoint, err := clienttransport.ValidateAdminEndpoint(config.HostURL)
+	endpoint, err := admin.ValidateAdminEndpoint(config.HostURL)
 	if err != nil {
 		return err
 	}
 	roots := globalRootCAs
 	if config.AdminCAFile != "" {
-		roots, _, err = clienttransport.LoadCAFile(config.AdminCAFile)
+		roots, _, err = admin.LoadCAFile(config.AdminCAFile)
 		if err != nil {
 			return err
 		}
 	}
-	transport := clienttransport.New(roots)
+	transport := admin.NewTransport(roots)
 	transport.TLSClientConfig.InsecureSkipVerify = config.Insecure
 	defer transport.CloseIdleConnections()
 	client := &http.Client{Transport: transport, Timeout: 15 * time.Second,

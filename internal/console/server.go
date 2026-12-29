@@ -23,9 +23,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/openstor/openstor-cli/internal/clienttransport"
 	"github.com/openstor/openstor-cli/internal/console/web"
 	"github.com/openstor/openstor-cli/internal/consoleapi"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 )
 
 const (
@@ -160,7 +160,7 @@ func New(cfg Config) (*Server, error) {
 	if err != nil || u == nil || u.User != nil || u.ForceQuery || u.RawQuery != "" || u.Fragment != "" || (u.Path != "" && u.Path != "/") || u.Hostname() == "" {
 		return nil, errors.New("console base URL must be a root browser origin")
 	}
-	if err := clienttransport.ValidateEndpointHost(u); err != nil {
+	if err := admin.ValidateEndpointHost(u); err != nil {
 		return nil, err
 	}
 	if cfg.OIDC != nil && (cfg.OIDC.Client == nil || cfg.OIDC.Connect == nil || cfg.OIDC.StorageTarget == "" || cfg.NativeLogin != nil) {
