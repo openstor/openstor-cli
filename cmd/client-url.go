@@ -19,6 +19,7 @@ package cmd
 import (
 	"bytes"
 	"context"
+	"mime"
 	"path/filepath"
 	"regexp"
 	"runtime"
@@ -26,7 +27,6 @@ import (
 	"time"
 
 	"github.com/openstor/openstor-cli/pkg/probe"
-	"mime"
 )
 
 // ClientURL url client url structure
