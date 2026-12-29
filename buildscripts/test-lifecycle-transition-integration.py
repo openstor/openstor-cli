@@ -104,8 +104,8 @@ def scenario(args, name, record):
             handles.append(log)
             command = [args.server, 'server', '--address', f'127.0.0.1:{port}', '--certs-dir', str(root / (instance + '-certs'))]
             if split:
-                command += ['--console-address', f'127.0.0.1:{ports[2] if instance == "source" else ports[3]}',
-                            '--console-certs-dir', str(root / (instance + '-certs'))]
+                command += ['--admin-address', f'127.0.0.1:{ports[2] if instance == "source" else ports[3]}',
+                            '--admin-certs-dir', str(root / (instance + '-certs'))]
             command += [str(root / (instance + f'-disk-{index}')) for index in range(4)]
             processes[instance] = subprocess.Popen(command, env=env, stdout=log, stderr=log)
             deadline = time.monotonic() + 30

@@ -85,9 +85,9 @@ def scenario(oc, openstor, split, tls, public, extended=False, stability=False, 
         admin = f'{scheme}://127.0.0.1:{ports[-1]}'
         command = [openstor, 'server', '--address', f'127.0.0.1:{ports[0]}', '--certs-dir', str(certs)]
         if split:
-            command += ['--console-address', f'127.0.0.1:{ports[1]}']
+            command += ['--admin-address', f'127.0.0.1:{ports[1]}']
             if tls:
-                command += ['--console-certs-dir', str(admincerts)]
+                command += ['--admin-certs-dir', str(admincerts)]
         data = root / 'data'
         data.mkdir()
         if extended:

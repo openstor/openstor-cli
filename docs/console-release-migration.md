@@ -94,7 +94,7 @@ complete.
 On an older server that still includes the UI, `OPENSTOR_BROWSER=off` may opt out
 while preserving S3/Admin/STS; same-image restoration uses that version's
 supported configuration. On the removal source, `OPENSTOR_BROWSER=on` rejects
-startup. The legacy `--console-address` and `--console-certs-dir` names configure
+startup. The legacy `--admin-address` and `--admin-certs-dir` names configure
 the Admin listener/certificates; they are not the OpenStor CLI browser listener.
 
 Retain the previous exact images/programs, deployment configuration and backup.

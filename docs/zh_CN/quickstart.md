@@ -8,10 +8,10 @@
 export OPENSTOR_ROOT_USER=openstoradmin
 export OPENSTOR_ROOT_PASSWORD='change-this-local-password'
 openstor server /tmp/openstor-quickstart-data \
-  --address 127.0.0.1:9000 --console-address 127.0.0.1:9001
+  --address 127.0.0.1:9000 --admin-address 127.0.0.1:9001
 ```
 
-9000 提供 S3 API；9001 提供 Admin v3 管理入口与 OpenStor Console。管理客户端使用服务根地址，不填写控制台页面路径。单端口部署省略 `--console-address`。
+9000 提供 S3 API；9001 提供 Admin v3 管理入口与 OpenStor Console。管理客户端使用服务根地址，不填写控制台页面路径。单端口部署省略 `--admin-address`。
 
 在另一终端使用独立配置目录：
 

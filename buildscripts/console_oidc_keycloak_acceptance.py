@@ -346,7 +346,7 @@ def main(args):
                 binary = root/'openstor'
                 binary.write_bytes(Path(args.server).read_bytes());binary.chmod(0o700)
                 storage_container = 'oc-sts-'+secrets.token_hex(5)
-                admin_args = ['--console-address', ':'+str(ports[3]), '--console-certs-dir', '/fixture/admin-certs'] if args.dual_admin else []
+                admin_args = ['--admin-address', ':'+str(ports[3]), '--admin-certs-dir', '/fixture/admin-certs'] if args.dual_admin else []
                 run(['docker', 'run', '-d', '--name', storage_container, '--user', '0',
                      '--network', 'container:'+container, '--env-file', str(server_env),
                      '-v', str(root)+':/fixture', '--entrypoint', '/fixture/openstor',
@@ -356,7 +356,7 @@ def main(args):
                                                'runtimeProgram': report['programs']['server'],
                                                'clockTopology': 'Keycloak and OpenStor share Docker VM clock and temporary network namespace'}
             else:
-                admin_args = ['--console-address', '127.0.0.1:'+str(ports[3]), '--console-certs-dir', str(admin_certs)] if args.dual_admin else []
+                admin_args = ['--admin-address', '127.0.0.1:'+str(ports[3]), '--admin-certs-dir', str(admin_certs)] if args.dual_admin else []
                 start([args.server, 'server', '--address', '127.0.0.1:'+str(ports[1]),
                        '--certs-dir', str(certs), *admin_args, str(root/'data')], 'server')
             wait_ready(opener, endpoint+'/openstor/health/ready')

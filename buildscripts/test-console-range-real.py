@@ -33,9 +33,9 @@ for profile in ['single-http', 'dual-http', 'dual-tls']:
         ctx = ssl.create_default_context(cafile=str(s3ca)) if tls else None
         command = [options.server, 'server', '--address', f'127.0.0.1:{ports[0]}', '--certs-dir', str(sc)]
         if split:
-            command += ['--console-address', f'127.0.0.1:{ports[1]}']
+            command += ['--admin-address', f'127.0.0.1:{ports[1]}']
         if tls:
-            command += ['--console-certs-dir', str(ac)]
+            command += ['--admin-certs-dir', str(ac)]
         command += [str(root / f'data-{i}') for i in range(4)]
         server = console = None
         with (root / 'server.log').open('wb') as log, (root / 'console.log').open('wb') as clog:

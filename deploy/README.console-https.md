@@ -26,8 +26,8 @@ verification before being promised.
 ## Preserve endpoints and trust
 
 Use the deployment's actual HTTPS S3 and Admin root URLs. OpenStor's legacy
-`--console-address` selects the Admin listener, not a browser page;
-`--console-certs-dir` selects that listener's certificate directory. Do not
+`--admin-address` selects the Admin listener, not a browser page;
+`--admin-certs-dir` selects that listener's certificate directory. Do not
 replace existing server ports or proxy mappings with the example browser port.
 OpenStor CLI's `9090` listener is independent. If S3 and Admin share one HTTPS endpoint,
 set both URL variables to that same root URL. With different CAs, keep the two
@@ -135,7 +135,7 @@ alias、不更改服务端数据或凭据。镜像必须使用候选或正式 ma
 摘要；仅有开发程序验收、没有 OpenStor CLI/OpenStor 镜像身份时，还需单独构建和核验对应镜像。
 这里不预设新的已发布版本，也不把配方解析当成容器运行通过。
 
-保留现有实际端点、端口、代理映射及独立 S3/Admin CA。`--console-address`
+保留现有实际端点、端口、代理映射及独立 S3/Admin CA。`--admin-address`
 是服务端 Admin 入口，网页 HTTPS 由 OpenStor CLI 单独监听；两个接口共用同一 HTTPS
 端点时，将两个 URL 设置成同一根地址。浏览器地址、证书主机名和端口必须对应，
 所有用户使用同一个精确的 `OPENSTOR_CLI_PUBLIC_URL`。默认宿主机仅绑定回环地址，远程

@@ -302,9 +302,9 @@ def scenario(args, name, preview=False, record=None):
             log_files.append(log)
             command = [args.server, 'server', '--address', f'127.0.0.1:{ports[0]}', '--certs-dir', str(s3cert_dir)]
             if split:
-                command += ['--console-address', f'127.0.0.1:{ports[1]}']
+                command += ['--admin-address', f'127.0.0.1:{ports[1]}']
                 if tls:
-                    command += ['--console-certs-dir', str(admincert_dir)]
+                    command += ['--admin-certs-dir', str(admincert_dir)]
             command += [str(root / f'data-{i}') for i in range(4)] if args.writes or args.settings or args.features or args.version_copy or args.native or args.relationship_iam else [str(root / 'data')]
             server = subprocess.Popen(command, env=env, stdout=log, stderr=log)
             deadline = time.monotonic() + 30
