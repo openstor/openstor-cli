@@ -10,8 +10,8 @@ import (
 
 	"github.com/openstor/openstor-cli/internal/consoleapi"
 	"github.com/openstor/openstor-sdk/v8/pkg/credentials"
+	iampolicy "github.com/openstor/openstor-sdk/v8/pkg/iampolicy"
 	"github.com/openstor/openstor-sdk/v8/pkg/signer"
-	iampolicy "github.com/openstor/openstor/pkg/iam/policy"
 	"github.com/openstor/openstor/pkg/madmin"
 )
 

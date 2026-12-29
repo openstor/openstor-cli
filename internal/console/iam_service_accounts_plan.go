@@ -11,7 +11,7 @@ import (
 	"time"
 
 	"github.com/openstor/openstor-cli/internal/consoleapi"
-	iampolicy "github.com/openstor/openstor/pkg/iam/policy"
+	iampolicy "github.com/openstor/openstor-sdk/v8/pkg/iampolicy"
 )
 
 type serviceAccountPlanBackend interface {

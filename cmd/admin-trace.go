@@ -30,9 +30,9 @@ import (
 	"github.com/fatih/color"
 	json "github.com/openstor/openstor-cli/pkg/colorjson"
 	"github.com/openstor/openstor-cli/pkg/probe"
+	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 	"github.com/openstor/openstor/pkg/console"
 	"github.com/openstor/openstor/pkg/madmin"
-	"github.com/openstor/openstor-sdk/v8/pkg/admin"
 	"github.com/urfave/cli/v3"
 )
 
@@ -328,9 +328,9 @@ type shortTraceMsg struct {
 	StatusCode int       `json:"statusCode"`
 	StatusMsg  string    `json:"statusMsg"`
 
-	StorageStats storageStats `json:"storageStats"`
-	OSStats      osStats      `json:"osStats"`
-	Type         admin.TraceType   `json:"type"`
+	StorageStats storageStats    `json:"storageStats"`
+	OSStats      osStats         `json:"osStats"`
+	Type         admin.TraceType `json:"type"`
 }
 
 type traceMessage struct {

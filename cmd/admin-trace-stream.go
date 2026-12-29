@@ -10,8 +10,8 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/openstor/openstor/pkg/madmin"
 	"github.com/openstor/openstor-sdk/v8/pkg/admin"
+	"github.com/openstor/openstor/pkg/madmin"
 )
 
 func (s *adminTraceStream) ioContext() context.Context { return s.ioCtx }
