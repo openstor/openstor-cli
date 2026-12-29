@@ -1,7 +1,8 @@
-# OpenStor CLI & Console v1.0.0
+# RELEASE.2026-12-28T08-34-26Z
 
-This is the first stable OpenStor CLI release, shipping `openstor-cli` and the
-bundled `openstor-console` web UI for the matched OpenStor Server v1.0.0.
+This is the OpenStor CLI & Console release RELEASE.2026-12-28T08-34-26Z,
+shipping `openstor-cli` and the bundled `openstor-console` web UI for the
+matched OpenStor Server release RELEASE.2026-12-28T08-34-26Z.
 
 ## Highlights
 
@@ -17,16 +18,17 @@ bundled `openstor-console` web UI for the matched OpenStor Server v1.0.0.
   `windows/amd64`. Release archives include `openstor-cli`, `openstor-console`,
   licenses, notices, credits, README files, and `docs/compatibility.json`.
 - Pinned server module: `github.com/openstor/openstor
-  v0.0.0-20261228075553-dcb89e9fe3fa` (OpenStor Server `v1.0.0` source
+  v0.0.0-20261228075553-dcb89e9fe3fa` (OpenStor Server source
   `dcb89e9fe3faeeadef50566e8403f661dde6b139`).
 
 ## Compatibility
 
-`openstor-cli` v1.0.0 targets the matched OpenStor Server v1.0.0 release and
-uses immutable timestamp release tags (`RELEASE.YYYY-MM-DDTHH-MM-SSZ`) for
-archives, checksums, release manifests, and fixed-version OCI images. The CLI
-and Console remove legacy MinIO/OC/MC configuration import, SQL/S3 Select,
-SigV2, LDAP STS, external KMS commands, SUBNET, self-update, and Admin v2 paths.
+`openstor-cli` RELEASE.2026-12-28T08-34-26Z targets the matched OpenStor Server
+release and uses immutable timestamp release tags
+(`RELEASE.YYYY-MM-DDTHH-MM-SSZ`) for archives, checksums, release manifests,
+and fixed-version OCI images. The CLI and Console remove legacy MinIO/OC/MC
+configuration import, SQL/S3 Select, SigV2, LDAP STS, external KMS commands,
+SUBNET, self-update, and Admin v2 paths.
 
 ## Publication
 

@@ -4,6 +4,8 @@
 
 Releases use immutable UTC timestamp tags: `RELEASE.YYYY-MM-DDTHH-MM-SSZ`.
 
+GitHub release titles and release-note version references use the exact timestamp tag; do not use SemVer or product version labels such as `v1.0.0`. Generate the tag at release time instead of asking for a version number.
+
 ## Boundaries
 
 - `prepare-release-tag.py` validates source and creates a tag, then dispatches the draft workflow.

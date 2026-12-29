@@ -185,7 +185,7 @@ jobs:
           set -euo pipefail
           gh api --paginate "repos/${GITHUB_REPOSITORY}/releases?per_page=100" --jq '.[]' | jq -s --arg tag "$RELEASE_TAG" '[.[] | select(.tag_name == $tag)]' > "$RUNNER_TEMP/release-state.json"
           if jq -e 'length == 0' "$RUNNER_TEMP/release-state.json" >/dev/null; then
-            gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --draft --target "$RELEASE_SHA" --title "OpenStor CLI $RELEASE_TAG" --notes-file RELEASE_NOTES.md --latest=false
+            gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --draft --target "$RELEASE_SHA" --title "$RELEASE_TAG" --notes-file RELEASE_NOTES.md --latest=false
           else
             jq -e 'length == 1 and .[0].draft == true and .[0].prerelease == false' "$RUNNER_TEMP/release-state.json" >/dev/null
           fi

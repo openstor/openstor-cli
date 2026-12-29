@@ -50,3 +50,7 @@ Verify all of the following:
 ## 7. Licensing and completion
 
 Preserve LICENSE, NOTICE, CREDITS, `internal/notify/LICENSE`, and all historical attribution. Direct OpenStor dependencies must not point to soulteary/minio; third-party transitive dependencies remain unchanged. Completion requires CLI, Console UI, UI API, and server capabilities to agree, no removed-feature residue, and executed native and browser evidence.
+
+### Release identity
+
+OpenStor CLI and Console releases use immutable UTC timestamp tags (`RELEASE.YYYY-MM-DDTHH-MM-SSZ`) for tags, GitHub release titles, and release-note version references. The GitHub release title is exactly the tag. Do not use SemVer or product version labels such as `v1.0.0` for CLI releases; generate the tag at release time instead of asking for a version number.
