@@ -62,3 +62,59 @@ Preserve LICENSE, NOTICE, CREDITS, `internal/notify/LICENSE`, and all historical
 OpenStor CLI releases use immutable UTC timestamp tags (`RELEASE.YYYY-MM-DDTHH-MM-SSZ`) for tags, GitHub release titles, and release-note version references. The GitHub release title is exactly the tag. Do not use SemVer or product version labels such as `v1.0.0` for CLI releases; generate the tag at release time instead of asking for a version number. SDK and kits are internal libraries without independent release tags; each CLI release manifest and release evidence records the tested SDK commit and kits commit.
 
 Container image references must use the explicit `ghcr.io/` host (for example `ghcr.io/openstor/openstor-cli:<tag>`). Never use hostless Docker Hub-style names, and publish OpenStor CLI images only to GHCR.
+
+
+## 9. Mandatory pre-commit and cross-platform CI checklist
+
+Run and record every item in this section before `git commit` and `git push`, and run the release sub-checklist before creating a `RELEASE.*` tag or dispatching release workflows. An unexecuted check is `not verified`, never "passed". Every rule below comes from an actual `openstor-cli` CI failure or release defect.
+
+### 9.1 Failures already observed (never repeat them)
+
+1. **`Go` workflow failed on Windows and macOS while Linux passed.** `TestAliasSetCAPersistenceAndProbe` failed on macOS because persisted paths contain `/private/var/...` (or `/var/...` symlink form) and failed on Windows both because `/var` vs 8.3 short temp paths (`C:\Users\RUNNER~1\...`) made raw path string equality false and because process CWD inside `t.TempDir()` caused `RemoveAll` to fail with `directory being used by another process` (`t.Cleanup` LIFO order: `t.TempDir()` cleanup was registered after an earlier `t.Cleanup` for `os.Chdir`, so `RemoveAll` ran before CWD was restored).
+2. **`Go` lint failed with staticcheck SA1019 on deprecated APIs.** Tests/code referenced `http.Transport.DialTLS` and `tls.CertPool.Subjects()`. `go vet` does **not** detect deprecation warnings; `go test` passing never proves lint passing.
+3. **Type/scope mismatches and incomplete scripted edits caused compile failures.** Functions returning concrete `*probe.Error` instead of `error`, outer-scope `config`/`cfg`/`err` redeclarations via `:=`, and unverified scripted edits (placeholder helpers like `requireNoErrForTest` or broken brace counts left in test files) failed compilation. Never commit without compiling and running tests.
+4. **Integration and cross-platform CI jobs catch what Linux unit tests miss.** `go.yml` runs `go test` on Linux with cgo off/on plus real-server integration on Ubuntu and macOS (`cgo` 0 and 1) building the server pinned in `docs/compatibility.json` `openstorSource`, cross-compilation to launch targets, dependency inventory, govulncheck, staticcheck lint, and CodeQL in `codeql.yml`, plus Docker `canary.yml`.
+
+### 9.2 Mandatory pre-commit and pre-push commands
+
+Use `golangci-lint` matching `.github/workflows/go.yml` (`v2.15.0` currently), built with Go >= `go.mod` `go` version (`GOWORK=off GOBIN="$(mktemp -d)" go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0`); never use an older prebuilt binary built with an older Go toolchain than `go.mod`.
+
+```sh
+# 1. Format, lint (CI exact command), and platform cross-vet (compiles test files too)
+gofmt -w <changed .go files>   # and goimports grouping per .golangci.yml formatters
+golangci-lint run --timeout=5m
+go vet ./...
+GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go vet ./cmd
+GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go vet ./cmd
+
+# 2. Race-enabled full test suite (exact CI flags)
+go test -race -count=1 --timeout 30m ./...
+
+# 3. Python release/maintenance tests and boundary checker
+# Use default existing TMPDIR (or mkdir -p any custom TMPDIR first — nonexistent TMPDIR caused 28 test failures/errors).
+PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s buildscripts -p 'test_*.py'
+python3 -B buildscripts/verify-release-boundaries.py
+```
+
+Also verify cross-compilation builds as `go.yml` does (`CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build` and `darwin/arm64` into a temp dir outside the repo, then delete temp output) whenever touching platform-specific code (`*_windows.go`, `*_unix.go`, TLS dialers, paths, sockets). Before commit, verify `git status --porcelain` contains only intended files:
+
+- `make build` writes `./openstor-cli` into the repository root and `openstor-cli` is **not** in `.gitignore` — remove that binary afterward or build to a temp path (`go build -o "$(mktemp -d)/openstor-cli" .`) so it never becomes an untracked leftover or gets committed accidentally.
+- Clean only untracked `.pyc` files (`git ls-files --others`); use `PYTHONDONTWRITEBYTECODE=1` and `python3 -B`. Never delete or `git checkout` tracked files to clean test artifacts. Stage every new source/test/doc file — untracked files do not exist in CI checkout.
+
+### 9.3 Cross-platform test invariants
+
+- **Never compare filesystem paths by string equality across OSes.** macOS `/var` -> `/private/var` symlinks, Windows 8.3 short names (`RUNNER~1`), and case differences make string equality fail on equivalent files. Assert `filepath.IsAbs(path)` and compare with `os.Stat` + `os.SameFile` (or canonicalized `filepath.EvalSymlinks` + case-insensitive volume handling where needed) for CA/config paths.
+- **Always restore process CWD before temp cleanup, without relying on `t.Cleanup` order.** Capture `wd, err := os.Getwd()` and register `defer func() { _ = os.Chdir(wd) }()` (defers run before all `t.Cleanup` callbacks) **and** explicitly `os.Chdir(wd)` (checked) at the end of every branch/subtest before return. Never leave CWD inside `t.TempDir()` or a directory under test when a test returns on any path. Also ensure no spawned child process keeps a working directory inside a temp dir on Windows.
+- **Avoid deprecated stdlib APIs unless guarded and justified.** Prefer `DialTLSContext` over deprecated `DialTLS` and pool pointer identity (`cfg.RootCAs != originalPool`) over deprecated `CertPool.Subjects()` in tests. When a fail-closed security check must inspect `DialTLS`, isolate it with a targeted `//nolint:staticcheck // SA1019: <specific reason>` comment — never file-wide or unscoped suppression. Remember `//nolint` comments need accurate linter names.
+- **Keep function return contracts and local variable names consistent.** Return `error` interfaces from helpers unless concrete types are required; when handling concrete `*probe.Error`, call `.ToGoError()` for standard `error` consumers. Use fresh local names (`builtCfg, probeErr :=`) instead of shadowing outer `config`/`cfg`/`err` with incompatible types. After scripted test edits, immediately run `gofmt` + `go vet ./...` + targeted `go test` to verify braces and helper names exist and are defined.
+
+### 9.4 Server pin, management listener, and release gates
+
+- `docs/compatibility.json` `"openstorSource"` must be a 40-hex commit SHA that is **already pushed to `github.com/openstor/openstor`** before pushing a CLI commit referencing it — CI runs `git fetch --depth 1 origin <SHA>` on that remote. A local-only unpushed server commit SHA fails CI checkout. Whenever server Admin/S3 behavior changes, refresh `openstorSource` to the tested server commit in the same change and run real-server integration against that server (note that Admin endpoints live on the server's management listener `--console-address`, not on its S3 listener — CA probe, Admin/IAM tests, and `test-core-integration.py` must use the correct server port and `OPENSTOR_CLI_CA_FILE`/CA flags for TLS).
+- `prepare-release.yml` (`buildscripts/prepare-release-tag.py`) requires clean `git status --porcelain`, `HEAD == origin/main`, unused `RELEASE.YYYY-MM-DDTHH-MM-SSZ` tag, non-empty `RELEASE_NOTES.md`, and all required workflows (`go.yml`, `codeql.yml` — check `REQUIRED_WORKFLOWS` in the script) `completed`/`success` with `event=push`, `branch=main` on the exact `origin/main` `head_sha`. Query workflow runs by workflow file via `gh api repos/openstor/openstor-cli/actions/workflows/<file>.yml/runs?head_sha=<sha>&branch=main&event=push` — never trust run display names (`Code scanning - action` belongs to `codeql.yml` and its display title differs by job matrix). Release-bound `main` must be green across `Go` (including `Lint on Linux`, `Go reachable vulnerability check`, all integration matrix jobs), `codeql.yml`, and `canary.yml`.
+- Publish chain order and retry policy:
+  1. `prepare-release.yml` (input `tag` or generated tag) -> creates tag and dispatches `release.yml` -> builds draft GitHub release with assets, checksums, SBOM, manifest, and GHCR tag image (never `:latest`).
+  2. `publish-release.yml` (input `tag`) -> validates draft assets and manifest, retitles release to `tag`, publishes non-draft release.
+  3. `promote-release.yml` (input `tag`) -> promotes GHCR `ghcr.io/openstor/openstor-cli:<tag>` to `:latest` and flips GitHub `latest` release. All three must be watched to `completed`/`success`.
+  - Tags are immutable; never move, delete, or reuse a failed tag — push fixes to `main` and create a new timestamp tag.
+  - Transient GitHub API HTTP 5xx in `promote-release.yml` (observed `gh release edit --latest` HTTP 500 after `docker buildx imagetools create` had already moved `:latest` and its digest verification passed): read job logs first, confirm digest already matches, then re-run only `promote-release.yml` (it is idempotent on matching digests). Never re-run `release.yml` over an existing release to force tag updates. Verify online `name == tag`, `releases/latest` tag, GHCR `:tag` and `:latest` digests both equal manifest digest, and downloaded package passes `sha256sum -c` and `<binary> --version`.
