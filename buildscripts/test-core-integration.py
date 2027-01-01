@@ -47,9 +47,9 @@ def digest(path):
 
 
 
-def scenario(oc, openstor, split, tls, public, extended=False, stability=False, soak_seconds=0, record=None, artifacts=None):
+def scenario(oc, openstor, tls, public, extended=False, stability=False, soak_seconds=0, record=None, artifacts=None):
     record = record if record is not None else {}
-    name = ('dual' if split else 'single') + ('-tls' if tls else '-http') + ('-public' if public else '')
+    name = 'management' + ('-tls' if tls else '-http') + ('-public' if public else '')
     if extended:
         name += '-erasure-extended'
     record.update(scenario=name, status="running", checks=0)
@@ -61,8 +61,8 @@ def scenario(oc, openstor, split, tls, public, extended=False, stability=False, 
         certs = root / 'server-certs'
         certs.mkdir()
         s3ca = certificate(certs) if tls else None
-        admincerts = root / 'admin-certs' if split else certs
-        adminca = certificate(admincerts) if split and tls else s3ca
+        admincerts = root / 'console-certs'
+        adminca = certificate(admincerts) if tls else None
         if tls:
             client_cas = config / 'certs' / 'CAs'
             client_cas.mkdir(parents=True)
@@ -77,17 +77,16 @@ def scenario(oc, openstor, split, tls, public, extended=False, stability=False, 
                    OPENSTOR_BROWSER='off', NO_PROXY='*', no_proxy='*')
         if public:
             env['OPENSTOR_PROMETHEUS_AUTH_TYPE'] = 'public'
-        ports = [free_port(), free_port()] if split else [free_port()]
-        while split and ports[0] == ports[1]:
+        ports = [free_port(), free_port()]
+        while ports[0] == ports[1]:
             ports[1] = free_port()
         scheme = 'https' if tls else 'http'
         s3 = f'{scheme}://127.0.0.1:{ports[0]}'
-        admin = f'{scheme}://127.0.0.1:{ports[-1]}'
-        command = [openstor, 'server', '--address', f'127.0.0.1:{ports[0]}', '--certs-dir', str(certs)]
-        if split:
-            command += ['--admin-address', f'127.0.0.1:{ports[1]}']
-            if tls:
-                command += ['--admin-certs-dir', str(admincerts)]
+        admin = f'{scheme}://127.0.0.1:{ports[1]}'
+        command = [openstor, 'server', '--address', f'127.0.0.1:{ports[0]}', '--certs-dir', str(certs),
+                   '--console-address', f'127.0.0.1:{ports[1]}']
+        if tls:
+            command += ['--console-certs-dir', str(admincerts)]
         data = root / 'data'
         data.mkdir()
         if extended:
@@ -173,9 +172,7 @@ def scenario(oc, openstor, split, tls, public, extended=False, stability=False, 
                         raise AssertionError('malformed admin payload was accepted')
 
 
-                options = ['--api', 's3v4', '--path', 'on']
-                if split:
-                    options += ['--admin-url', admin]
+                options = ['--api', 's3v4', '--path', 'on', '--admin-url', admin]
                 if tls:
                     options += ['--admin-ca', os.path.relpath(adminca)]
                 run('alias', 'set', 'test', s3, access, secret, *options)
@@ -183,7 +180,7 @@ def scenario(oc, openstor, split, tls, public, extended=False, stability=False, 
                 for doctor_options in ([], ['--online']):
                     diagnostic = json.loads(run('--json', 'doctor', *doctor_options, 'test'))
                     assert diagnostic['status'] == 'success'
-                    assert diagnostic['separateAdmin'] == split
+                    assert diagnostic['separateAdmin'] is True
                     assert diagnostic['s3Scheme'] == scheme
                     assert all(credential not in json.dumps(diagnostic) for credential in secrets_to_redact)
                     if doctor_options:
@@ -254,11 +251,10 @@ def scenario(oc, openstor, split, tls, public, extended=False, stability=False, 
                         extra_env={'OPENSTOR_CLI_ADMIN_CA': str(root / 'missing-ca'), 'OPENSTOR_CLI_ADMIN_CA_test': str(adminca)})
                     run('admin', 'info', 'test', extra_env={'OPENSTOR_CLI_ADMIN_CA': str(adminca)})
                 run('--admin-url', admin + '/unsupported', 'admin', 'info', 'test', failure=True)
-                if split:
-                    wrong_endpoint = ['--admin-url', s3]
-                    if tls:
-                        wrong_endpoint += ['--admin-ca', str(config / 'certs' / 'CAs' / 's3.crt')]
-                    run(*wrong_endpoint, 'admin', 'info', 'test', failure=True)
+                wrong_endpoint = ['--admin-url', s3]
+                if tls:
+                    wrong_endpoint += ['--admin-ca', str(config / 'certs' / 'CAs' / 's3.crt')]
+                run(*wrong_endpoint, 'admin', 'info', 'test', failure=True)
 
                 for kind in ('cluster', 'node'):
                     args = ['--json', 'admin', 'prometheus', 'generate', '--metrics-type', kind]
@@ -636,13 +632,12 @@ def main():
             raise
     try:
         if not args.extended_only and not args.stability_only:
-            for split, tls, public in [(False, False, False), (True, False, False),
-                                       (False, True, False), (True, True, False), (True, False, True)]:
-                execute(oc, openstor, split, tls, public)
+            for tls, public in [(False, False), (True, False), (False, True)]:
+                execute(oc, openstor, tls, public)
         if args.stability or args.stability_only:
-            execute(oc, openstor, True, True, False, stability=True, soak_seconds=args.soak_seconds)
+            execute(oc, openstor, True, False, stability=True, soak_seconds=args.soak_seconds)
         if args.extended or args.extended_only:
-            execute(oc, openstor, True, True, False, extended=True)
+            execute(oc, openstor, True, False, extended=True)
     except Exception as error:
         results.append({'scenario': 'incomplete', 'status': 'failed', 'errorType': type(error).__name__})
         raise

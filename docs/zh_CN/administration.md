@@ -2,7 +2,7 @@
 
 [文档目录](README.md) · [命令](commands.md) · [English](../administration.md)
 
-`openstor-cli admin` 调用 `/openstor/admin/v3/`。S3 与管理入口分离时使用 `--admin-url` 或别名管理设置。
+`openstor-cli admin` 调用 `/openstor/admin/v3/`。OpenStor 通过原生管理监听（`--console-address`）提供 Admin v3；使用 `--admin-url` 或别名管理设置指向该管理根地址。
 
 ```sh
 openstor-cli admin info store

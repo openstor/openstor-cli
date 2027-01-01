@@ -14,7 +14,7 @@ Only SigV4 is supported. 401/403 responses do not trigger protocol downgrade or 
 
 ## TLS
 
-HTTPS certificates are verified by default; TLS 1.2 or newer is required for object and management transports. `--insecure` disables verification for that invocation and should not be used permanently. Put private S3 CA files in `certs/CAs/`; independent management CA configuration excludes extra S3 CA files from management trust as documented in [configuration](docs/configuration.md).
+HTTPS certificates are verified by default; TLS 1.2 or newer is required for object and management transports. `--insecure` disables verification for that invocation and should not be used permanently. Default private CA files live in `certs/CAs/`; S3 and management endpoints can each select an explicit CA (replacing that endpoint's default trust) and never inherit from each other, as documented in [configuration](docs/configuration.md).
 
 ## Removed features
 

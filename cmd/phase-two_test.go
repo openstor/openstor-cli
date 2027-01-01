@@ -181,7 +181,7 @@ func TestPrometheusSplitTargetAndModes(t *testing.T) {
 }
 
 func TestAliasAdminSettingsRoundTrip(t *testing.T) {
-	original := aliasConfigV10{URL: "http://s3:9000", AdminURL: "https://admin:9001", AdminCAFile: "/tmp/admin.pem", AccessKey: "key", SecretKey: "secret"}
+	original := aliasConfigV10{URL: "http://s3:9000", CAFile: "/tmp/s3.pem", AdminURL: "https://admin:9001", AdminCAFile: "/tmp/admin.pem", AccessKey: "key", SecretKey: "secret"}
 	data, err := json.Marshal(original)
 	if err != nil {
 		t.Fatal(err)
@@ -197,7 +197,7 @@ func TestAliasAdminSettingsRoundTrip(t *testing.T) {
 		t.Fatal(err)
 	}
 	var legacy aliasConfigV10
-	if err := json.Unmarshal([]byte(`{"url":"http://legacy:9000"}`), &legacy); err != nil || legacy.AdminURL != "" {
+	if err := json.Unmarshal([]byte(`{"url":"http://legacy:9000"}`), &legacy); err != nil || legacy.AdminURL != "" || legacy.CAFile != "" || legacy.AdminCAFile != "" {
 		t.Fatal("legacy config incompatible")
 	}
 }

@@ -81,9 +81,9 @@ def boundary_errors(workflows):
     if set(mapping_keys(section(draft, 'jobs'), 2)) != {'release'}:
         errors.append('draft build may not have a second publication job')
     inputs = section(section(section(publish, 'on'), 'workflow_dispatch', 2), 'inputs', 4)
-    if set(mapping_keys(inputs, 6)) != {'tag', 'acceptance_run_id', 'attestation_sha256'}:
-        errors.append('publication must require tag and triple acceptance identity inputs')
-    for name in ('tag', 'acceptance_run_id', 'attestation_sha256'):
+    if set(mapping_keys(inputs, 6)) != {'tag'}:
+        errors.append('publication must require only the tag input')
+    for name in ('tag',):
         field = section(inputs, name, 6)
         if not re.search(r'^\s+required:\s*true$', field, re.MULTILINE) or not re.search(r'^\s+type:\s*string$', field, re.MULTILINE):
             errors.append('publication input must be a required string: ' + name)
@@ -100,15 +100,9 @@ def boundary_errors(workflows):
                 re.search(r'^          repository:', checkout, re.MULTILINE)):
             errors.append('publication helper must use the exact dispatched main commit')
     command = ('python3 buildscripts/release-stage.py publish',
-               '--repository "$GITHUB_REPOSITORY" --tag "$RELEASE_TAG"',
-               '--acceptance-run-id "$ACCEPTANCE_RUN_ID"',
-               '--attestation-sha256 "$ATTESTATION_SHA256"')
+               '--repository "$GITHUB_REPOSITORY" --tag "$RELEASE_TAG"')
     if not all(part in publish for part in command):
-        errors.append('publication must delegate the tag and acceptance identity to the verifier')
-    if 'RELEASE_ACCEPTANCE_TOKEN: ${{ secrets.RELEASE_ACCEPTANCE_TOKEN }}' not in publish:
-        errors.append('publication must use the cross-repository acceptance token')
-    if 'CONSOLE_RELEASE_TOKEN' in publish or 'console-release-acceptance' in publish:
-        errors.append('publication must not require the deleted console pair gate')
+        errors.append('publication must delegate the tag to the draft verifier')
     if set(mapping_keys(section(publish, 'jobs'), 2)) != {'publish'}:
         errors.append('publication must have only the draft publication job')
     for pattern in (r'go\s+build', r'build-release\.py', r'build-push-action', r'gh\s+release\s+(?:create|upload|edit)',

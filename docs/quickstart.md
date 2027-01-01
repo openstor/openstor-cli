@@ -12,10 +12,10 @@ Use a local OpenStor binary or container image reachable on loopback. Set your o
 export OPENSTOR_ROOT_USER=openstoradmin
 export OPENSTOR_ROOT_PASSWORD='change-this-local-password'
 openstor server /tmp/openstor-quickstart-data \
-  --address 127.0.0.1:9000 --admin-address 127.0.0.1:9001
+  --address 127.0.0.1:9000 --console-address 127.0.0.1:9001
 ```
 
-Port 9000 serves the S3 API. Port 9001 serves Admin v3 management routes; the management client uses root URLs such as `http://127.0.0.1:9001`. For a single-listener deployment omit `--admin-address`.
+Port 9000 serves the S3 API. Port 9001 serves the native management listener with Admin v3 routes; the management client uses root URLs such as `http://127.0.0.1:9001`. Omitting `--console-address` disables the management listener and Admin API.
 
 ## Configure an alias and transfer data
 

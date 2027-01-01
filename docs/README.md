@@ -33,7 +33,7 @@ English is the canonical language for current engineering and user documentation
 ## Related projects
 
 - [OpenStor](https://github.com/openstor/openstor): storage server, deployment, and server documentation.
-- [OpenStor Dashboard](https://github.com/openstor/dashboard): independent browser management UI.
+- [OpenStor Console](https://github.com/openstor/console): independent static browser console frontend.
 - [OpenStor SDK](https://github.com/openstor/openstor-sdk): independent Go S3 SDK (`/v8`).
 
 ## Historical records

@@ -671,6 +671,11 @@ func newClientFromAliasWithAppInfo(alias, urlStr, app, version string) (Client, 
 	}
 
 	s3Config := NewS3Config(urlStr, hostCfg)
+	caFile, caErr := resolveS3CA(alias, hostCfg)
+	if caErr != nil {
+		return nil, probe.NewError(caErr).Trace(alias, urlStr)
+	}
+	s3Config.CAFile = caFile
 	if app != "" && version != "" {
 		s3Config.AppName, s3Config.AppVersion = app, version
 	}

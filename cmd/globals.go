@@ -54,13 +54,16 @@ const (
 )
 
 var (
-	globalAdminURL string
-	globalAdminCA  string
-	globalQuiet    = false // Quiet flag set via command line
-	globalJSON     = false // Json flag set via command line
-	globalDebug    = false // Debug flag set via command line
-	globalNoColor  = false // No Color flag set via command line
-	globalInsecure = false // Insecure flag set via command line
+	globalAdminURL        string
+	globalAdminCA         string
+	globalAdminCASelected bool
+	globalCA              string
+	globalCASelected      bool
+	globalQuiet           = false // Quiet flag set via command line
+	globalJSON            = false // Json flag set via command line
+	globalDebug           = false // Debug flag set via command line
+	globalNoColor         = false // No Color flag set via command line
+	globalInsecure        = false // Insecure flag set via command line
 
 	globalContext, globalCancel = context.WithCancel(context.Background())
 )
@@ -95,18 +98,24 @@ func setGlobalsFromContext(ctx *cli.Command) error {
 	noColor := ctx.IsSet("no-color") || commandGlobalIsSet(ctx, "no-color")
 	insecure := ctx.IsSet("insecure") || commandGlobalIsSet(ctx, "insecure")
 	globalAdminURL = commandStringOverride(ctx, "admin-url")
-	globalAdminCA = commandStringOverride(ctx, "admin-ca")
+	globalAdminCA, globalAdminCASelected = commandStringOverrideSelected(ctx, "admin-ca")
+	globalCA, globalCASelected = commandStringOverrideSelected(ctx, "ca")
 	setGlobals(quiet, debug, json, noColor, insecure)
 	return nil
 }
 
-func commandStringOverride(ctx *cli.Command, name string) string {
+func commandStringOverrideSelected(ctx *cli.Command, name string) (string, bool) {
 	// GlobalString stops at the nearest flag declaration, including an unset
 	// default on a nested command. Walk explicit settings instead.
 	for _, current := range ctx.Lineage() {
 		if current.IsSet(name) {
-			return current.String(name)
+			return current.String(name), true
 		}
 	}
-	return ""
+	return "", false
+}
+
+func commandStringOverride(ctx *cli.Command, name string) string {
+	value, _ := commandStringOverrideSelected(ctx, name)
+	return value
 }

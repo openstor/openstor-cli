@@ -26,7 +26,10 @@ func requireLifecycleTargetProtocol(ctx context.Context, aliasedURL, bucket stri
 	if cfg == nil {
 		return fmt.Errorf("lifecycle target requires a configured host alias")
 	}
-	endpoint, caFile := resolveAdminSettings(alias, cfg)
+	endpoint, caFile, resolveErr := resolveAdminConnection(alias, cfg)
+	if resolveErr != nil {
+		return fmt.Errorf("cannot resolve lifecycle target connection: %w", resolveErr)
+	}
 	config := NewS3Config(endpoint, cfg)
 	config.AdminCAFile = caFile
 	return checkLifecycleTargetProtocol(ctx, config, bucket)

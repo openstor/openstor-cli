@@ -48,14 +48,14 @@ openstor-cli stat store/example/hello.txt
 openstor-cli admin info store
 ```
 
-单端口部署可省略 `--admin-url`。对象操作仅使用 SigV4；OpenStor 管理使用 `/openstor/admin/v3/`，监控使用 `/openstor/v2/metrics/cluster` 和 `/openstor/v2/metrics/node`。
+将 `--admin-url` 设置为 OpenStor 管理监听地址（由 `--console-address` 启动，例如 `http://127.0.0.1:9001`）。对象操作仅使用 SigV4；OpenStor 管理使用 `/openstor/admin/v3/`，监控使用 `/openstor/v2/metrics/cluster` 和 `/openstor/v2/metrics/node`。
 
 ## 主要功能
 
 - 本地与 S3 操作：`ls`、`cp`、`mv`、`rm`、`cat`、`find`、`stat`、`du`、`mirror`，以及基于 `listen-notification` 的 `watch`。
 - 版本、生命周期与 ILM、标签、保留期、法律保留、复制、通知、分享及本地 SSE-S3/SSE-C。
 - OpenStor 管理：服务信息、原生 IAM 用户/组/策略、服务账号、配置导入导出、配额、profile、日志、trace、监控配置、服务控制和复制/ILM 目标。
-- 独立 S3 与管理入口及独立管理 CA 信任。
+- 独立 S3 与管理入口及独立 S3/管理 CA 信任。
 
 SQL/S3 Select、SigV2、LDAP、外部 KMS/SSE-KMS、OPA、Gateway、etcd/CoreDNS、Disk Cache、非 Webhook 通知驱动、SUBNET、自更新、Admin v2 以及旧配置/CLI 迁移路径均已移除并显式拒绝。
 

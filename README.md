@@ -48,14 +48,14 @@ openstor-cli stat store/example/hello.txt
 openstor-cli admin info store
 ```
 
-For a single-listener OpenStor deployment, omit `--admin-url`. S3 operations use SigV4 only. OpenStor administration uses Admin v3 endpoints under `/openstor/admin/v3/`; metrics use `/openstor/v2/metrics/cluster` and `/openstor/v2/metrics/node`.
+Set `--admin-url` to the OpenStor management listener (started with `--console-address`, for example `http://127.0.0.1:9001`). S3 operations use SigV4 only. OpenStor administration uses Admin v3 endpoints under `/openstor/admin/v3/`; metrics use `/openstor/v2/metrics/cluster` and `/openstor/v2/metrics/node`.
 
 ## What OpenStor CLI provides
 
 - Local and S3 data operations: `ls`, `cp`, `mv`, `rm`, `cat`, `find`, `stat`, `du`, `mirror`, and `watch` via `listen-notification`.
 - S3 features: versioning, lifecycle and ILM, tags, retention, legal hold, replication, notifications, sharing, and local SSE-S3/SSE-C.
 - OpenStor administration: server information, native IAM users/groups/policies, service accounts, configuration import/export, quotas, profiles, logs, traces, metrics configuration, service control, and bucket targets.
-- Independent S3 and management endpoints, with independently configured management CA trust.
+- Independent S3 and management endpoints, with independently configured S3 and management CA trust.
 
 Removed features are not accepted by the client or server: SQL/S3 Select, SigV2, LDAP/STS LDAP, external KMS/SSE-KMS, OPA, Gateway, etcd/CoreDNS, Disk Cache, non-Webhook notification drivers, SUBNET, self-update, Admin v2, and old configuration/CLI migration paths. Invalid configuration and unknown commands fail explicitly.
 

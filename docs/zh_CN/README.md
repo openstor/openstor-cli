@@ -26,7 +26,7 @@
 - [参与贡献](CONTRIBUTING.md)、[开发与测试](development.md)、[维护者流程](MAINTAINERS.md)
 - [发布流程](releasing.md)、[文档维护](documentation.md)
 - [兼容清单](../compatibility.json)
-- 相关项目：[OpenStor](https://github.com/openstor/openstor)、[OpenStor Dashboard](https://github.com/openstor/dashboard)、[OpenStor SDK](https://github.com/openstor/openstor-sdk)
+- 相关项目：[OpenStor](https://github.com/openstor/openstor)、[OpenStor Console](https://github.com/openstor/console)、[OpenStor SDK](https://github.com/openstor/openstor-sdk)
 
 ## 历史记录
 

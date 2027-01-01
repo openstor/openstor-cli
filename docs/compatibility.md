@@ -16,12 +16,12 @@ The machine-readable [compatibility manifest](compatibility.json) (schema versio
 
 ## Supported scope
 
-Retained capabilities: standard S3 with SigV4, FS/Erasure/static Server Pools, versioning, Object Lock, basic lifecycle, `<Days>` RestoreObject, Admin v3, native IAM, service accounts, OIDC, Replication/ILM, Webhook-only persistent notifications, `listen-notification`, local SSE-S3/SSE-C, rclone-compatible data plane, and the independent OpenStor SDK `/v8`.
+Retained capabilities: standard S3 with SigV4, FS/Erasure/static Server Pools, versioning, Object Lock, basic lifecycle, `<Days>` RestoreObject, Admin v3, native IAM, service accounts, OIDC, Replication/ILM, Webhook-only persistent notifications, `listen-notification`, local SSE-S3/SSE-C, rclone-compatible data plane, independent S3 and management endpoint CA configuration with identical precedence and fail-closed validation, and the independent OpenStor SDK `/v8`.
 
 Removed capabilities: SQL/S3 Select, SigV2, LDAP, external KMS/SSE-KMS, OPA, Gateway, etcd/CoreDNS/federation, RDMA, Disk Cache, Elasticsearch/MySQL/PostgreSQL/Redis notification drivers, Admin v2/`/obdinfo`, SUBNET/self-update, old configuration import/migration paths, and non-launch release targets.
 
 ## Validation boundaries
 
-Current CI builds `openstor-cli` and an OpenStor server from an explicit checkout of the recorded compatible source commit, then runs Go tests, release boundary tests, and disposable real-server CLI integration profiles. The independent `openstor/dashboard` repository hosts cross-repository triple acceptance for drafts and registry images.
+Current CI builds `openstor-cli` and an OpenStor server from an explicit checkout of the recorded compatible source commit, then runs Go tests, release boundary tests, and disposable real-server CLI integration profiles. The CLI release flow validates and publishes only the OpenStor CLI application draft and images; the independent Console frontend and server applications retain their own release flows.
 
 Local and packaged checks do not prove every external S3 provider or deployment. Distributed topologies, external identity providers other than OIDC, TLS proxy configurations, and custom network policies require deployment-specific validation. An unexecuted scenario is not a passed scenario.

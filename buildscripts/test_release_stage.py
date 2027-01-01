@@ -20,7 +20,7 @@ CLI = 'openstor/openstor-cli'
 TAG_CLI = 'RELEASE.2026-12-24T00-00-01Z'
 CLI_SOURCE = 'a' * 40
 DIGEST = 'sha256:' + 'c' * 64
-SUPPORT = __import__('json').loads((ROOT / 'docs' / 'compatibility.json').read_text())
+SUPPORT = json.loads((ROOT / 'docs' / 'compatibility.json').read_text())
 
 
 def sha(data):
@@ -36,7 +36,7 @@ def refresh_cli_checksums(directory):
 def write_cli_release(directory, tag=TAG_CLI, source=CLI_SOURCE, images=None):
     directory.mkdir(parents=True, exist_ok=True)
     assets = []
-    for target in stage.TARGETS:
+    for target in stage.CLI_TARGETS:
         os_name, arch = target.split('-')
         stem = f'openstor-cli-{tag}-{target}'
         if os_name == 'windows':
@@ -51,11 +51,9 @@ def write_cli_release(directory, tag=TAG_CLI, source=CLI_SOURCE, images=None):
                 data.addfile(row, io.BytesIO(b'CLI'))
         assets.append({'name': path.name, 'target': target.replace('-', '/', 1), 'sha256': sha(path.read_bytes())})
     manifest = {'schema_version': 1, 'release_tag': tag, 'source_commit': source,
-                'go_toolchain': SUPPORT['goToolchain'],
-                'openstor_sdk': SUPPORT['openstorSDK'],
+                'go_toolchain': SUPPORT['goToolchain'], 'openstor_sdk': SUPPORT['openstorSDK'],
                 'openstor_source': SUPPORT['openstorSource'],
-                'storage_sdk': dict(SUPPORT['storageSDK']),
-                'openstor_kits': dict(SUPPORT['openstorKits']),
+                'storage_sdk': dict(SUPPORT['storageSDK']), 'openstor_kits': dict(SUPPORT['openstorKits']),
                 'assets': assets,
                 'images': images if images is not None else [{'repository': 'ghcr.io/' + CLI, 'digest': DIGEST}]}
     (directory / 'release-manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
@@ -63,20 +61,14 @@ def write_cli_release(directory, tag=TAG_CLI, source=CLI_SOURCE, images=None):
 
 
 class InventoryTests(unittest.TestCase):
-    def test_asset_names_cover_cli_dashboard_and_server_release_layouts(self):
+    def test_asset_names_use_openstor_cli_archives_and_launch_targets(self):
         names = stage.asset_names(CLI, TAG_CLI)
         self.assertIn(f'openstor-cli-{TAG_CLI}-linux-amd64.tar.gz', names)
         self.assertIn(f'openstor-cli-{TAG_CLI}-windows-amd64.zip', names)
         self.assertEqual(len([name for name in names if name.endswith(('.tar.gz', '.zip'))]), 4)
         self.assertEqual({'checksums.txt', 'release-manifest.json'} - names, set())
-        dashboard = stage.asset_names('openstor/dashboard', TAG_CLI)
-        self.assertIn('dashboard-linux-amd64', dashboard)
-        self.assertIn(f'dashboard-{TAG_CLI}-checksums.txt', dashboard)
-        server = stage.asset_names('openstor/openstor', TAG_CLI)
-        self.assertIn('openstor-linux-amd64', server)
-        self.assertIn(f'openstor-{TAG_CLI}-checksums.txt', server)
         with self.assertRaisesRegex(ValueError, 'unsupported repository'):
-            stage.asset_names('openstor/unknown', TAG_CLI)
+            stage.asset_names('openstor/openstor', TAG_CLI)
 
     def test_cli_inventory_accepts_valid_assets(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -88,6 +80,36 @@ class InventoryTests(unittest.TestCase):
             write_cli_release(root / 'no-images', images=[])
             with self.assertRaisesRegex(ValueError, 'image identity'):
                 stage.inventory(root / 'no-images', CLI, TAG_CLI)
+
+    def test_inventory_rejects_missing_malformed_and_mismatched_dependency_evidence(self):
+        cases = []
+        for field in ('go_toolchain', 'openstor_sdk', 'openstor_source', 'storage_sdk', 'openstor_kits'):
+            cases.append(('missing ' + field, field, None))
+        cases.extend([
+            ('malformed OpenStor source', 'openstor_source', 'short'),
+            ('wrong SDK module', 'storage_sdk', dict(SUPPORT['storageSDK'], module='example.invalid/sdk')),
+            ('short SDK commit', 'storage_sdk', dict(SUPPORT['storageSDK'], source='a' * 39)),
+            ('mismatched SDK pseudo-version', 'storage_sdk',
+             dict(SUPPORT['storageSDK'], source='a' * 40)),
+            ('mismatched openstor_sdk version', 'openstor_sdk', 'v8.0.0'),
+            ('wrong kits module', 'openstor_kits', dict(SUPPORT['openstorKits'], module='example.invalid/kits')),
+            ('mismatched kits pseudo-version', 'openstor_kits',
+             dict(SUPPORT['openstorKits'], source='a' * 40)),
+        ])
+        for name, field, value in cases:
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                write_cli_release(root / 'cli')
+                manifest_path = root / 'cli' / 'release-manifest.json'
+                manifest = json.loads(manifest_path.read_text())
+                if value is None:
+                    del manifest[field]
+                else:
+                    manifest[field] = value
+                manifest_path.write_text(json.dumps(manifest))
+                refresh_cli_checksums(root / 'cli')
+                with self.assertRaises(ValueError):
+                    stage.inventory(root / 'cli', CLI, TAG_CLI)
 
     def test_inventory_rejects_tampering_extra_files_symlinks_and_manifest_drift(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -196,22 +218,14 @@ class ReleaseLookupTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'asset digest mismatch'):
                     stage.snapshot(CLI, TAG_CLI, root / 'bad')
 
-    def test_packaged_hashes_use_actual_archived_or_draft_program_bytes(self):
+    def test_packaged_hashes_use_openstor_cli_archive_members(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             write_cli_release(root / 'cli')
             hashes = stage.packaged_hashes(root / 'cli', CLI, TAG_CLI)
             self.assertEqual(hashes, {'cli': sha(b'CLI')})
-            (root / 'dashboard').mkdir()
-            (root / 'dashboard' / 'dashboard-linux-amd64').write_bytes(b'DASH')
-            self.assertEqual(stage.packaged_hashes(root / 'dashboard', 'openstor/dashboard', TAG_CLI),
-                             {'dashboard': sha(b'DASH')})
-            (root / 'server').mkdir()
-            (root / 'server' / 'openstor-linux-amd64').write_bytes(b'SERVER')
-            self.assertEqual(stage.packaged_hashes(root / 'server', 'openstor/openstor', TAG_CLI),
-                             {'server': sha(b'SERVER')})
             with self.assertRaisesRegex(ValueError, 'unsupported repository'):
-                stage.packaged_hashes(root / 'cli', 'openstor/unknown', TAG_CLI)
+                stage.packaged_hashes(root / 'cli', 'openstor/openstor', TAG_CLI)
 
     def test_command_token_isolation_for_non_gh_commands(self):
         captured = {}
@@ -228,18 +242,33 @@ class ReleaseLookupTests(unittest.TestCase):
 
 
 class PublicationTests(unittest.TestCase):
-    def test_publish_requires_main_workflow_before_external_verification(self):
-        with patch.dict(os.environ, {'GITHUB_REF': 'refs/heads/pull', 'GITHUB_REPOSITORY': CLI}), \
-             patch.object(stage, 'verified_attestation') as verify:
-            with self.assertRaisesRegex(ValueError, 'main workflow'):
-                stage.publish(CLI, TAG_CLI, '12345', 'a' * 64)
-        verify.assert_not_called()
-        with patch.dict(os.environ, {'GITHUB_REF': 'refs/heads/main',
-                                    'GITHUB_REPOSITORY': 'openstor/dashboard'}), \
-             patch.object(stage, 'verified_attestation') as verify:
-            with self.assertRaisesRegex(ValueError, 'repository main workflow'):
-                stage.publish(CLI, TAG_CLI, '12345', 'a' * 64)
-        verify.assert_not_called()
+    def test_publish_verifies_exact_bytes_and_publishes_once_without_rebuilding(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            cli_dir = root / 'cli-fixture'
+            write_cli_release(cli_dir)
+            def snapshot(repository, tag, destination, draft=True):
+                destination.mkdir(parents=True, exist_ok=True)
+                for path in cli_dir.iterdir():
+                    (destination / path.name).write_bytes(path.read_bytes())
+                return stage.inventory(destination, repository, tag)
+            commands = []
+            def command(args, binary=False, write=False):
+                commands.append((args, write))
+                if args[:2] == ['docker', 'buildx']:
+                    return '{"digest": "' + DIGEST + '"}'
+                if args[:2] == ['gh', 'release']:
+                    return ''
+                raise AssertionError(args)
+            with patch.dict(os.environ, {'GITHUB_REF': 'refs/heads/main', 'GITHUB_REPOSITORY': CLI}), \
+                 patch.object(stage, 'snapshot', side_effect=snapshot), \
+                 patch.object(stage, 'command', side_effect=command):
+                stage.publish(CLI, TAG_CLI)
+            writes = [args for args, write in commands if write]
+            self.assertEqual(writes, [['gh', 'release', 'edit', TAG_CLI, '--repo', CLI, '--draft=false', '--latest=false']])
+            with patch.dict(os.environ, {'GITHUB_REF': 'refs/heads/pull', 'GITHUB_REPOSITORY': CLI}):
+                with self.assertRaisesRegex(ValueError, 'main workflow'):
+                    stage.publish(CLI, TAG_CLI)
 
     def test_verify_images_rejects_changed_digest(self):
         release = {'tag': TAG_CLI, 'images': [{'repository': 'ghcr.io/' + CLI, 'digest': DIGEST}]}

@@ -78,7 +78,10 @@ func mainDoctor(ctx *cli.Command) error {
 		if config == nil {
 			return doctorError("doctor alias is not configured")
 		}
-		admin, ca := resolveAdminSettings(alias, config)
+		admin, ca, caErr := resolveAdminConnection(alias, config)
+		if caErr != nil {
+			return doctorError("unable to resolve diagnostic alias configuration")
+		}
 		report.S3Scheme, report.AdminScheme = diagnosticScheme(config.URL), diagnosticScheme(admin)
 		report.SeparateAdmin = diagnosticSeparateAdmin(config.URL, admin)
 		report.CustomAdminCA = ca != ""

@@ -2,7 +2,7 @@
 
 OpenStor CLI is the independent `openstor/openstor-cli` repository. It contains the `openstor-cli` command-line client and Admin/IAM client code.
 
-The browser management UI lives in the independent `openstor/dashboard` repository.
+The independent browser Console frontend lives in the `openstor/console` repository and is served by the OpenStor server management listener. OpenStor CLI is a command-line client only and does not contain Console pages, browser/OIDC login, frontend assets, Console APIs, or Console-specific commands.
 
 Canonical identities:
 

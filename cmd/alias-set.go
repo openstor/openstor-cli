@@ -23,6 +23,7 @@ import (
 	"math/rand"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/fatih/color"
@@ -155,6 +156,7 @@ func setAlias(alias string, aliasCfgV10 aliasConfigV10) aliasMessage {
 	return aliasMessage{
 		Alias:       alias,
 		URL:         aliasCfgV10.URL,
+		CAFile:      aliasCfgV10.CAFile,
 		AdminURL:    aliasCfgV10.AdminURL,
 		AdminCAFile: aliasCfgV10.AdminCAFile,
 		AccessKey:   aliasCfgV10.AccessKey,
@@ -165,12 +167,13 @@ func setAlias(alias string, aliasCfgV10 aliasConfigV10) aliasMessage {
 }
 
 // probeS3Signature checks that the S3 endpoint accepts SigV4 credentials.
-func probeS3Signature(ctx context.Context, accessKey, secretKey, url string) (string, *probe.Error) {
+func probeS3Signature(ctx context.Context, accessKey, secretKey, url, caFile string) (string, *probe.Error) {
 	probeBucketName := randString(60, rand.NewSource(time.Now().UnixNano()), "probe-bucket-sign-")
 	// Test s3 connection for API auto probe
 	s3Config := &Config{
 		// S3 connection parameters
 		Insecure:  globalInsecure,
+		CAFile:    caFile,
 		AccessKey: accessKey,
 		SecretKey: secretKey,
 		HostURL:   urlJoinPath(url, probeBucketName),
@@ -212,8 +215,14 @@ func probeS3Signature(ctx context.Context, accessKey, secretKey, url string) (st
 
 // BuildS3Config constructs an S3 Config and does
 // signature auto-probe when needed.
-func BuildS3Config(ctx context.Context, url, accessKey, secretKey, api, path string) (*Config, *probe.Error) {
+func BuildS3Config(ctx context.Context, url, accessKey, secretKey, api, path, caFile string) (*Config, *probe.Error) {
+	if caFile != "" {
+		if _, _, err := loadS3CAs(caFile); err != nil {
+			return nil, probe.NewError(err)
+		}
+	}
 	s3Config := NewS3Config(url, &aliasConfigV10{
+		CAFile:    caFile,
 		AccessKey: accessKey,
 		SecretKey: secretKey,
 		URL:       url,
@@ -227,7 +236,7 @@ func BuildS3Config(ctx context.Context, url, accessKey, secretKey, api, path str
 		return s3Config, nil
 	}
 	// Probe S3 signature version
-	api, err := probeS3Signature(ctx, accessKey, secretKey, url)
+	api, err := probeS3Signature(ctx, accessKey, secretKey, url, caFile)
 	if err != nil {
 		return nil, err.Trace(url, accessKey, secretKey, api, path)
 	}
@@ -285,11 +294,14 @@ func mainAliasSet(cli *cli.Command) error {
 	)
 
 	adminURL := commandStringOverride(cli, "admin-url")
-	adminCA := commandStringOverride(cli, "admin-ca")
+	adminCA, adminCASelected := commandStringOverrideSelected(cli, "admin-ca")
 	if adminURL != "" {
 		if _, err := validateAdminEndpoint(adminURL); err != nil {
 			return err
 		}
+	}
+	if adminCASelected && strings.TrimSpace(adminCA) == "" {
+		return fmt.Errorf("resolve admin CA path: admin CA file path is empty")
 	}
 	if adminCA != "" {
 		// Persist a stable path so later commands can run from another directory.
@@ -302,18 +314,44 @@ func mainAliasSet(cli *cli.Command) error {
 			return err
 		}
 	}
+	caFile, caSelected := commandStringOverrideSelected(cli, "ca")
+	if caSelected && strings.TrimSpace(caFile) == "" {
+		return fmt.Errorf("resolve S3 CA path: S3 CA file path is empty")
+	}
+	if caFile != "" {
+		// Persist a stable path so later commands can run from another directory.
+		absoluteCA, err := filepath.Abs(caFile)
+		if err != nil {
+			return fmt.Errorf("resolve S3 CA path: %w", err)
+		}
+		caFile = absoluteCA
+		if _, _, err := loadS3CAs(caFile); err != nil {
+			return err
+		}
+	}
 	accessKey, secretKey := fetchAliasKeys(args)
 	checkAliasSetSyntax(cli, accessKey, secretKey)
 
 	ctx, cancelAliasAdd := context.WithCancel(globalContext)
 	defer cancelAliasAdd()
 
-	s3Config, err := BuildS3Config(ctx, url, accessKey, secretKey, api, path)
+	probeCA, caErr := resolveEndpointCA(alias, caFile, caSelected, "OPENSTOR_CLI_CA", "", "S3")
+	if caErr != nil {
+		return caErr
+	}
+	if probeCA != "" && probeCA != caFile {
+		if _, _, loadErr := loadS3CAs(probeCA); loadErr != nil {
+			return loadErr
+		}
+	}
+
+	s3Config, err := BuildS3Config(ctx, url, accessKey, secretKey, api, path, probeCA)
 	fatalIf(err.Trace(cli.Args().Slice()...), "Unable to initialize new alias from the provided credentials.")
 
 	msg := setAlias(alias, aliasConfigV10{
 		AdminURL:    adminURL,
 		AdminCAFile: adminCA,
+		CAFile:      caFile,
 		URL:         s3Config.HostURL,
 		AccessKey:   s3Config.AccessKey,
 		SecretKey:   s3Config.SecretKey,

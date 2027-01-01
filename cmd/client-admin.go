@@ -158,7 +158,10 @@ func newAdminClient(aliasedURL string) (*admin.AdminClient, *probe.Error) {
 		return nil, probe.NewError(fmt.Errorf("no valid configuration found for '%s' host alias", urlStrFull))
 	}
 
-	endpoint, caFile := resolveAdminSettings(alias, aliasCfg)
+	endpoint, caFile, resolveErr := resolveAdminConnection(alias, aliasCfg)
+	if resolveErr != nil {
+		return nil, probe.NewError(resolveErr).Trace(alias, urlStrFull)
+	}
 	s3Config := NewS3Config(endpoint, aliasCfg)
 	s3Config.AdminCAFile = caFile
 

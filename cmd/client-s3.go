@@ -114,6 +114,7 @@ type s3ClientKey struct {
 	Lookup                                                                           minio.BucketLookupType
 	RootCAs                                                                          *x509.CertPool
 	Transport                                                                        *http.Transport
+	CAFingerprint                                                                    string
 }
 
 // newFactory encloses New function with client cache.
@@ -149,13 +150,27 @@ func newFactory() func(config *Config) (Client, *probe.Error) {
 		}
 		region := clientEnv("OPENSTOR_CLI_REGION")
 		roots := globalRootCAs
+		fingerprint := ""
+		if config.CAFile != "" {
+			loaded, digest, err := loadS3CAs(config.CAFile)
+			if err != nil {
+				return nil, probe.NewError(err)
+			}
+			roots, fingerprint = loaded, digest
+			if config.Transport != nil && (config.Transport.DialTLS != nil || config.Transport.DialTLSContext != nil) {
+				return nil, probe.NewError(fmt.Errorf("S3 CA file cannot be applied to a custom Transport with a custom TLS dialer"))
+			}
+		}
 		key := s3ClientKey{
 			Host: hostName, AccessKey: config.AccessKey, SecretKey: config.SecretKey,
 			SessionToken: config.SessionToken, Signature: strings.ToUpper(config.Signature),
 			Region: region, AppName: config.AppName, AppVersion: config.AppVersion,
 			Secure: useTLS, Insecure: config.Insecure, Debug: config.Debug,
 			Accelerated: isS3AcceleratedEndpoint, Lookup: config.Lookup,
-			RootCAs: roots, Transport: config.Transport,
+			RootCAs: roots, Transport: config.Transport, CAFingerprint: fingerprint,
+		}
+		if config.CAFile != "" {
+			key.RootCAs = nil
 		}
 
 		// Lookup only clients with the same identity and connection settings.
@@ -170,7 +185,20 @@ func newFactory() func(config *Config) (Client, *probe.Error) {
 			var transport http.RoundTripper
 
 			if config.Transport != nil {
-				transport = config.Transport
+				if config.CAFile != "" {
+					cloned := config.Transport.Clone()
+					if cloned.TLSClientConfig == nil {
+						cloned.TLSClientConfig = &tls.Config{
+							MinVersion: tls.VersionTLS12,
+						}
+					} else {
+						cloned.TLSClientConfig = cloned.TLSClientConfig.Clone()
+					}
+					cloned.TLSClientConfig.RootCAs = roots
+					transport = cloned
+				} else {
+					transport = config.Transport
+				}
 			} else {
 				tr := &http.Transport{
 					Proxy: http.ProxyFromEnvironment,

@@ -70,6 +70,7 @@ type aliasMessage struct {
 	Status      string `json:"status"`
 	Alias       string `json:"alias"`
 	URL         string `json:"URL"`
+	CAFile      string `json:"caFile,omitempty"`
 	AdminURL    string `json:"adminURL,omitempty"`
 	AdminCAFile string `json:"adminCAFile,omitempty"`
 	AccessKey   string `json:"accessKey,omitempty"`
@@ -89,6 +90,7 @@ func (h aliasMessage) String() string {
 		t := newPrettyRecord(2,
 			Row{"Alias", "Alias"},
 			Row{"URL", "URL"},
+			Row{"CA", "Path"},
 			Row{"AdminURL", "URL"},
 			Row{"AdminCA", "Path"},
 			Row{"AccessKey", "AccessKey"},
@@ -96,7 +98,7 @@ func (h aliasMessage) String() string {
 			Row{"API", "API"},
 			Row{"Path", "Path"},
 		)
-		return t.buildRecord(h.Alias, h.URL, h.AdminURL, h.AdminCAFile, h.AccessKey, h.SecretKey, h.API, h.Path)
+		return t.buildRecord(h.Alias, h.URL, h.CAFile, h.AdminURL, h.AdminCAFile, h.AccessKey, h.SecretKey, h.API, h.Path)
 	case "remove":
 		return term.Colorize("AliasMessage", "Removed `"+h.Alias+"` successfully.")
 	case "set":

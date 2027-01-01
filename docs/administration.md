@@ -2,7 +2,7 @@
 
 [Documentation index](README.md) · [Commands](commands.md) · [简体中文](zh_CN/administration.md)
 
-`openstor-cli admin` calls OpenStor Admin v3 routes under `/openstor/admin/v3/`. Use `--admin-url` or alias management settings when Admin and S3 use separate listeners.
+`openstor-cli admin` calls OpenStor Admin v3 routes under `/openstor/admin/v3/`. OpenStor serves Admin v3 on its native management listener (`--console-address`); set `--admin-url` or alias management settings to that management root.
 
 ## Server and identity
 

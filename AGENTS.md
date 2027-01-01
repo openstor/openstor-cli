@@ -9,7 +9,7 @@ English is canonical for AGENTS files, architecture, design, code comments, iden
 ## 2. Repository responsibility
 
 - `openstor-cli`: S3 data operations, Admin, IAM, service accounts, and Replication/ILM management.
-- The browser management UI lives in the independent `openstor/dashboard` repository (`github.com/openstor/dashboard`). It has native IAM and OIDC HTTPS profiles, read-only defaults, explicit writes, ZIP, sharing, and permission isolation; it never imports CLI or server modules and has no CLI alias mode. Dashboard repository guidance lives in `openstor/dashboard/AGENTS.md`.
+- The browser management Console is an independent pure static frontend in the `openstor/console` repository, served by the OpenStor server management listener. It never imports CLI or server modules and has no CLI alias mode. The CLI remains a command-line client only and must not add Console pages, browser/OIDC login, frontend assets, Console APIs, Console-specific commands, or Console release behavior.
 - Excluded commands and features: `sql`, external KMS commands, LDAP STS, the legacy `config`/`config host`/`config import` command group (`configCmd`/`configHost*`/`config-import.go`), legacy config migration/fix/old files, SUBNET commands, `update-main.go`, legacy OC/MC configuration import or startup migration hooks, `s3v2` (SigV2), and UI for removed features. Server configuration import/export (`admin config import`/`export`) is retained.
 
 ## 3. One capability model across client and server
@@ -59,6 +59,6 @@ Preserve LICENSE, NOTICE, CREDITS, `internal/notify/LICENSE`, and all historical
 
 ### Release identity
 
-OpenStor CLI releases use immutable UTC timestamp tags (`RELEASE.YYYY-MM-DDTHH-MM-SSZ`) for tags, GitHub release titles, and release-note version references. The GitHub release title is exactly the tag. Do not use SemVer or product version labels such as `v1.0.0` for CLI releases; generate the tag at release time instead of asking for a version number. SDK and kits are internal libraries without independent release tags; each CLI release manifest and triple-acceptance evidence records the tested SDK commit and kits commit.
+OpenStor CLI releases use immutable UTC timestamp tags (`RELEASE.YYYY-MM-DDTHH-MM-SSZ`) for tags, GitHub release titles, and release-note version references. The GitHub release title is exactly the tag. Do not use SemVer or product version labels such as `v1.0.0` for CLI releases; generate the tag at release time instead of asking for a version number. SDK and kits are internal libraries without independent release tags; each CLI release manifest and release evidence records the tested SDK commit and kits commit.
 
 Container image references must use the explicit `ghcr.io/` host (for example `ghcr.io/openstor/openstor-cli:<tag>`). Never use hostless Docker Hub-style names, and publish OpenStor CLI images only to GHCR.

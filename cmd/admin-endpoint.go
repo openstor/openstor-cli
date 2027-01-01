@@ -34,11 +34,6 @@ func adminSetting(command, envName, alias, configured, fallback string) string {
 	return fallback
 }
 
-func resolveAdminSettings(alias string, cfg *aliasConfigV10) (string, string) {
-	return adminSetting(globalAdminURL, "OPENSTOR_CLI_ADMIN_URL", alias, cfg.AdminURL, cfg.URL),
-		adminSetting(globalAdminCA, "OPENSTOR_CLI_ADMIN_CA", alias, cfg.AdminCAFile, "")
-}
-
 func loadAdminCAs(path string) (*x509.CertPool, string, error) {
 	return admin.LoadCAFile(path)
 }

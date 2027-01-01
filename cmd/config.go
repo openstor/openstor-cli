@@ -287,6 +287,7 @@ func expandAlias(aliasedURL string) (alias string, urlStr string, aliasCfg *alia
 		if stored, storedErr := getAliasConfig(alias); storedErr == nil {
 			aliasCfg.AdminURL = stored.AdminURL
 			aliasCfg.AdminCAFile = stored.AdminCAFile
+			aliasCfg.CAFile = stored.CAFile
 		}
 		return alias, urlJoinPath(aliasCfg.URL, path), aliasCfg, nil
 	}

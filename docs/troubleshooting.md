@@ -20,7 +20,7 @@ Directory selection is `--config-dir`, then `OPENSTOR_CLI_CONFIG_DIR`, then the 
 
 401/403 responses are not retried with SigV2 or another protocol. Check the access key, secret key, session token, IAM policy, and server clock. Use SigV4 only.
 
-For a private S3 CA, place PEM files under `certs/CAs/` in the selected configuration directory. Management CA settings are independent; see [configuration](configuration.md). `--insecure` disables verification and should not be used permanently.
+For default private CAs, place PEM files under `certs/CAs/` in the selected configuration directory. S3 and management endpoints support independent `--ca`/`OPENSTOR_CLI_CA*`/`caFile` and `--admin-ca`/`OPENSTOR_CLI_ADMIN_CA*`/`adminCAFile` overrides with identical precedence and fail-closed validation; see [configuration](configuration.md). `--insecure` disables verification and should not be used permanently.
 
 ## Endpoints
 

@@ -23,6 +23,7 @@ import (
 // Command definitions are prototypes. A run owns a fresh tree and fresh flags,
 // including independent declarations of the same option at different levels.
 func cloneCommand(prototype *cli.Command) *cli.Command {
+	installCommandHelpPrinter()
 	command := *prototype
 	command.Metadata = make(map[string]any)
 	command.DisableSliceFlagSeparator = true
