@@ -433,9 +433,11 @@ func TestEndpointCAInvalidSelectionFailsClosed(t *testing.T) {
 	if _, err := BuildS3Config(context.Background(), server.URL, "access", "secret", "s3v4", "on", invalidCA); err == nil {
 		t.Fatal("BuildS3Config accepted invalid CA without probing")
 	}
-	if config, err := BuildS3Config(context.Background(), server.URL, "access", "secret", "s3v4", "on", validCA); err != nil || config.CAFile != validCA {
-		t.Fatalf("BuildS3Config did not retain selected CA: %#v, %v", config, err)
+	builtCAConfig, buildCAProbeErr := BuildS3Config(context.Background(), server.URL, "access", "secret", "s3v4", "on", validCA)
+	if buildCAProbeErr != nil {
+		t.Fatalf("BuildS3Config failed with selected CA: %v", buildCAProbeErr.ToGoError())
 	}
+	requireSameCAFile(t, builtCAConfig.CAFile, validCA)
 }
 
 func TestEndpointCACacheIsolation(t *testing.T) {
@@ -522,12 +524,13 @@ func TestS3CAWithCustomTransport(t *testing.T) {
 	if err := s3ListAttempt(factory, Config{HostURL: server.URL, AccessKey: "access", SecretKey: "secret", Signature: "s3v4", CAFile: ca, Transport: custom}); err != nil {
 		t.Fatalf("compatible custom transport rejected CA: %v", err)
 	}
-	withTLS := &http.Transport{TLSClientConfig: &tls.Config{MinVersion: tls.VersionTLS12, RootCAs: x509.NewCertPool()}}
+	origPool := x509.NewCertPool()
+	withTLS := &http.Transport{TLSClientConfig: &tls.Config{MinVersion: tls.VersionTLS12, RootCAs: origPool}}
 	if err := s3ListAttempt(factory, Config{HostURL: server.URL, AccessKey: "access", SecretKey: "secret", Signature: "s3v4", CAFile: ca, Transport: withTLS}); err != nil {
 		t.Fatalf("compatible custom TLS transport did not apply CA: %v", err)
 	}
-	if withTLS.TLSClientConfig.RootCAs == nil || len(withTLS.TLSClientConfig.RootCAs.Subjects()) != 0 {
-		t.Fatal("caller custom TLS transport was mutated")
+	if withTLS.TLSClientConfig.RootCAs != origPool {
+		t.Fatal("caller custom TLS transport RootCAs pool was replaced")
 	}
 	for name, transport := range map[string]*http.Transport{
 		"DialTLSContext": {DialTLSContext: func(context.Context, string, string) (net.Conn, error) {
@@ -543,6 +546,24 @@ func TestS3CAWithCustomTransport(t *testing.T) {
 				t.Fatalf("incompatible custom transport was not rejected: %v", err)
 			}
 		})
+	}
+}
+
+func requireSameCAFile(t *testing.T, gotPath, wantPath string) {
+	t.Helper()
+	if gotPath == "" || !filepath.IsAbs(gotPath) {
+		t.Fatalf("expected persisted absolute CA path, got %q", gotPath)
+	}
+	gotInfo, err := os.Stat(gotPath)
+	if err != nil {
+		t.Fatalf("stat persisted CA %q: %v", gotPath, err)
+	}
+	wantInfo, err := os.Stat(wantPath)
+	if err != nil {
+		t.Fatalf("stat expected CA %q: %v", wantPath, err)
+	}
+	if !os.SameFile(gotInfo, wantInfo) {
+		t.Fatalf("persisted CA path %q is not the expected CA file %q", gotPath, wantPath)
 	}
 }
 
@@ -562,6 +583,11 @@ func TestAliasSetCAPersistenceAndProbe(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	defer func() {
+		if err := os.Chdir(previousWD); err != nil {
+			t.Errorf("defer restore working directory: %v", err)
+		}
+	}()
 	t.Cleanup(func() {
 		openStorCLIConfigDir = previousDir
 		loadOpenStorCLIConfig = previousLoader
@@ -622,14 +648,14 @@ func TestAliasSetCAPersistenceAndProbe(t *testing.T) {
 		t.Fatal(err)
 	}
 	store := saved.Aliases["store"]
-	if store.CAFile != s3CA || store.AdminCAFile != adminCA {
-		t.Fatalf("CA paths were not persisted as absolute paths: %#v", store)
-	}
+	requireSameCAFile(t, store.CAFile, s3CA)
+	requireSameCAFile(t, store.AdminCAFile, adminCA)
 	if store.API == "" || store.URL != s3Server.URL || store.AdminURL != adminServer.URL {
 		t.Fatalf("alias set did not persist probed endpoint/API: %#v", store)
 	}
 	other := saved.Aliases["other"]
-	if other.CAFile != otherS3CA || other.URL != otherS3Server.URL || other.AdminCAFile != "" {
+	requireSameCAFile(t, other.CAFile, otherS3CA)
+	if other.URL != otherS3Server.URL || other.AdminCAFile != "" {
 		t.Fatalf("second alias did not retain only its own S3 CA: %#v", other)
 	}
 
@@ -663,6 +689,9 @@ func TestAliasSetCAPersistenceAndProbe(t *testing.T) {
 	}
 	if _, err := adminClient.ServerInfo(ctx); err != nil {
 		t.Fatalf("persisted admin CA failed after directory change: %v", err)
+	}
+	if err := os.Chdir(previousWD); err != nil {
+		t.Fatalf("restore working directory before TempDir cleanup: %v", err)
 	}
 
 	for name, args := range map[string][]string{
@@ -834,9 +863,7 @@ func TestAliasSetProbeUsesEnvCAAndFailsClosed(t *testing.T) {
 		if !ok {
 			t.Fatal("alias flagwins was not saved")
 		}
-		if got.CAFile != s3CA {
-			t.Fatalf("explicit --ca was not persisted: got %q want %q", got.CAFile, s3CA)
-		}
+		requireSameCAFile(t, got.CAFile, s3CA)
 	})
 }
 

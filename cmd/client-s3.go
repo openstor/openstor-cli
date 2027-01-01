@@ -157,6 +157,7 @@ func newFactory() func(config *Config) (Client, *probe.Error) {
 				return nil, probe.NewError(err)
 			}
 			roots, fingerprint = loaded, digest
+			//nolint:staticcheck // SA1019: legacy DialTLS must also be rejected as a custom TLS dialer
 			if config.Transport != nil && (config.Transport.DialTLS != nil || config.Transport.DialTLSContext != nil) {
 				return nil, probe.NewError(fmt.Errorf("S3 CA file cannot be applied to a custom Transport with a custom TLS dialer"))
 			}
